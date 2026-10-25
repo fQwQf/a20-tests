@@ -147,7 +147,8 @@ class TestRetiredArchitectures(unittest.TestCase):
             with self.subTest(target=target):
                 proc = subprocess.run(
                     ["make", "-s", "-n", target], cwd=REPO_ROOT,
-                    text=True, capture_output=True, check=False)
+                    text=True, capture_output=True, check=False,
+                    env={**os.environ, "LC_ALL": "C"})
                 self.assertNotEqual(proc.returncode, 0)
                 self.assertIn("No rule to make target", proc.stderr)
 
@@ -614,7 +615,7 @@ class TestRegistryParsing(unittest.TestCase):
         path = self.write('[[backend]]\nname = "x"\nboards = ["no-such-board"]\n'
                           'make_target = "flash-xuanwu-openocd"\n')
         errors = validate_flash_backends(load_flash_backends_in(path), REPO_ROOT)
-        self.assertTrue(any("has no kernel/platform" in e for e in errors), errors)
+        self.assertTrue(any("has no kernel/arch" in e for e in errors), errors)
 
 
 def load_flash_backends_in(path: Path):

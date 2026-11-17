@@ -18,6 +18,11 @@ The gate proves four things that a text-shell boot does not:
 The serial log is still required because it is the machine-readable copy of
 the kernel log on a workstation without a COM1 adapter.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import code
 import json
@@ -39,7 +44,7 @@ def type_text(qmp, text, hold_ms=80, delay=0.18):
     # between measured guest workloads. Every command still has a guest marker.
     return _type_text(qmp, text, hold_ms=hold_ms, delay=delay)
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class Qmp:

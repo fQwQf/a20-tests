@@ -2,7 +2,7 @@
 # Host differential harness for kernel/mm/fault_status.rs.  Guest coverage is
 # separate: the smoke cases assert fault_from_status non-vacuity.
 set -eu
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 tmp_root=${TMPDIR:-/tmp}
 tmp=$(mktemp -d "$tmp_root/a20-fault-status.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM

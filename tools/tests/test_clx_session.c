@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../../kernel/cluster/session_control.h"
+#include "../../../kernel/cluster/session_control.h"
 #define _CLX_INTERNAL_H
 #ifndef CONFIG_CLUSTER_PROFILE
 #define CONFIG_CLUSTER_PROFILE 2
@@ -106,8 +106,8 @@ static int a20_clx_core_send_frame(const a20_node_id_t *id, const uint8_t *p,
     sent++;
     return 0;
 }
-#include "../../kernel/cluster/frame.c"
-#include "../../kernel/cluster/session.c"
+#include "../../../kernel/cluster/frame.c"
+#include "../../../kernel/cluster/session.c"
 
 static void receive(const a20_node_id_t *id, uint32_t kind, uint64_t cookie,
                     uint64_t epoch, uint64_t target_epoch) {

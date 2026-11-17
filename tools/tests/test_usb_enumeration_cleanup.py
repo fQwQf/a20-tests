@@ -1,4 +1,9 @@
 """Partial USB enumeration keeps the port owner until fallible slot teardown."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import platform
 import subprocess
@@ -21,7 +26,7 @@ class UsbEnumerationCleanup(unittest.TestCase):
         cls.addClassCleanup(cls.temp.cleanup)
         work = Path(cls.temp.name)
         marker = 'int main(int argc,char **argv) {'
-        source = C_FIXTURE.replace(marker, (ROOT / 'tools/tests/usb_enumeration_cleanup_host.c').read_text() + '\n' + marker)
+        source = C_FIXTURE.replace(marker, (ROOT / 'tests/tools/tests/usb_enumeration_cleanup_host.c').read_text() + '\n' + marker)
         source = source.replace('if(!strcmp(argv[1],"pci-retired"))',
                                 'if(!strncmp(argv[1],"setup-",6))usb_setup_cleanup_case(argv[1]+6);\n else if(!strcmp(argv[1],"pci-retired"))')
         fixture = work / 'fixture.c'

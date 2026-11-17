@@ -2,6 +2,11 @@
 """Regression tests for interactive Signal guest and perf result validation."""
 from __future__ import annotations
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import hashlib
 import json
 import os
@@ -12,7 +17,7 @@ import sys
 import tempfile
 import unittest
 
-TOOLS = Path(__file__).resolve().parents[1]
+TOOLS = (_a20_suite_tools.parent.parent / "tools")
 sys.path.insert(0, str(TOOLS))
 from signal_guest_runner import validate_bench_output  # noqa: E402
 from signal_perf_bind import check_log_identity, dirty_diff_sha256, perf_bind  # noqa: E402

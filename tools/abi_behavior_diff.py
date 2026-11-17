@@ -4,7 +4,7 @@
 The fixtures (user/cmds/core/abi_behavior.c and
 user/tests/test_native_abi_behavior.c) print normalized `ABI_BEHAVIOR:
 key=value` lines.  Neither implementation generates the expectation: this
-script compares their output with tools/tests/abi_behavior_expected.txt, and
+script compares their output with tests/tools/tests/abi_behavior_expected.txt, and
 in `both` mode also asserts the Linux and Native blocks are byte-identical
 apart from their `run=` tag.
 
@@ -12,6 +12,11 @@ Modes:
   linux  one block from an ABI=linux or ABI=both kernel
   both   a `run=linux` block and a `run=native` block from one ABI=both boot
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[0]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import sys
 from pathlib import Path

@@ -1,6 +1,6 @@
 #include <stdint.h>
 #define CONFIG_EXT4_RUST_EXTENT_TXN 1
-#include "../../kernel/fs/diskfs/ext4_sync.c"
+#include "../../../kernel/fs/diskfs/ext4_sync.c"
 
 static int read_result;
 static unsigned reads;

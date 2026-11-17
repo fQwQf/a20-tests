@@ -1,4 +1,9 @@
 """Production bulk staging and allocation owners survive uncertain DMA stop."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import platform
 import subprocess
@@ -17,7 +22,7 @@ class XhciBulkLifetime(unittest.TestCase):
         cls.temp = tempfile.TemporaryDirectory(prefix='a20-xhci-bulk-')
         cls.addClassCleanup(cls.temp.cleanup)
         work = Path(cls.temp.name)
-        model = (ROOT / 'tools/tests/xhci_remove_host.c').read_text()
+        model = (ROOT / 'tests/tools/tests/xhci_remove_host.c').read_text()
         model = model.replace('void driver_dma_buffer_put(struct driver_dma_buffer *buffer) {assert(!buffer);}\n', '')
         model = model.replace('!stop_controller->lock.held', 'true').replace('!x->lock.held', 'true')
         shapes = r'''
@@ -89,7 +94,7 @@ static int xhci_wait_event(xhci_controller_t *x,uint8_t type,uint64_t pointer,xh
             'xhci_xfer_acquire', 'xhci_xfer_release', 'xhci_prepare_remove',
             'xhci_op_abort_slot', 'xhci_remove', 'xhci_op_submit_bulk'))
         model = model.replace('/* PRODUCTION_FUNCTIONS */', helper+bodies)
-        model += (ROOT / 'tools/tests/xhci_bulk_host.c').read_text()
+        model += (ROOT / 'tests/tools/tests/xhci_bulk_host.c').read_text()
         marker = 'int main(int argc,char **argv) {'
         source = native_buffer_source().replace(marker, model+'\n'+marker)
         source = source.replace('if(!strncmp(argv[1],"buffer-",7))',

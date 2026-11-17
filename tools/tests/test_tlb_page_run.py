@@ -1,9 +1,20 @@
 """Production batch hold and drain: OOM atomicity and duplicate-page pins."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess,tempfile
-from test_pt_cache_owner import extract
-from test_mmtlb_hold_release import extract_block
-root=Path(__file__).resolve().parents[2]
+if __package__:
+    from .test_pt_cache_owner import extract
+else:
+    from test_pt_cache_owner import extract
+if __package__:
+    from .test_mmtlb_hold_release import extract_block
+else:
+    from test_mmtlb_hold_release import extract_block
+root=Path(__file__).resolve().parents[3]
 s=(root/'kernel/mm/vm.c').read_text();header=(root/'kernel/include/mm/vm.h').read_text()
 defs=extract_block(s,'enum {\n    MM_TLB_HOLD_FRAME','};')+'\n'+extract_block(header,'typedef struct mm_tlb_hold {','} mm_tlb_hold_t;')+'\n'+extract_block(s,'typedef struct mm_tlb_page_run {','} mm_tlb_page_run_t;')
 code=r'''

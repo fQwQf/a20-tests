@@ -1,10 +1,15 @@
 """Differential host fixture for the real pt_walk owner and pt_map_cls code."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def extract_function(source: str, signature: str) -> str:
@@ -30,7 +35,7 @@ class PtMapOwner(unittest.TestCase):
         wrapper = extract_function(source, "pte_t *pt_walk(")
         leaf_install = extract_function(source, "static void pt_install_leaf_cls(")
         mapper = extract_function(source, "int pt_map_cls(")
-        fixture = (ROOT / "tools/tests/pt_map_owner_host.c").read_text()
+        fixture = (ROOT / "tests/tools/tests/pt_map_owner_host.c").read_text()
         fixture = fixture.replace("/* WALK_HELPER */", helper)
         fixture = fixture.replace("/* PT_WALK_WRAPPER */", wrapper)
         fixture = fixture.replace("/* PT_INSTALL_LEAF */", leaf_install)

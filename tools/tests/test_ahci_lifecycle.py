@@ -1,18 +1,23 @@
 """Production AHCI probe, command submission and fallible stop with modeled hardware."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import re
 import subprocess
 import tempfile
 import unittest
-from tools.tests.test_usb_hid_readiness import function
+from tests.tools.tests.test_usb_hid_readiness import function
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class AhciLifecycleTests(unittest.TestCase):
     def test_failed_probe_dma_stop_and_legacy_references(self):
         source = (ROOT / 'kernel/drivers/block/ahci.c').read_text()
-        model = (ROOT / 'tools/tests/ahci_lifecycle_host.c').read_text()
+        model = (ROOT / 'tests/tools/tests/ahci_lifecycle_host.c').read_text()
         defines = '\n'.join(re.findall(r'^#define (?:AHCI_|ATA_CMD_).*$', source, re.M))
         types = source[source.index('typedef struct __attribute__'):source.index('/*\n * a20.ahci.poll')]
         implementations = re.sub(r'^static int ahci_stop\(void \*context\);\n', '', source, flags=re.M)

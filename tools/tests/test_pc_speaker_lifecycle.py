@@ -1,16 +1,21 @@
 """Production PC speaker tone/cancellation and fallible port-owner teardown."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import re
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class PcSpeakerLifecycle(unittest.TestCase):
     def test_tone_cancellation_checked_stop_and_port_claims(self):
-        code = (ROOT / 'tools/tests/pc_speaker_lifecycle_host.c').read_text()
+        code = (ROOT / 'tests/tools/tests/pc_speaker_lifecycle_host.c').read_text()
         for marker, name in [('UAPI', 'kernel/include/uapi/a20/audio.h'),
                              ('AUDIO', 'kernel/include/drivers/audio/audio_core.h'),
                              ('PRODUCTION', 'kernel/drvmod/examples/pc_spkr.c')]:

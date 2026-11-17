@@ -1,4 +1,9 @@
 """Native interface release runs production core/HID/xHCI under host faults."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import platform
 import re
@@ -18,7 +23,7 @@ class UsbEndpointRelease(unittest.TestCase):
         cls.temp = tempfile.TemporaryDirectory(prefix='a20-usb-release-')
         cls.addClassCleanup(cls.temp.cleanup)
         work = Path(cls.temp.name)
-        model = (ROOT / 'tools/tests/usb_endpoint_release_host.c').read_text()
+        model = (ROOT / 'tests/tools/tests/usb_endpoint_release_host.c').read_text()
         production = (ROOT / 'kernel/drivers/usb/host/xhci.c').read_text()
         bodies = '\n'.join(function(production, name) for name in (
             'xhci_find_ep', 'xhci_ring_init', 'xhci_ring_enqueue',

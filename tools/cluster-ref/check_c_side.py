@@ -11,12 +11,12 @@ that program once per vector and diffs the output against the expectation
 recorded in the vector's .json.
 
 Usage:
-    python3 tools/cluster-ref/check_c_side.py                    # build refdec and run all
-    python3 tools/cluster-ref/check_c_side.py --refdec ./refdec  # use an existing binary
-    python3 tools/cluster-ref/check_c_side.py --decoder ./mydec  # your kernel/leaf decoder
-    python3 tools/cluster-ref/check_c_side.py --mode slip        # only the SLIP vectors
-    python3 tools/cluster-ref/check_c_side.py --filter valid-call # substring on the vector id
-    python3 tools/cluster-ref/check_c_side.py --print valid-call-01  # show one diff
+    python3 tests/tools/cluster-ref/check_c_side.py                    # build refdec and run all
+    python3 tests/tools/cluster-ref/check_c_side.py --refdec ./refdec  # use an existing binary
+    python3 tests/tools/cluster-ref/check_c_side.py --decoder ./mydec  # your kernel/leaf decoder
+    python3 tests/tools/cluster-ref/check_c_side.py --mode slip        # only the SLIP vectors
+    python3 tests/tools/cluster-ref/check_c_side.py --filter valid-call # substring on the vector id
+    python3 tests/tools/cluster-ref/check_c_side.py --print valid-call-01  # show one diff
 
 The output format your decoder must produce (README.md is normative):
   - one "key=value" line per field, no spaces, LF terminated;
@@ -34,6 +34,11 @@ Verdict strings are the ones clframe.py defines (OK, short_frame, bad_magic,
 """
 
 from __future__ import annotations
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 
 import argparse
 import json

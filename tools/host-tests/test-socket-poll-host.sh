@@ -5,7 +5,7 @@
 # accept, the connecting socket, and the full-peer-queue rule with its weakly
 # consistent peer read.  The primitives are stubbed in the test module.
 set -eu
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT HUP INT TERM

@@ -1,13 +1,18 @@
 """A controlled error power cut needs the kernel's explicit refusal boundary."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import importlib.util
 from pathlib import Path
 import sys
 import tempfile
 import unittest
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/'tools/fs'))
 try:
- spec=importlib.util.spec_from_file_location('ext4_journal_io_gate',ROOT/'tools/fs/ext4_journal_io_gate.py')
+ spec=importlib.util.spec_from_file_location('ext4_journal_io_gate',ROOT/'tests/tools/fs/ext4_journal_io_gate.py')
  gate=importlib.util.module_from_spec(spec);spec.loader.exec_module(gate)
 finally:sys.path.pop(0)
 GOOD='\n'.join(('[VIRTIO0] bad completion head=0 status=1',

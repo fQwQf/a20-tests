@@ -14,13 +14,18 @@ does not rely on it: the mock's proc_put overwrites a task block with a canary
 instead of releasing it, and the control asserts that dropping the anchor makes
 the unlink write through that overwritten block.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import os
 import subprocess
 import tempfile
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 PROC_SOURCE = ROOT / "kernel/proc/proc.c"
 TASKLIST_RUST = ROOT / "kernel/proc/tasklist.rs"
 
@@ -62,6 +67,10 @@ void a20_tasklist_tg_unlink_locked(task_t *t);
 void a20_tasklist_tg_leader_ref_release(task_t *t);
 
 static int broken_ref;
+
+/* This harness isolates membership lifetime. Group-stop inheritance is
+ * exercised with the production signal code by test_signal_group_control.py. */
+static void signal_group_stop_inherit(void *task) { assert(task); }
 
 /* A released task block is overwritten, not returned to the allocator: the
  * negative control reads it back to prove the unlink wrote through it, and

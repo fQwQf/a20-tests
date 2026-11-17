@@ -1,13 +1,13 @@
 #!/bin/sh
 # UXFS per-operation decision engine: Rust unit tests + target build smoke.
 set -eu
-root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 out=${EVIDENCE_DIR:?set EVIDENCE_DIR to a persistent, private output directory}
 RUST_RV32_TARGET=${RUST_RV32_TARGET:-$root/tools/riscv32imafdc-a20.json}
 mkdir -p "$out"
 cd "$root"
 sha256sum kernel/fs/uxfs/uxfs_ops_state.rs kernel/include/fs/uxfs_ops_state.h \
-    tools/host-tests/test-uxfs-ops-state-host.sh > "$out/source.sha256"
+    tests/tools/host-tests/test-uxfs-ops-state-host.sh > "$out/source.sha256"
 
 rustc --edition=2021 --test kernel/fs/uxfs/uxfs_ops_state.rs \
     -o "$out/uxfs-ops-tests" > "$out/rust-test.log" 2>&1

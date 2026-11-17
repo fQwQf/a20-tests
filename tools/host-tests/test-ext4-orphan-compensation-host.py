@@ -6,6 +6,11 @@ C ext4 backend. A transient pair of write failures must recover; exhausting
 both restoration attempts must quarantine and refuse a fresh-process mount.
 Requires Linux/glibc, cc, rustc and e2fsprogs. Set EVIDENCE_DIR for the outputs.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import argparse
 import hashlib
@@ -15,7 +20,7 @@ import re
 import shutil
 import subprocess
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def sha(path):
@@ -68,15 +73,15 @@ def main():
             raise RuntimeError('Rust backend build failed')
         sources = ['kernel/fs/diskfs/' + n + '.c' for n in
                    ['ext4', 'ext4_namei', 'ext4_file', 'ext4_journal', 'ext4_csum', 'ext4_sync', 'ext4_xattr']]
-        fixture = ('tools/tests/ext4_create_rollback/fixture.c' if args.create_rollback else
-                   'tools/tests/ext4_directory_grow/fixture.c' if args.directory_grow else
-                   'tools/tests/ext4_hardlink_create/fixture.c' if args.hardlink_create else
-                   'tools/tests/ext4_hardlink_unlink/fixture.c' if args.hardlink_unlink else
-                   'tools/tests/ext4_unlink_rollback/fixture.c' if args.unlink_rollback else
-                   'tools/tests/ext4_directory_orphan/fixture.c' if args.directory_orphan else
-                   'tools/tests/ext4_mount_abort/fixture.c' if args.mount_abort else
-                   'tools/tests/ext4_directory_account/fixture.c' if args.directory_account
-                   else 'tools/tests/ext4_orphan_compensation/fixture.c')
+        fixture = ('tests/tools/tests/ext4_create_rollback/fixture.c' if args.create_rollback else
+                   'tests/tools/tests/ext4_directory_grow/fixture.c' if args.directory_grow else
+                   'tests/tools/tests/ext4_hardlink_create/fixture.c' if args.hardlink_create else
+                   'tests/tools/tests/ext4_hardlink_unlink/fixture.c' if args.hardlink_unlink else
+                   'tests/tools/tests/ext4_unlink_rollback/fixture.c' if args.unlink_rollback else
+                   'tests/tools/tests/ext4_directory_orphan/fixture.c' if args.directory_orphan else
+                   'tests/tools/tests/ext4_mount_abort/fixture.c' if args.mount_abort else
+                   'tests/tools/tests/ext4_directory_account/fixture.c' if args.directory_account
+                   else 'tests/tools/tests/ext4_orphan_compensation/fixture.c')
         sources += ['user/svc/fscompat/compat.c', 'user/svc/fscompat/bcache_user_rust_abi.c', fixture]
         binary = out / 'harness'
         orphan_config = [] if args.c_orphan else ['-DCONFIG_UFSD_RUST_EXT4_ORPHAN']
@@ -90,7 +95,7 @@ def main():
         inputs = sources + [p for _, p in modules] + [
             'kernel/fs/diskfs/tests/ext4_partial_trunc_host.c', 'kernel/include/fs/ext4.h']
         if args.hardlink_unlink:
-            inputs.append('tools/tests/ext4_unlink_rollback/fixture.c')
+            inputs.append('tests/tools/tests/ext4_unlink_rollback/fixture.c')
         report['source_sha256'] = {p: sha(ROOT / p) for p in inputs}
         report['gate_sha256'] = sha(Path(__file__))
         report['harness_sha256'] = sha(binary)

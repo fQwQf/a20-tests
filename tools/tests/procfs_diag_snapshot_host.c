@@ -4,9 +4,15 @@
 #include <stdlib.h>
 #include <string.h>
 #include "core/perf.h"
+#include "core/timer.h"
+#include <sched.h>
+_Thread_local unsigned test_cpu, test_preempt;
+void random_fill(void *p, size_t n) { memset(p, 1, n); }
+void proc_sleep_until(uint64_t until) { (void)until; sched_yield(); }
 #include "sys/syscall.h"
 typedef int pf_type_t;
 syscall_prof_t sys_prof[SYSCALL_PROFILE_MAX];
+void syscall_profile_reset(void) { memset(sys_prof,0,sizeof(sys_prof)); }
 static size_t live,peak,allocs,frees,fail_at,required;
 static int mode;
 static void *kmalloc(size_t n) {
@@ -28,7 +34,7 @@ static int generate_content(pf_type_t type,int pid,char *buf,size_t cap) {
 }
 /* PRODUCTION_GROW */
 static uint64_t mock_ticks=100;
-static uint64_t timer_get_ticks(void) { return mock_ticks; }
+uint64_t timer_get_ticks(void) { return mock_ticks; }
 /* PRODUCTION_PROFILE */
 static void reset_allocator(void) {
     assert(live==0);peak=allocs=frees=fail_at=0;
@@ -45,7 +51,7 @@ int main(void) {
     assert(len>65536&&len<131072&&out[len-1]=='\n'&&out[len]==0);
     assert(strstr(out,"collection_enabled_before_snapshot: 0\n"));
     assert(strstr(out,"syscall_1023_ticks: 18446744073709551615\n"));
-    assert(g_a20_perf_enabled==1);
+    assert(g_a20_perf_enabled==0);
     printf("DIAG_MAX: length=%zu allocated_peak=%zu attempts=%zu complete=1\n",len,peak,allocs);
     kfree(out);assert(live==0&&allocs==frees);
     mode=1;
@@ -71,17 +77,17 @@ int main(void) {
     assert(out==NULL&&len==0&&allocs==frees&&live==0);
     assert(procfs_diag_content_alloc(0,0,1,&out,&len)==-EINVAL);
     assert(procfs_diag_content_alloc(0,0,PROCFS_DIAG_MAX_CONTENT+1,&out,&len)==-EINVAL);
-    memset(sys_prof,0,sizeof(sys_prof));g_a20_perf_enabled=0;
-    assert(syscall_profile_now()==0);
-    g_a20_perf_enabled=1;
-    syscall_profile_record(39,0);
-    assert(sys_prof[39].count==0&&sys_prof[39].cycles==0);
-    assert(syscall_profile_now()==100);
+    a20_perf_init();
+    assert(syscall_profile_now().generation==0);
+    assert(!a20_perf_control("start",5));
+    a20_perf_token_t token = syscall_profile_now();
+    assert(token.ticks==100 && token.generation);
     mock_ticks=125;
-    syscall_profile_record(39,100);
+    syscall_profile_record(39,token);
     assert(sys_prof[39].count==1&&sys_prof[39].cycles==25);
-    syscall_profile_record(SYSCALL_PROFILE_MAX,100);
-    g_a20_perf_enabled=0;syscall_profile_record(39,100);
+    syscall_profile_record(SYSCALL_PROFILE_MAX,token);
+    assert(!a20_perf_control("stop",4));
+    syscall_profile_record(39,token);
     assert(sys_prof[39].count==1&&sys_prof[39].cycles==25);
     puts("DIAG_GROW: saturation/bounds/ENOMEM/error cleanup + disabled-entry timestamp PASS");
     return 0;

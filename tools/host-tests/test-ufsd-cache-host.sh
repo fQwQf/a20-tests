@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/a20-ufsd-cache.XXXXXX")
 trap 'rm -rf "$tmp_dir"' EXIT HUP INT TERM
 
@@ -16,7 +16,7 @@ cc -std=gnu11 -D_CORE_SYNC_H -Ikernel/include \
     -Ikernel/arch/riscv64/include -Iuser/svc/fscompat \
     -ffunction-sections -fdata-sections -c \
     user/svc/fscompat/bcache_user_rust_abi.c -o "$tmp_dir/adapter.o"
-cc -std=gnu11 -Ikernel/include tools/tests/test_bcache_flush_adapter.c \
+cc -std=gnu11 -Ikernel/include tests/tools/tests/test_bcache_flush_adapter.c \
     "$tmp_dir/adapter.o" -Wl,--gc-sections -o "$tmp_dir/adapter-tests"
 "$tmp_dir/adapter-tests"
 echo "bcache flush adapter: NULL/-95/-5/success PASS"

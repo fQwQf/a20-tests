@@ -1,4 +1,9 @@
 """The factory UF2 loader restarts before a serial verifier can attach late."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from contextlib import redirect_stdout
 import io
 from pathlib import Path
@@ -9,9 +14,12 @@ from unittest.mock import patch
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cli"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "cli"))
 
-from test_hardware_deployment import a20_module
+if __package__:
+    from .test_hardware_deployment import a20_module
+else:
+    from test_hardware_deployment import a20_module
 from a20_instance import parse_instance
 from a20_console import SessionResult
 from a20_error import A20Error
@@ -24,7 +32,7 @@ class M0SenseCLI(unittest.TestCase):
 
     def test_serial_opens_before_usb_upload_and_same_transport_verifies(self):
         module = a20_module()
-        inst = parse_instance(Path(__file__).resolve().parents[2] / "instances/m0sense-bl702-probe.toml")
+        inst = parse_instance(Path(__file__).resolve().parents[3] / "instances/m0sense-bl702-probe.toml")
         events = []
         transport = SimpleNamespace(close=lambda: events.append("close"))
         def upload(*args):
@@ -46,7 +54,7 @@ class M0SenseCLI(unittest.TestCase):
 
     def test_failed_upload_closes_preopened_uart_without_claiming_boot(self):
         module = a20_module()
-        inst = parse_instance(Path(__file__).resolve().parents[2] / "instances/m0sense-bl702-probe.toml")
+        inst = parse_instance(Path(__file__).resolve().parents[3] / "instances/m0sense-bl702-probe.toml")
         events = []
         transport = SimpleNamespace(close=lambda: events.append("close"))
         with patch.object(module, "open_transport", return_value=transport), \

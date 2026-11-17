@@ -1,4 +1,9 @@
 """UEFI world oracle and QMP tests; never start QEMU or build shared targets."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import importlib.util
 import json
 from pathlib import Path
@@ -8,10 +13,10 @@ import time
 import unittest
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tools'))
 try:
-    spec = importlib.util.spec_from_file_location('check_uefi_world', ROOT / 'tools/qemu/check_uefi_world.py')
+    spec = importlib.util.spec_from_file_location('check_uefi_world', ROOT / 'tests/tools/qemu/check_uefi_world.py')
     smoke = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(smoke)
 finally:

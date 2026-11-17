@@ -1,3 +1,8 @@
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,7 +18,8 @@ class PublishedLinksTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.docs = self.root / "docs"
         self.docs.mkdir()
-        self.source = self.docs / "README.md"
+        self.source = self.docs / "zh/README.md"
+        self.source.parent.mkdir()
         self.repo_url = "https://example.com/project"
 
     def link(self, url):
@@ -27,15 +33,15 @@ class PublishedLinksTests(unittest.TestCase):
     def test_source_link_keeps_line_fragment(self):
         self.add_file("kernel/core/main.c")
         self.assertEqual(self.repo_url + "/blob/main/kernel/core/main.c#L10",
-                         self.link("../kernel/core/main.c#L10"))
+                         self.link("../../kernel/core/main.c#L10"))
 
     def test_archived_page_links_to_existing_repository_source(self):
-        self.add_file("docs/archive/README.md")
-        self.assertEqual(self.repo_url + "/blob/main/docs/archive/README.md",
+        self.add_file("docs/zh/archive/README.md")
+        self.assertEqual(self.repo_url + "/blob/main/docs/zh/archive/README.md",
                          self.link("archive/"))
 
     def test_document_directory_resolves_to_its_index(self):
-        self.add_file("docs/dev/README.md")
+        self.add_file("docs/zh/dev/README.md")
         self.assertEqual("dev/README.md#usage", self.link("dev/#usage"))
 
     def test_missing_document_is_left_for_strict_validation(self):
@@ -49,7 +55,7 @@ class PublishedLinksTests(unittest.TestCase):
         self.add_file("tools/example.py")
         page = SimpleNamespace(file=SimpleNamespace(abs_src_path=str(self.source)))
         config = {"docs_dir": str(self.docs), "repo_url": self.repo_url}
-        link = "[source](../tools/example.py)"
+        link = "[source](../../tools/example.py)"
         code = "```md\n" + link + "\n```"
         result = on_page_markdown(link + "\n" + code, page=page, config=config, files=None)
         self.assertIn("[source](" + self.repo_url + "/blob/main/tools/example.py)", result)

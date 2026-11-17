@@ -5,6 +5,11 @@ The fault boot must reject shutdown rather than claiming dirty metadata was
 saved. Only that observed refusal permits the harness to cut emulated power.
 Recovery runs without the fault and must shut down naturally with a clean fsck.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import hashlib
 import json
@@ -18,7 +23,7 @@ import sys
 import tempfile
 import time
 
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=Path(__file__).resolve().parents[3]
 sys.path[:0]=[str(ROOT/'tools'),str(ROOT/'tools/cli')]
 import ext4_journal_gate as journal
 from a20_resource import Policy, Requirement, gate

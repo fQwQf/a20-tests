@@ -1,33 +1,22 @@
 #!/usr/bin/env python3
 """Regression checks for the opt-in freestanding Rust user peer rules."""
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 from pathlib import Path
 import subprocess
 import unittest
 
 
-ROOT = Path(__file__).resolve().parents[2]
-
-
-def run_build_script() -> Path:
-    """The shared build-lock wrapper, located through git.
-
-    In a linked worktree ROOT/.git is a file, so the wrapper cannot be found by
-    path arithmetic; ask git for the common dir, which is what the wrapper
-    itself does for the lock files.  Without this the whole module errored out
-    in every worktree -- the normal way this repository is worked on -- with a
-    NotADirectoryError that looks nothing like a make-rule regression.
-    """
-    common = subprocess.run(
-        ["git", "-C", str(ROOT), "rev-parse", "--path-format=absolute",
-         "--git-common-dir"],
-        check=True, capture_output=True, text=True).stdout.strip()
-    return Path(common) / "parallel-rewrite" / "run-build.sh"
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def make_dry_run(*args):
-    return subprocess.run([str(run_build_script()),
-                           "build-1", "make", "-n",
+    # Dry-run parsing does not need a machine-local build coordinator in .git.
+    return subprocess.run(["make", "-n",
                            f"BUILD_DIR={ROOT / 'build/tmp/rust-user-make-tests/build'}",
                            f"USER_BUILD_DIR={ROOT / 'build/tmp/rust-user-make-tests/user'}",
                            *args], cwd=ROOT, text=True,

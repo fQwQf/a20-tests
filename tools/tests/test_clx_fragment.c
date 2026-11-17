@@ -4,9 +4,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../../kernel/cluster/fragment.h"
-#include "../../kernel/include/abi/native/resource.h"
-#include "../../kernel/include/uapi/a20/cluster_snapshot.h"
+#include "../../../kernel/cluster/fragment.h"
+#include "../../../kernel/include/abi/native/resource.h"
+#include "../../../kernel/include/uapi/a20/cluster_snapshot.h"
 
 #define _CLX_INTERNAL_H
 #ifndef CONFIG_CLUSTER_PROFILE
@@ -108,8 +108,8 @@ static int a20_clx_proxy_fragment_pending_locked(uint32_t hash, uint32_t txid,
     assert(g_clx_lock && source == 22 && destination == 11);
     return reply_pending;
 }
-#include "../../kernel/cluster/fragment.c"
-#include "../../kernel/cluster/frame.c"
+#include "../../../kernel/cluster/fragment.c"
+#include "../../../kernel/cluster/frame.c"
 
 static uint8_t body[65556], output[65556], payload[1438];
 static a20_frame_hdr_t header;

@@ -1,6 +1,11 @@
 """M0Sense application packaging and guarded USB upload without hardware."""
 from __future__ import annotations
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import importlib.util
 import hashlib
 import io
@@ -11,11 +16,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def module(name):
-    spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(name, ROOT / "tools/boards" / f"{name}.py")
     result = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(result)
     return result

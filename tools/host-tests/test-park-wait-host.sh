@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 build_root="${A20_PARK_WAIT_TEST_BUILD:-$(mktemp -d /tmp/a20-park-wait-host.XXXXXX)}"
 cc_bin="${CC:-cc}"
 rustc_bin="${RUSTC:-rustc}"

@@ -1,11 +1,16 @@
 """Compile an adversarial C fixture around the production TLB hold drain."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def extract_block(source: str, start_marker: str, terminator: str) -> str:
@@ -41,7 +46,7 @@ class MMTlbHoldReleaseTests(unittest.TestCase):
         definitions = extract_block(vm_source, "enum {\n    MM_TLB_HOLD_FRAME", "};")
         hold_type = extract_block(vm_header, "typedef struct mm_tlb_hold {", "} mm_tlb_hold_t;")
         helper = extract_function(vm_source, "static void mm_tlb_release_holds(")
-        fixture = (ROOT / "tools/tests/mmtlb_hold_release_host.c").read_text()
+        fixture = (ROOT / "tests/tools/tests/mmtlb_hold_release_host.c").read_text()
         fixture = fixture.replace(
             "/* INSERT_PRODUCTION_MM_TLB_HOLD_DEFINITIONS */",
             definitions + "\n" + hold_type + "\n" + extract_block(vm_source, "typedef struct mm_tlb_page_run {", "} mm_tlb_page_run_t;"),

@@ -1,4 +1,9 @@
 """Storage ownership against production USB/core; controller and locks modeled."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import platform
 import subprocess
@@ -12,7 +17,7 @@ class UsbStorageLifetime(unittest.TestCase):
         machine = platform.machine().lower()
         if machine not in ("x86_64", "amd64"):
             self.skipTest("fixture uses x86 hardware headers")
-        model = (ROOT / "tools/tests/usb_storage_lifetime/fixture.c").read_text()
+        model = (ROOT / "tests/tools/tests/usb_storage_lifetime/fixture.c").read_text()
         marker = "int main(int argc,char **argv) {"
         source = C_FIXTURE.replace(marker, model + "\n" + marker)
         source = source.replace('if(!strcmp(argv[1],"pci-retired"))',

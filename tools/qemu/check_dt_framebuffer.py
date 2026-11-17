@@ -6,6 +6,11 @@ CPU. A20OS receives only a standard DT handoff; it never reads fw_cfg. This is
 an emulated firmware scanout, not evidence that a board's bootloader enables
 its HDMI/LCD controller.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import json
 from pathlib import Path
@@ -17,10 +22,10 @@ import sys
 import tempfile
 import time
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cli"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "boards"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "cli"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "boards"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from a20_resource import Policy, Requirement, gate
 from raspberrypi4_fixture import Tree

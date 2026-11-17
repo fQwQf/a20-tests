@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Execute the production TX completion function with synthetic device entries."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 from pathlib import Path
 import re
@@ -13,12 +18,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=Path("kernel/drivers/net/virtio_net.c"))
     args = parser.parse_args()
-    root = Path(__file__).resolve().parent.parent.parent
+    root = Path(__file__).resolve().parent.parent.parent.parent
     source = (root / args.source).read_text()
     match = re.search(r"static void virtio_net_complete_tx_locked\([^)]*\)\s*\{.*?\n}\n", source, re.S)
     if not match:
         raise RuntimeError("production completion function not found")
-    fixture = (root / "tools/tests/virtio_net_completion_fixture.c.in").read_text()
+    fixture = (root / "tests/tools/tests/virtio_net_completion_fixture.c.in").read_text()
     if fixture.count("/* PRODUCTION_COMPLETION */") != 1:
         raise RuntimeError("invalid fixture splice")
     fixture = fixture.replace("/* PRODUCTION_COMPLETION */", match[0])

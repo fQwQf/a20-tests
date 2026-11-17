@@ -2,6 +2,11 @@
 """Run alternating C/R end-to-end Signal benchmarks with strict pass checks."""
 from __future__ import annotations
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[0]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import argparse
 import json
 from pathlib import Path
@@ -54,7 +59,7 @@ def re_summary_valid(lines: list) -> list | None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parent.parent)
+    parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parent.parent.parent)
     parser.add_argument("--output", type=Path, default=Path("out/perf"))
     parser.add_argument("--rounds", default=DEFAULT_ROUNDS,
                         help="comma-separated C/R sequence (default: %(default)s)")

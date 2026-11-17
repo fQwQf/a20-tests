@@ -26,8 +26,8 @@ void klog_write(const char *format, ...) {
     (void)format;
 }
 #define printf a20_fuzz_kernel_printf
-#include "../../kernel/cluster/frame.c"
-#include "../../kernel/mcu/leaf.c"
+#include "../../../kernel/cluster/frame.c"
+#include "../../../kernel/mcu/leaf.c"
 #undef printf
 static uint32_t random_state = 0x20c1a55u;
 static uint32_t next_random(void) {

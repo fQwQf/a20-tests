@@ -1,8 +1,16 @@
 """Run actual lock algebra/releases; check the summary against every used slot."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess, tempfile
-from test_pt_cache_owner import extract
-ROOT=Path(__file__).resolve().parents[2]
+if __package__:
+    from .test_pt_cache_owner import extract
+else:
+    from test_pt_cache_owner import extract
+ROOT=Path(__file__).resolve().parents[3]
 s=(ROOT/'kernel/fs/locks.c').read_text()
 s='\n'.join(line for line in s.splitlines() if not line.startswith('#include'))
 s=s.replace(extract(s,'static int fs_lock_wait('),'static int fs_lock_wait(uint64_t flags) { spin_unlock_irqrestore(&g_file_lock_table_lock,flags); return -EAGAIN; }')

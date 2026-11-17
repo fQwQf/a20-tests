@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build identical static musl probes for Linux and A20 x86_64 guests.
 set -eu
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 probe_out=${1:-"$repo/build/fork-fast"}
 probe_cc=${CC:-gcc}
 probe_musl="$repo/user/external/musl"

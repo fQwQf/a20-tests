@@ -5,7 +5,7 @@
 # timeout and park decisions, and the channel path's legacy-first drain,
 # credential stamping and -EINTR.  The primitives are stubbed in the test module.
 set -eu
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT HUP INT TERM

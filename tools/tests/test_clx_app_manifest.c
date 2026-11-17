@@ -1,7 +1,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
-#include "../../kernel/include/uapi/a20/cluster_app_manifest.h"
+#include "../../../kernel/include/uapi/a20/cluster_app_manifest.h"
 static char bytes[A20_APP_MANIFEST_BYTES + 2];
 static a20_app_manifest_entry_t entries[2];
 static const char header[] =

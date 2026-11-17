@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Independent checksums against the production pristine-port completion code."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import ctypes
 from pathlib import Path
 import struct
@@ -18,7 +23,7 @@ def checksum(data):
 
 with tempfile.TemporaryDirectory() as directory:
     library = Path(directory) / 'completion.so'
-    root = Path(__file__).resolve().parents[2]
+    root = Path(__file__).resolve().parents[3]
     subprocess.run(['cc', '-Wall', '-Wextra', '-Werror', '-shared', '-fPIC',
                     str(root / 'kernel/net/backends/lwip/software_tx.c'), '-o', str(library)], check=True)
     complete = ctypes.CDLL(str(library)).a20_lwip_complete_software_tx

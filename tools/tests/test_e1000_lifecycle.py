@@ -1,11 +1,16 @@
 """Production E1000 stop/probe/I/O with PCI and PCIe DMA ownership models."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import re
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def function(source, name):
@@ -35,7 +40,7 @@ class E1000LifecycleTests(unittest.TestCase):
                  'e1000_reclaim_tx_locked', 'e1000_irq_handler', 'e1000_poll',
                  'e1000_class_rx_irq_driven', 'e1000_send', 'e1000_recv',
                  'e1000_mac', 'e1000_probe', 'e1000_stop', 'e1000_remove', 'e1000_link_up')
-        generated = (ROOT / 'tools/tests/e1000_lifecycle_host.c').read_text()
+        generated = (ROOT / 'tests/tools/tests/e1000_lifecycle_host.c').read_text()
         generated = generated.replace('/* PRODUCTION_DEFINITIONS */', ''.join(defines) + types)
         generated = generated.replace('/* PRODUCTION_FUNCTIONS */', '\n'.join(function(source, n) for n in names))
         with tempfile.TemporaryDirectory(prefix='a20-e1000-lifecycle-') as temp:

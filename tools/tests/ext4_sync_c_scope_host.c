@@ -10,7 +10,7 @@
 #include "core/klog.h"
 
 /* Include the C-reference planner itself, rather than a reimplementation. */
-#include "../../kernel/fs/diskfs/ext4_sync.c"
+#include "../../../kernel/fs/diskfs/ext4_sync.c"
 
 static int checked_calls;
 static int commit_calls;

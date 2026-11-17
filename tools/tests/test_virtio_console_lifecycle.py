@@ -1,11 +1,16 @@
 """Run the production console queues and stop paths against a bounded DMA model."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import re
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class VirtioConsoleLifecycle(unittest.TestCase):
@@ -17,7 +22,7 @@ class VirtioConsoleLifecycle(unittest.TestCase):
         reset = re.search(r'^int virtio_transport_reset\([^;{}]*\)\s*\{.*?^\}',
                           transport, re.M | re.S)
         self.assertIsNotNone(reset)
-        model = (ROOT / 'tools/tests/virtio_console_lifecycle_host.c').read_text()
+        model = (ROOT / 'tests/tools/tests/virtio_console_lifecycle_host.c').read_text()
         model = model.replace('/* PRODUCTION_RESET */', reset.group())
         model = model.replace('/* PRODUCTION_CONSOLE */', code)
         with tempfile.TemporaryDirectory(prefix='a20-virtio-console-') as folder:

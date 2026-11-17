@@ -1,4 +1,9 @@
 """Physical storage guards: production core/ACPI, pthread races and boot import."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import os
 import subprocess
@@ -46,10 +51,10 @@ extern pfa_t pfa;
             path = work / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content)
-        source = (ROOT / "tools/tests/driver_resource_host.c").read_text()
+        source = (ROOT / "tests/tools/tests/driver_resource_host.c").read_text()
         marker = "int main(void) {"
         assert source.count(marker) == 1
-        cases = (ROOT / "tools/tests/driver_memory_host.c").read_text()
+        cases = (ROOT / "tests/tools/tests/driver_memory_host.c").read_text()
         source = source.replace(marker, cases + '\nint main(int argc,char **argv) {')
         marker = "    int baseline = allocations;"
         assert source.count(marker) == 1

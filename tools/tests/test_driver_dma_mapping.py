@@ -1,4 +1,9 @@
 """Real native mappings: nonidentity addresses, page pins and failure rollback."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
@@ -24,7 +29,7 @@ class DriverDmaMapping(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="a20-dma-mapping-") as temp:
             work = Path(temp)
             stubs = {**STUBS,
-                     "mm/vmo.h": (ROOT / "tools/tests/vmo_api_only_host.h").read_text(),
+                     "mm/vmo.h": (ROOT / "tests/tools/tests/vmo_api_only_host.h").read_text(),
                      "core/arch.h": "#define PAGE_OFFSET 0x100000000UL\n",
                      "drivers/core/driver_hwapi.h": '''#pragma once
 #include "core/types.h"
@@ -57,9 +62,9 @@ static inline void mutex_unlock(mutex_t *m) { assert(!pthread_mutex_unlock(m)); 
                 "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
                 "-I" + str(work), "-I" + str(ROOT / "kernel/include"),
                 "-I" + str(ROOT / "kernel"),
-                str(ROOT / "tools/tests" / harness),
-                str(ROOT / "tools/tests/dma_buffer_unused_host.c"),
-                str(ROOT / "tools/tests/vmo_unused_host.c"),
+                str(ROOT / "tests/tools/tests" / harness),
+                str(ROOT / "tests/tools/tests/dma_buffer_unused_host.c"),
+                str(ROOT / "tests/tools/tests/vmo_unused_host.c"),
                 str(ROOT / "kernel/drivers/core/dma_mapping.c"), "-o", str(binary),
                 str(ROOT / "kernel/drivers/core/dma_policy.c"),
             ], check=True)

@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Boot the real XFCE desktop image with the BSD backend and verify curl
 HTTP/HTTPS from inside its labwc session. Uses an image copy only."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[2]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import hashlib
 import importlib.util
@@ -29,23 +34,23 @@ parser.add_argument('--append-args',
 parser.add_argument('--monitor-socket', type=Path,
                     help='expose a QEMU HMP monitor on this unix socket')
 args = parser.parse_args()
-root = Path(__file__).resolve().parents[3]
-spec = importlib.util.spec_from_file_location('net_kvm', root/'tools/bench/bench-net-kvm.py')
+root = Path(__file__).resolve().parents[4]
+spec = importlib.util.spec_from_file_location('net_kvm', root/'tests/tools/bench/bench-net-kvm.py')
 net = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(net)
 out = args.out.resolve()
 out.mkdir(parents=True, exist_ok=False)
 kernel, fat, world = args.kernel.resolve(), args.fat.resolve(), args.world.resolve()
 if args.firefox_probe:
-    guest_script = root/'tools/tests/bsd-firefox-probe.sh'
+    guest_script = root/'tests/tools/tests/bsd-firefox-probe.sh'
     guest_path = '/usr/lib/a20/bsd-firefox-probe.sh'
     done_marker = 'BSD_FFPROBE_WRAPPER_DONE'
 elif args.browser:
-    guest_script = root/'tools/tests/bsd-browser.sh'
+    guest_script = root/'tests/tools/tests/bsd-browser.sh'
     guest_path = '/usr/lib/a20/bsd-browser.sh'
     done_marker = 'BSD_BROWSER_DONE'
 else:
-    guest_script = root/'tools/tests/bsd-desktop-net.sh'
+    guest_script = root/'tests/tools/tests/bsd-desktop-net.sh'
     guest_path = '/usr/lib/a20/bsd-desktop-net.sh'
     done_marker = 'BSD_DESKTOP_NET_DONE'
 image = out/'world.img'
@@ -55,16 +60,16 @@ autostart.write_text(
     f'sh {guest_path} >/dev/console 2>&1 &\n' +
     (root/'packages/overlay/xfce/root/.config/labwc/autostart').read_text())
 net.install(image, guest_script, guest_path)
-net.install(image, root/'tools/tests/bsd_socket_loopback.py',
+net.install(image, root/'tests/tools/tests/bsd_socket_loopback.py',
             '/usr/lib/a20/bsd_socket_loopback.py')
-net.install(image, root/'tools/tests/bsd_net_reconfig.sh',
+net.install(image, root/'tests/tools/tests/bsd_net_reconfig.sh',
             '/usr/lib/a20/bsd_net_reconfig.sh')
 net.install(image, autostart, '/root/.config/labwc/autostart')
 if args.browser:
-    net.install(image, root/'tools/tests/xfce-firefox-webdriver.py',
+    net.install(image, root/'tests/tools/tests/xfce-firefox-webdriver.py',
                 '/usr/lib/a20/xfce-firefox-webdriver.py')
 if args.firefox_probe:
-    net.install(image, root/'tools/tests/bsd_firefox_probe.py',
+    net.install(image, root/'tests/tools/tests/bsd_firefox_probe.py',
                 '/usr/lib/a20/bsd_firefox_probe.py')
 argv = ['taskset', '-c', args.cpus, 'qemu-system-x86_64', '-machine', 'q35',
         '-accel', 'kvm', '-cpu', 'host', '-m', '4G', '-smp', args.smp,

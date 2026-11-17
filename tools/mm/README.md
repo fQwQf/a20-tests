@@ -1,4 +1,4 @@
-# Memory Management Verification & Stress Gates (`tools/mm/`)
+# Memory Management Verification & Stress Gates (`tests/tools/mm/`)
 
 This directory contains standalone gates and host verification harnesses testing memory allocator invariants, page cache writeback, and fault injection.
 

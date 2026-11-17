@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Request an IPv6 prefix from a real Kea peer with stock BusyBox or odhcp6c."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[2]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import hashlib
 import importlib.util
@@ -43,12 +48,12 @@ def make_payload(out, busybox, probe, odhcp6c, *, extra_probes=(), files=None, e
         if odhcp6c:
             shutil.copy2(odhcp6c, root/'odhcp6c')
             event = root/'odhcp-event'
-            event.write_text('''#!/bin/mksh
+            event.write_text('''#!/bin/sh
 echo "A20_OD_EVENT state=$2 prefixes=$PREFIXES A20_OD_END"
 ''')
             event.chmod(0o755)
         event = root/'pd-event'
-        event.write_text('''#!/bin/mksh
+        event.write_text('''#!/bin/sh
 if [ "$1" = bound ] && [ -n "$ipv6" ]; then
     /bin/netctl set-ipv6 en3 "$ipv6" 128 || exit 1
 fi

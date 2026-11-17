@@ -22,7 +22,7 @@
  * by the smoke gates, which run real transfers -- they prove the wiring does
  * not break a connection, not that CUBIC produces Linux-identical windows.
  *
- * Build and run:  tools/host-tests/test-tcp-cubic-host.sh
+ * Build and run:  tests/tools/host-tests/test-tcp-cubic-host.sh
  */
 
 #include <stdio.h>

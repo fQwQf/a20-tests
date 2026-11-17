@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Eight independent execution nodes: Native servers, optionally two MCU leaves."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 from collections import Counter, deque
 import hashlib
@@ -22,13 +27,13 @@ def main():
     parser.add_argument("--skip-build", action="store_true")
     parser.add_argument("--timeout", type=float, default=180)
     args = parser.parse_args()
-    root = Path(__file__).resolve().parent.parent.parent
+    root = Path(__file__).resolve().parent.parent.parent.parent
     directory = root / (".kernel-build/cluster/wordcount-mixed" if args.mixed else ".kernel-build/cluster/wordcount-server")
     directory.mkdir(parents=True, exist_ok=True)
-    spec = spec_from_file_location("gateway_fixture", root / "tools/cluster/check-cluster-gateway.py")
+    spec = spec_from_file_location("gateway_fixture", root / "tests/tools/cluster/check-cluster-gateway.py")
     gateway = module_from_spec(spec)
     spec.loader.exec_module(gateway)
-    source = (root / "tools/fixtures/wordcount.txt").read_bytes()
+    source = (root / "tests/tools/fixtures/wordcount.txt").read_bytes()
     words = Counter(re.findall(rb"[a-z0-9]+", source.lower()))
     expected = struct.pack("<I", len(words)) + b"".join(w.ljust(12, b"\0") + struct.pack("<I", n) for w, n in sorted(words.items()))
     assert len(source) == 1014 and len(words) == 8 and all(len(w) == 12 for w in words)
@@ -50,11 +55,11 @@ def main():
         images = [part[5:] for token in cmd for part in token.split(",") if part.startswith("file=") and part.endswith("fat32.img")]
         if len(images) != 1:
             raise RuntimeError("expected exactly one FAT root image")
-        subprocess.run(["mcopy", "-o", "-i", images[0], "tools/fixtures/wordcount.txt", "::/wordcount.txt"], cwd=root, check=True)
+        subprocess.run(["mcopy", "-o", "-i", images[0], "tests/tools/fixtures/wordcount.txt", "::/wordcount.txt"], cwd=root, check=True)
         base[arch] = cmd
     leaf_binary = directory / "leaf-process"
     if args.mixed:
-        subprocess.run(["cc", "-std=gnu99", "-O2", "-Wall", "-Wextra", "-Werror", "-Ikernel/arch/riscv64/include", "-Ikernel/include", "-Ikernel", "tools/fixtures/clx_leaf_process.c", "-o", str(leaf_binary)], cwd=root, check=True)
+        subprocess.run(["cc", "-std=gnu99", "-O2", "-Wall", "-Wextra", "-Werror", "-Ikernel/arch/riscv64/include", "-Ikernel/include", "-Ikernel", "tests/tools/fixtures/clx_leaf_process.c", "-o", str(leaf_binary)], cwd=root, check=True)
     reservations, udp, nodes, processes, logs, serial, leaf_logs = [], [], [], [], [], [], []
     ports = []
     for _ in range(count):
@@ -230,7 +235,7 @@ def main():
             log.close()
         for sock in udp + serial + reservations:
             sock.close()
-        sources = ["tools/cluster/check-cluster-wordcount.py", "tools/fixtures/wordcount.txt", "tools/fixtures/clx_leaf_process.c", "user/tests/test_native_cluster_word8.c", "user/liba20rt/a20_cluster_job.h", "kernel/include/uapi/a20/cluster_job.h", "kernel/include/uapi/a20/cluster_word_job.h", "kernel/include/uapi/a20/cluster_words.h", "kernel/mcu/leaf.c", "user/svc/clusterd.c", "user/svc/jobd.c", "user/svc/cluster_wordcount.c"]
+        sources = ["tests/tools/cluster/check-cluster-wordcount.py", "tests/tools/fixtures/wordcount.txt", "tests/tools/fixtures/clx_leaf_process.c", "user/tests/test_native_cluster_word8.c", "user/liba20rt/a20_cluster_job.h", "kernel/include/uapi/a20/cluster_job.h", "kernel/include/uapi/a20/cluster_word_job.h", "kernel/include/uapi/a20/cluster_words.h", "kernel/mcu/leaf.c", "user/svc/clusterd.c", "user/svc/jobd.c", "user/svc/cluster_wordcount.c"]
         events.update({"success": success, "mixed": args.mixed, "elapsed_seconds": time.monotonic()-started, "shards": 16, "tasks": 31, "expected_hex": expected.hex(), "scope": "independent TCG kernels and optional production leaf host processes, not physical hardware", "source_sha256": {p: hashlib.sha256((root/p).read_bytes()).hexdigest() for p in sources}})
         (directory / "evidence.json").write_text(json.dumps(events, indent=2) + "\n")
         (directory / "trace.json").write_text(json.dumps(list(trace), indent=2) + "\n")

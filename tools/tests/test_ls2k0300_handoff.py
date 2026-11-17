@@ -1,4 +1,9 @@
 """Actual firmware-output contracts, fail-closed RAM selection, and TFTP I/O."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import json
 from pathlib import Path
 import socket
@@ -11,7 +16,7 @@ from unittest.mock import patch
 import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "boards"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "boards"))
 import ls2k0300_handoff as handoff
 from mk_ls2k0300_bundle import inspect_elf
 

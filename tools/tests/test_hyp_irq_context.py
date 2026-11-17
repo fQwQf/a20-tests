@@ -1,9 +1,14 @@
 """Guest host IRQ dispatch must retain generic hardirq accounting."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=Path(__file__).resolve().parents[3]
 class HypIrqContext(unittest.TestCase):
  def test_host_interrupt_callbacks_cannot_preempt_inside_the_live_guest_frame(self):
   s=(ROOT/'kernel/arch/riscv64/hyp/hyp_arch.c').read_text()

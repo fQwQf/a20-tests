@@ -4,7 +4,7 @@
 # is the address-space-token scratch, not a GPR) exists to make the
 # token-clobber ordering bug unrepresentable.
 set -eu
-root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 out=${TMPDIR:-/tmp}/a20-ckpt-image-tests
 mkdir -p "$out"
 cd "$root"

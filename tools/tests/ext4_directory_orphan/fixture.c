@@ -1,7 +1,7 @@
 /* Held rmdir: checked cleanup retry, then fresh-process orphan recovery. */
 #define main ext4_other_scenarios_main
 #define pwrite directory_orphan_pwrite
-#include "../../../kernel/fs/diskfs/tests/ext4_partial_trunc_host.c"
+#include "../../../../kernel/fs/diskfs/tests/ext4_partial_trunc_host.c"
 #undef pwrite
 #undef main
 extern long pwrite(int, const void *, unsigned long, long);

@@ -1,4 +1,9 @@
 """Fallible removal using production core/class/I2C with C and Rust registries."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
@@ -18,15 +23,15 @@ class DriverRemove(unittest.TestCase):
             path = work / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content)
-        prelude = (ROOT / 'tools/tests/driver_quiesce_host.c').read_text().split('static unsigned quiesced,')[0]
+        prelude = (ROOT / 'tests/tools/tests/driver_quiesce_host.c').read_text().split('static unsigned quiesced,')[0]
         fixture = work / 'fixture.c'
         prelude = prelude.replace('void *kmalloc(size_t n) { return malloc(n); }',
                                   'static int probe_allocations_blocked;\nvoid *kmalloc(size_t n) { return probe_allocations_blocked ? NULL : malloc(n); }')
         prelude = prelude.replace('return calloc(n, size);', 'return probe_allocations_blocked ? NULL : calloc(n, size);')
         prelude = prelude.replace('return realloc(p, n);', 'return probe_allocations_blocked ? NULL : realloc(p, n);')
-        cases = (ROOT / 'tools/tests/driver_remove_host.c').read_text()
+        cases = (ROOT / 'tests/tools/tests/driver_remove_host.c').read_text()
         marker = 'int main(int argc,char **argv) {'
-        cases = cases.replace(marker, (ROOT / 'tools/tests/driver_probe_cleanup_host.c').read_text() + '\n' + (ROOT / 'tools/tests/driver_remove_prepare_host.c').read_text() + '\n' + (ROOT / 'tools/tests/driver_shutdown_host.inc').read_text() + '\n' + marker)
+        cases = cases.replace(marker, (ROOT / 'tests/tools/tests/driver_probe_cleanup_host.c').read_text() + '\n' + (ROOT / 'tests/tools/tests/driver_remove_prepare_host.c').read_text() + '\n' + (ROOT / 'tests/tools/tests/driver_shutdown_host.inc').read_text() + '\n' + marker)
         cases = cases.replace('if(!strcmp(argv[1],"arguments"))',
                               'if(!strncmp(argv[1],"shutdown-",9))shutdown_case(argv[1]+9);\n else if(!strncmp(argv[1],"probe-",6))probe_cleanup_case(argv[1]+6);\n else if(!strncmp(argv[1],"prepare-",8))prepare_case(argv[1]+8);\n else if(!strcmp(argv[1],"arguments"))')
         fixture.write_text(prelude + cases)

@@ -4,6 +4,11 @@
 The peer initramfs starts an unnumbered PPPoE access concentrator on eth0,
 an IPv4 UDP echo on port 42000, and a shell on the serial console.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[2]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import hashlib
 import importlib.util
@@ -236,7 +241,7 @@ def main():
             guest.until('# ')
             result['passed'].append('wrong_credentials_leave_no_tun')
             guest.send('poweroff')
-            guest.until('System is going down for power-off NOW')
+            guest.until('[init] shutting down')
             assert guest.process.wait(timeout=15) == 0
             if args.dual:
                 verify_ipv6_wire(out/'wan.pcap')

@@ -6,7 +6,7 @@
 # Rust->C round order and reports medians.  Run under the shared activity EX
 # lock so no concurrent build perturbs the measurement.
 set -eu
-root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 out=${EVIDENCE_DIR:?set EVIDENCE_DIR to a persistent, private output directory}
 cpus=${BENCH_CPUS:-0}
 rounds=${BENCH_ROUNDS:-31}
@@ -14,8 +14,8 @@ mkdir -p "$out"
 cd "$root"
 
 sha256sum kernel/fs/vfs/vnode_identity.rs kernel/include/fs/vfs/vnode_identity.h \
-    kernel/include/fs/vfs/vnode_identity_c.h tools/tests/vnode_identity_bench.c \
-    tools/host-tests/test-uxfs-vnode-identity-bench.sh > "$out/source.sha256"
+    kernel/include/fs/vfs/vnode_identity_c.h tests/tools/tests/vnode_identity_bench.c \
+    tests/tools/host-tests/test-uxfs-vnode-identity-bench.sh > "$out/source.sha256"
 
 # Host staticlib wrapper (same transform as the differential harness): the
 # module file is a crate root in production, so strip its crate-level doc
@@ -33,7 +33,7 @@ rustc --edition=2021 --crate-name a20_vnode_identity --crate-type staticlib \
     -o "$out/liba20_vnode_identity.a"
 printf 'void rust_eh_personality(void) {}\n' > "$out/vnode-identity-host-stub.c"
 cc -std=gnu11 -O3 -Wall -Wextra -Werror -Ikernel/include \
-    tools/tests/vnode_identity_bench.c "$out/vnode-identity-host-stub.c" \
+    tests/tools/tests/vnode_identity_bench.c "$out/vnode-identity-host-stub.c" \
     "$out/liba20_vnode_identity.a" -o "$out/vnode-identity-bench"
 
 {

@@ -1,7 +1,7 @@
 #ifndef A20_HOST_REGISTRY_CORE_CPU_H
 #define A20_HOST_REGISTRY_CORE_CPU_H
 /*
- * Host stand-in for core/cpu.h, used only by tools/tests/socket_registry_host.
+ * Host stand-in for core/cpu.h, used only by tests/tools/tests/socket_registry_host.
  *
  * The production socket_registry.c takes the registry's spinlocks, and
  * spin_lock_irqsave() reaches the architecture's IRQ predicates.  On the host

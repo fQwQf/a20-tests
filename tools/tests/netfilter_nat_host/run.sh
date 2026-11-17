@@ -62,7 +62,7 @@ record_exit build-slot 0
 
 cd "$repo" || { record_exit repository-cd 1; exit 1; }
 
-inc=( -Itools/tests/socket_registry_host/hostinc -Ikernel/arch/x86_64/include
+inc=( -Itests/tools/tests/socket_registry_host/hostinc -Ikernel/arch/x86_64/include
       -Ikernel/include -Ikernel -Ikernel/net/backends/lwip/port
       -Ikernel/net/backends/native/protocol/src/include -Ikernel/external/littlefs
       -Ikernel/external/littlefs/compat -Ikernel/arch/x86_64/boards/x86_64-pc
@@ -79,16 +79,16 @@ owned_sources=( kernel/net/filter/netfilter_nat.c kernel/net/filter/netfilter_na
                 kernel/include/net/netfilter.h kernel/include/net/netfilter_nat_state.h
                 kernel/include/net/netfilter_rewrite.h
                 kernel/rust/runtime.rs
-                tools/tests/netfilter_nat_host/harness.c
-                tools/tests/netfilter_nat_host/golden.txt
-                tools/tests/netfilter_nat_host/golden-embedded.txt
-                tools/tests/netfilter_nat_host/run.sh )
+                tests/tools/tests/netfilter_nat_host/harness.c
+                tests/tools/tests/netfilter_nat_host/golden.txt
+                tests/tools/tests/netfilter_nat_host/golden-embedded.txt
+                tests/tools/tests/netfilter_nat_host/run.sh )
 
 hash_inputs() {
   sha256sum "${owned_sources[@]}" > "$1"
   gcc -std=gnu11 "${inc[@]}" -MM -MT nat_harness \
     kernel/net/filter/netfilter_nat.c kernel/net/filter/netfilter_rewrite.c \
-    tools/tests/netfilter_nat_host/harness.c \
+    tests/tools/tests/netfilter_nat_host/harness.c \
     > "$out/dependencies.mk" 2> "$out/dependencies.log"
   awk '{ gsub(/\\/, ""); for (i = 1; i <= NF; i++) if ($i != "nat_harness:") print $i }' \
     "$out/dependencies.mk" | xargs sha256sum >> "$1"
@@ -119,11 +119,11 @@ status=$?; if [[ $status -ne 0 ]]; then exit "$status"; fi
 
 for geom in default embedded highclock; do
   cfg=( -DARCH_TIMER_FREQ=1000 )
-  golden=tools/tests/netfilter_nat_host/golden.txt
+  golden=tests/tools/tests/netfilter_nat_host/golden.txt
   tag=$geom
   if [[ "$geom" == embedded ]]; then
     cfg+=( -DCONFIG_NET_PROFILE=1 )
-    golden=tools/tests/netfilter_nat_host/golden-embedded.txt
+    golden=tests/tools/tests/netfilter_nat_host/golden-embedded.txt
     tag=emb
   fi
   if [[ "$geom" == highclock ]]; then
@@ -142,7 +142,7 @@ for geom in default embedded highclock; do
   run_stage "$tag-harness-compile" gcc -pthread -std=gnu11 -O1 -Wall -Wextra \
     -Wno-builtin-declaration-mismatch -ffunction-sections -fdata-sections \
     "${inc[@]}" "${cfg[@]}" \
-    -c tools/tests/netfilter_nat_host/harness.c -o "$out/${tag}_harness.o"
+    -c tests/tools/tests/netfilter_nat_host/harness.c -o "$out/${tag}_harness.o"
   status=$?; if [[ $status -ne 0 ]]; then exit "$status"; fi
   run_stage "$tag-link" gcc -pthread -Wl,--gc-sections "$out/${tag}_harness.o" \
     "$out/${tag}_nat.o" "$out/${tag}_rewrite.o" \

@@ -1,4 +1,9 @@
 """Compile actual DRM/core/class code; model VFS, MM, work and scheduler edges."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import tempfile
 import subprocess
@@ -37,7 +42,7 @@ int copy_to_user(void *,const void *,size_t);
         for name,body in stubs.items():
             p=work/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(body)
         code=work/'fixture.c'
-        model=(ROOT/'tools/tests/drm_binding_host.c').read_text()
+        model=(ROOT/'tests/tools/tests/drm_binding_host.c').read_text()
         code.write_text(model.replace('/* PRODUCTION_ANONFD */',extract_function((ROOT/'kernel/fs/anonfd.c').read_text(),'int anonfd_install_vfile(')))
         cls.binary=work/'test'
         subprocess.run(['cc','-std=gnu11','-D_GNU_SOURCE','-DCONFIG_X86_64','-DCONFIG_64BIT','-DCONFIG_NR_CPUS=2','-pthread','-O1','-g','-Wall','-Wextra','-Werror','-Wno-misleading-indentation',

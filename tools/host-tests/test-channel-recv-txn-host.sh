@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 if [[ -n "${A20_CHANNEL_RECV_TXN_BUILD_DIR:-}" ]]; then
     OUT="$A20_CHANNEL_RECV_TXN_BUILD_DIR"
     mkdir -p "$OUT"
@@ -23,7 +23,7 @@ rustc --edition=2021 --crate-type lib --emit=obj \
 cc -std=gnu11 -O2 -Wall -Wextra -Werror \
     -DA20_CHANNEL_RECV_TXN_HOST_TEST -DCONFIG_CHANNEL_RECV_TXN_RUST \
     -Ikernel/abi/native \
-    tools/host-tests/test-channel-recv-txn-host.c \
+    tests/tools/host-tests/test-channel-recv-txn-host.c \
     kernel/abi/native/channel_recv_txn.c \
     "$OUT/channel_recv_txn-rust.o" -o "$OUT/test-channel-recv-txn-host"
 "$OUT/test-channel-recv-txn-host"

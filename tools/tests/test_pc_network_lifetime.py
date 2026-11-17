@@ -1,10 +1,15 @@
 """Production PCI network teardown and userspace transport ownership."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import re
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from tools.tests.test_i2c_transport_lifetime import run, ROOT
+from tests.tools.tests.test_i2c_transport_lifetime import run, ROOT
 
 
 class PcNetworkLifetime(unittest.TestCase):
@@ -26,7 +31,7 @@ class PcNetworkLifetime(unittest.TestCase):
         production += source[source.index('static vfile_ops_t wifi_file_ops'):
                              source.index('int rtw89_file_open')]
         production += extract('rtw89_file_open')
-        generated = (ROOT / 'tools/tests/rtw89_broker_lifecycle_host.c').read_text()
+        generated = (ROOT / 'tests/tools/tests/rtw89_broker_lifecycle_host.c').read_text()
         generated = generated.replace('/* PRODUCTION_DEFINITIONS */', definitions)
         generated = generated.replace('/* PRODUCTION_FUNCTIONS */', production)
         with tempfile.TemporaryDirectory(prefix='a20-rtw89-lifetime-') as folder:
@@ -59,7 +64,7 @@ class PcNetworkLifetime(unittest.TestCase):
                               name + r'\([^;{}]*\)\s*\{.*?^\}', source, re.M | re.S)
             self.assertIsNotNone(found, f'missing production function {name}')
             functions.append(found.group())
-        generated = (ROOT / 'tools/tests/r8169_lifecycle_host.c').read_text()
+        generated = (ROOT / 'tests/tools/tests/r8169_lifecycle_host.c').read_text()
         generated = generated.replace('/* PRODUCTION_DEFINITIONS */', definitions)
         generated = generated.replace('/* PRODUCTION_FUNCTIONS */', '\n'.join(functions))
         run(generated)

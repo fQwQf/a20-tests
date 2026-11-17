@@ -1,12 +1,17 @@
 """Smoke argv paths must follow the exact build variables for each case."""
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import sys
 import subprocess
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cli"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "cli"))
 
 import smoke  # noqa: E402
 from a20_derive import derive_make_vars  # noqa: E402
@@ -35,6 +40,7 @@ class SmokeBuildPathTests(unittest.TestCase):
             "default": self.resolve_dir(*common),
             "preempt_off": self.resolve_dir(*common, "CONFIG_KERNEL_PREEMPT=0"),
             "smp2": self.resolve_dir(*common, "NR_CPUS=2", "ALLOW_UNVERIFIED_SMP=1"),
+            "shutdown_audit": self.resolve_dir(*common, "CONFIG_DEBUG_SHUTDOWN_AUDIT=1"),
             "embedded": self.resolve_dir("ARCH=aarch64", "ABI=linux",
                                          "DRIVER_DEPLOYMENT=embedded"),
             "slabdbg": self.resolve_dir(*common, "CONFIG_SLAB_DEBUG=1"),
@@ -48,6 +54,17 @@ class SmokeBuildPathTests(unittest.TestCase):
             self.assertNotIn(path, seen,
                              f"{name} resolves to the same directory as {seen.get(path)}")
             seen[path] = name
+
+    def test_tlb_gate_builds_the_required_shutdown_audit(self):
+        variables = smoke.CASES["smoke-mm-tlb-teardown"]["build"]["vars"]
+        command = ["make", "-s", "--no-print-directory", *variables,
+                   "--eval", 'print-audit:;@echo $(filter -DCONFIG_DEBUG_SHUTDOWN_AUDIT=%,$(CFLAGS))',
+                   "print-audit"]
+        enabled = subprocess.check_output(command, text=True).strip()
+        self.assertEqual(enabled, "-DCONFIG_DEBUG_SHUTDOWN_AUDIT=1")
+        disabled = subprocess.check_output(command + ["CONFIG_DEBUG_SHUTDOWN_AUDIT=0"],
+                                           text=True, stderr=subprocess.DEVNULL).strip()
+        self.assertEqual(disabled, "")
 
     def test_rebases_kernel_and_sibling_images_but_keeps_other_builds(self):
         old = ".kernel-build/riscv64-qemu-virt-riscv64-linux-dev"

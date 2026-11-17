@@ -10,6 +10,11 @@ fails its own gate.
 
 from __future__ import annotations
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import shutil
 import sys
 import tempfile
@@ -18,7 +23,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "cli"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "cli"))
 
 from a20_error import A20Error  # noqa: E402
 from a20_instance import parse_instance  # noqa: E402

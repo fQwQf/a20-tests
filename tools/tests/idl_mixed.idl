@@ -1,4 +1,4 @@
-// Fixture for tools/tests/test_a20_idl_mixed.c.
+// Fixture for tests/tools/tests/test_a20_idl_mixed.c.
 //
 // Two messages, chosen so the two cases are both exercised:
 //

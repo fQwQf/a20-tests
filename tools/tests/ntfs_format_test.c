@@ -4,7 +4,7 @@
  * services are used.
  *
  * Build & run:
- *   gcc -I../../kernel/include -O2 -Wall -Wextra tools/tests/ntfs_format_test.c -o /tmp/ntfs_format_test
+ *   gcc -I../../../kernel/include -O2 -Wall -Wextra tests/tools/tests/ntfs_format_test.c -o /tmp/ntfs_format_test
  *   /tmp/ntfs_format_test
  */
 #include <assert.h>

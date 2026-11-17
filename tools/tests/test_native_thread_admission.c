@@ -13,6 +13,10 @@ int64_t sys_a20_task_wait(const a20_syscall_args_t *args);
 task_t *proc_current(void) {
     return &parent;
 }
+int proc_sched_set(task_t *task, const proc_sched_config_t *config) {
+    assert(task == &child && config);
+    return 0;
+}
 task_t *proc_find_get(int pid) {
     (void)pid;
     return &child;

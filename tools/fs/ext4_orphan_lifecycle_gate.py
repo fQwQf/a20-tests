@@ -5,6 +5,11 @@
 --service-death uses ufs_orphan_recovery_test to kill and restart that service.
 Crash cuts and injected metadata failures remain separate gates.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import hashlib
 import json
@@ -15,7 +20,7 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools/cli"), str(ROOT / "tools/fs")]
 from img import enable_journal_checksums_stream
 from ext4_journal_gate import feed

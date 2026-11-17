@@ -8,6 +8,11 @@ The original disk is opened with snapshot=on and the original VARS is copied.
 """
 from __future__ import annotations
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import argparse
 import fcntl
 import hashlib
@@ -25,9 +30,9 @@ import sys
 import tempfile
 import time
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cli"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "cli"))
 from a20_resource import Policy, Requirement, gate
 REQUIRED_BOOT = ('[DISTRO] disk', '[INIT] Chrooted to /extra',
                  'renderer=pixman', '[DRM] present')

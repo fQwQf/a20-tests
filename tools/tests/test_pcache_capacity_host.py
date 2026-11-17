@@ -1,4 +1,9 @@
 """Check cache-capacity policy and C/Rust layout constants on the host."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import re
 import shutil
@@ -7,7 +12,7 @@ import tempfile
 import unittest
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 MIRRORED_CONSTANTS = (
     "PCACHE_MIN_PAGES",
     "PCACHE_MAX_PAGES",
@@ -51,7 +56,7 @@ class PcacheCapacityHostTests(unittest.TestCase):
         _, _, c_values, rust_values = read_constants()
         self.assertEqual(c_values, rust_values)
 
-        differential = (ROOT / "tools/tests/block_cache_state_host.c").read_text()
+        differential = (ROOT / "tests/tools/tests/block_cache_state_host.c").read_text()
         c_hash_mirror = int(re.search(r"#define PHASH\s+(\d+)", differential).group(1))
         self.assertEqual(c_hash_mirror, c_values["PCACHE_HASH_BUCKETS"])
 

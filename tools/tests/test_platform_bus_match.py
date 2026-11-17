@@ -4,6 +4,11 @@ The MCU board has no devicetree: devices carry a software_id and drivers carry
 a firmware_device_id table.  This fixture pins the matching rule (including
 driver_data propagation) and the IRQ resource validation used by probe().
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import platform
 import shutil
 import subprocess
@@ -11,7 +16,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 C_FIXTURE = r'''
 #include <assert.h>

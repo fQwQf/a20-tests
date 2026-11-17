@@ -1,11 +1,16 @@
 """Execute production xHCI ownership, Bay Trail routing and DMA policy."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import re
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def function(source, name):
@@ -229,7 +234,7 @@ class XhciFirmwarePolicy(unittest.TestCase):
     def test_alloc_slot_retains_known_context_on_address_failure(self):
         source = (ROOT / "kernel/drivers/usb/host/xhci.c").read_text()
         body = function(source, "xhci_op_alloc_slot")
-        model = (ROOT / "tools/tests/xhci_slot_lifetime_host.c").read_text()
+        model = (ROOT / "tests/tools/tests/xhci_slot_lifetime_host.c").read_text()
         main = r'''
 int main(int argc,char **argv) {
  assert(argc==2);which=atoi(argv[1]);

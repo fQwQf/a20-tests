@@ -4,6 +4,11 @@
 The remote process runs the shipped leaf, substituting byte I/O and clock.
 QEMU executes a separate full kernel. This is not physical MCU evidence.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 from collections import deque
 import hashlib
@@ -41,7 +46,7 @@ def main():
     args = parser.parse_args()
     if not 96 <= args.soak_calls <= 10000:
         parser.error("--soak-calls must be between 96 and 10000")
-    root = Path(__file__).resolve().parent.parent.parent
+    root = Path(__file__).resolve().parent.parent.parent.parent
     directory = root / ".kernel-build/cluster/uart"
     directory.mkdir(parents=True, exist_ok=True)
     make = ["make", "--no-print-directory", "ARCH=x86_64", "ABI=both",
@@ -53,7 +58,7 @@ def main():
     binary = directory / "leaf-process"
     subprocess.run(["cc", "-std=gnu99", "-O2", "-Wall", "-Wextra", "-Werror",
                     "-Ikernel/arch/riscv64/include", "-Ikernel/include", "-Ikernel",
-                    "tools/fixtures/clx_leaf_process.c", "-o", str(binary)],
+                    "tests/tools/fixtures/clx_leaf_process.c", "-o", str(binary)],
                    cwd=root, check=True)
     command = shlex.split(subprocess.check_output(make + ["-s", "_qemu_argv"],
                                                   cwd=root, text=True))
@@ -157,7 +162,7 @@ def main():
                     inputs = ["kernel/arch/x86_64/platform/cluster_uart.c",
                               "kernel/cluster/uart.c", "kernel/cluster/transport.c",
                               "kernel/proc/proc.c", "kernel/proc/task.c", "kernel/proc/exit.c",
-                              "kernel/mcu/leaf.c", "tools/fixtures/clx_leaf_process.c",
+                              "kernel/mcu/leaf.c", "tests/tools/fixtures/clx_leaf_process.c",
                               "user/tests/test_native_cluster.c", "user/svc/clusterd.c",
                               "user/liba20rt/a20_cluster_job.h"]
                     events["source_sha256"] = {p: hashlib.sha256((root/p).read_bytes()).hexdigest()

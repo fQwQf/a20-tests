@@ -3,7 +3,7 @@
 # separate: smoke-oom-stress drives the real allocator pressure, victim kill
 # and background reclaimer.
 set -eu
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 tmp_root=${TMPDIR:-/tmp}
 tmp=$(mktemp -d "$tmp_root/a20-oom-policy.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM

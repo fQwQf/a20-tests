@@ -2,11 +2,16 @@
 
 This checks admission/ownership and buffer arithmetic, not panel signal timing.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 STUB = r'''
 #ifndef LSDC_TEST_STUB
 #define LSDC_TEST_STUB
@@ -41,6 +46,9 @@ resource_t *device_get_resource(device_t*,int,int);
 int fw_node_read_u64_array(const fw_node_t*,const char*,uint64_t*,size_t);
 int gpu_device_register(device_t*);
 void gpu_device_unregister(device_t*);
+/* This register-only fixture has no external VMA consumers. Lease lifetime
+ * and failed retirement are checked in the production GPU access fixture. */
+static inline int gpu_device_physical_mapping_init(device_t*d){assert(d);return 0;}
 #endif
 '''
 STUB = STUB.replace("NATIVE_GPU_CAPABILITIES", str(ROOT / "kernel/include/drivers/gpu/capabilities.h"))

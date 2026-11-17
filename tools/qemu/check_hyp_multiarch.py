@@ -3,11 +3,16 @@
 
 Examples:
   make ARCH=aarch64 BRINGUP=1 kernel-only -j8
-  python3 tools/qemu/check_hyp_multiarch.py --arch aarch64 --kernel PATH/kernel.bin
-  python3 tools/qemu/check_hyp_multiarch.py --arch x86_64 --kernel PATH/kernel.elf
+  python3 tests/tools/qemu/check_hyp_multiarch.py --arch aarch64 --kernel PATH/kernel.bin
+  python3 tests/tools/qemu/check_hyp_multiarch.py --arch x86_64 --kernel PATH/kernel.elf
 
 The disabled-extension mode must SKIP cleanly and still shut the host down.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import re
 from pathlib import Path
@@ -15,7 +20,7 @@ import subprocess
 import sys
 import time
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def command(arch, kernel, disabled=False, accel="tcg", cpus=1):

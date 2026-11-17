@@ -1,4 +1,9 @@
 """Protocol failures must stop automatic U-Boot handoff before a kernel jump."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 from dataclasses import replace
 import hashlib
@@ -10,7 +15,7 @@ import unittest
 import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cli"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "cli"))
 from a20_handoff import load_plan, run_image_handoff
 from a20_instance import parse_instance
 
@@ -74,7 +79,7 @@ class AutoHandoff(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.bundle = Path(self.temp.name)
-        self.inst = parse_instance(Path(__file__).resolve().parents[2] / "instances/licheerv-nano-e.toml")
+        self.inst = parse_instance(Path(__file__).resolve().parents[3] / "instances/licheerv-nano-e.toml")
         self.inst = replace(self.inst, target=replace(self.inst.target, boot_timeout="1s"),
             handoff=replace(self.inst.handoff, command_timeout="1s", prompt_timeout="1s"))
         (self.bundle / "kernel.bin").write_bytes(b"kernel")
@@ -154,7 +159,7 @@ class AutoHandoff(unittest.TestCase):
     def test_actual_nano_mmc_recipe_accepts_its_manifest_verified_dtb(self):
         # Use the repository recipe verbatim: a synthetic control-DTB-only
         # recipe cannot catch omissions from the real board DTB allowlist.
-        self.inst = parse_instance(Path(__file__).resolve().parents[2] / "instances/licheerv-nano.toml")
+        self.inst = parse_instance(Path(__file__).resolve().parents[3] / "instances/licheerv-nano.toml")
         (self.bundle / "sg2002-licheerv-nano-b.dtb").write_bytes(b"nano-dtb-fixture")
         recipe = "setenv loadaddr 0x80200000\n" + "\n".join(self.inst.handoff.commands) + "\n"
         (self.bundle / "uboot.cmd").write_text(recipe)
@@ -204,7 +209,7 @@ class AutoHandoff(unittest.TestCase):
                 ("quartz64-zero", "0x02080000", "rk3566-quartz64-zero.dtb"),
                 ("ox64", "0x50200000", "bl808-pine64-ox64.dtb")):
             with self.subTest(board=board):
-                self.inst = parse_instance(Path(__file__).resolve().parents[2] / "instances" / (board + ".toml"))
+                self.inst = parse_instance(Path(__file__).resolve().parents[3] / "instances" / (board + ".toml"))
                 (self.bundle / dtb).write_bytes(b"board-dtb-fixture")
                 (self.bundle / "kernel.uimg").write_bytes(b"kernel")
                 recipe = f"setenv loadaddr {load}\n" + "\n".join(self.inst.handoff.commands) + "\n"

@@ -4,13 +4,18 @@ The C fixture includes pci_bus.c unchanged and uses real kernel headers. Only
 configuration-space hardware and driver-core transaction boundaries are stubbed.
 Each scenario runs in a fresh process, preserving production static state rules.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 C_FIXTURE = r'''
 #include <assert.h>
 #include "drivers/bus/pci_bus.c"

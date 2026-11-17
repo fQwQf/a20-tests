@@ -1,6 +1,6 @@
 # Process-milestone boot smokes.
 #
-# Each remaining step target runs the baseline boot smoke (tools/smoke.py
+# Each remaining step target runs the baseline boot smoke (tests/tools/smoke.py
 # step35) on a four-way build matrix -- two architectures times two profiles --
 # and asserts the STEP35_* markers while containing none of STEP35_FORBID.  The
 # guest must reach userspace.
@@ -141,7 +141,7 @@ step8-la-release-8c:
 		STEP35_LABEL=step8-loongarch64-release-8c _step35_smoke
 
 _step35_smoke: dev-build
-	@$(PYTHON) tools/smoke.py step35 \
+	@$(PYTHON) tests/tools/smoke.py step35 \
 		--label "$(STEP35_LABEL)" \
 		--log-dir "$(STEP35_LOG_DIR)" \
 		--qemu "$(QEMU)" \
@@ -153,27 +153,27 @@ _step35_smoke: dev-build
 		--require-smp-runqueue "$(REQUIRE_SMP_RUNQUEUE)" \
 		--require-lock-split "$(REQUIRE_LOCK_SPLIT)"
 smoke-socket-stress:
-	$(PYTHON) tools/smoke.py smoke-socket-stress
+	$(PYTHON) tests/tools/smoke.py smoke-socket-stress
 
 smoke-driver-lifecycle:
-	$(PYTHON) tools/smoke.py smoke-driver-lifecycle
+	$(PYTHON) tests/tools/smoke.py smoke-driver-lifecycle
 
 smoke-pirq-i440fx:
-	$(PYTHON) tools/smoke.py smoke-pirq-i440fx
+	$(PYTHON) tests/tools/smoke.py smoke-pirq-i440fx
 
 # DRIVER-02: same injected growth-failure paths on every architecture that has
 # a runnable bringup kernel here, and with two CPUs online.
 smoke-driver-lifecycle-x86_64:
-	$(PYTHON) tools/smoke.py smoke-driver-lifecycle-x86_64
+	$(PYTHON) tests/tools/smoke.py smoke-driver-lifecycle-x86_64
 
 smoke-driver-lifecycle-aarch64:
-	$(PYTHON) tools/smoke.py smoke-driver-lifecycle-aarch64
+	$(PYTHON) tests/tools/smoke.py smoke-driver-lifecycle-aarch64
 
 smoke-driver-lifecycle-loongarch64:
-	$(PYTHON) tools/smoke.py smoke-driver-lifecycle-loongarch64
+	$(PYTHON) tests/tools/smoke.py smoke-driver-lifecycle-loongarch64
 
 smoke-driver-lifecycle-smp2:
-	$(PYTHON) tools/smoke.py smoke-driver-lifecycle-smp2
+	$(PYTHON) tests/tools/smoke.py smoke-driver-lifecycle-smp2
 
 # Platform-bus IRQ resource channel: a synthetic platform device that published a
 # RES_IRQ is claimed, served by a simulated dispatch and released, and one that
@@ -181,10 +181,10 @@ smoke-driver-lifecycle-smp2:
 # this covers the resource channel and the driver's mode decision -- NOT the
 # controller's interrupt generation, which stays unverified.
 smoke-platform-irq-fallback:
-	$(PYTHON) tools/smoke.py smoke-platform-irq-fallback
+	$(PYTHON) tests/tools/smoke.py smoke-platform-irq-fallback
 
 smoke-hda:
-	$(PYTHON) tools/smoke.py smoke-hda
+	$(PYTHON) tests/tools/smoke.py smoke-hda
 
 # x86_64 wall clock from the CMOS RTC (cmos-rtc.a20drv).  smoke-rtc-cmos runs
 # the guest with -rtc base=utc and re-asserts the guest clock against the host
@@ -192,78 +192,58 @@ smoke-hda:
 # to refuse, so the build-time-seed path is covered too.  Both sit here, next
 # to smoke-hda, where the module-level x86_64 smokes already live.
 smoke-rtc-cmos:
-	$(PYTHON) tools/smoke.py smoke-rtc-cmos
+	$(PYTHON) tests/tools/smoke.py smoke-rtc-cmos
 
 smoke-rtc-cmos-fallback:
-	$(PYTHON) tools/smoke.py smoke-rtc-cmos-fallback
+	$(PYTHON) tests/tools/smoke.py smoke-rtc-cmos-fallback
 
 # virtio-rng over PCI (virtio-rng.a20drv).  The driver publishes /dev/hwrng as
 # a CHAR class device and hwrng_test reads >= 256 bytes out of it, so this is
 # the gate that covers the entropy path end to end: module load, PCI binding,
 # request queue, class publication and the kernel entropy pool feed.
 smoke-virtio-rng:
-	$(PYTHON) tools/smoke.py smoke-virtio-rng
+	$(PYTHON) tests/tools/smoke.py smoke-virtio-rng
 
 smoke-audio-userspace:
-	$(PYTHON) tools/smoke.py smoke-audio-userspace
+	$(PYTHON) tests/tools/smoke.py smoke-audio-userspace
 
 smoke-usb-x86_64:
-	$(PYTHON) tools/smoke.py smoke-usb-x86_64
+	$(PYTHON) tests/tools/smoke.py smoke-usb-x86_64
 
 smoke-usb-hotplug-x86_64:
-	$(PYTHON) tools/smoke.py smoke-usb-hotplug-x86_64
+	$(PYTHON) tests/tools/smoke.py smoke-usb-hotplug-x86_64
 
 smoke-virtio-sound:
-	$(PYTHON) tools/smoke.py smoke-virtio-sound
+	$(PYTHON) tests/tools/smoke.py smoke-virtio-sound
 
 smoke-pci-portability:
-	$(PYTHON) tools/smoke.py smoke-pci-portability
+	$(PYTHON) tests/tools/smoke.py smoke-pci-portability
 
 smoke-native-handle:
-	$(PYTHON) tools/smoke.py smoke-native-handle --arch $(ARCH)
+	$(PYTHON) tests/tools/smoke.py smoke-native-handle --arch $(ARCH)
 
 smoke-unix-ch:
-	$(PYTHON) tools/smoke.py smoke-unix-ch
+	$(PYTHON) tests/tools/smoke.py smoke-unix-ch
 
 smoke-bpf:
-	$(PYTHON) tools/smoke.py smoke-bpf
+	$(PYTHON) tests/tools/smoke.py smoke-bpf
 
 smoke-wx-aslr:
-	$(PYTHON) tools/smoke.py smoke-wx-aslr
+	$(PYTHON) tests/tools/smoke.py smoke-wx-aslr
 
 smoke-exec-xlator:
-	$(PYTHON) tools/smoke.py smoke-exec-xlator
+	$(PYTHON) tests/tools/smoke.py smoke-exec-xlator
 
 smoke-exec-xlator-off:
-	$(PYTHON) tools/smoke.py smoke-exec-xlator-off
+	$(PYTHON) tests/tools/smoke.py smoke-exec-xlator-off
 
 smoke-exec-xlator-shim:
-	$(PYTHON) tools/smoke.py smoke-exec-xlator-shim
+	$(PYTHON) tests/tools/smoke.py smoke-exec-xlator-shim
 
 # The loongarch64 half of the same channel: the command line comes from the
 # serial console rather than from QEMU, so it is a separate build and a
 # separate case rather than another arch on smoke-exec-xlator.
 smoke-exec-xlator-la64:
-	$(PYTHON) tools/smoke.py smoke-exec-xlator-la64
+	$(PYTHON) tests/tools/smoke.py smoke-exec-xlator-la64
 
 # Thin wrappers: release configurations live in instances/release-*.toml.
-release-rv:
-	tools/a20 package release-riscv64
-
-release-la:
-	tools/a20 package release-loongarch64
-
-_release_build: $(KERNEL_ELF) $(USER_BUILD_STAMP)
-	$(MAKE) ARCH=$(ARCH) ABI=$(ABI) PROFILE=$(PROFILE) NR_CPUS=$(NR_CPUS) \
-		EXTERNAL_ROOT=$(EXTERNAL_ROOT) _release_disk DISK_OUT=$(DISK_OUT)
-	@$(PYTHON) tools/img.py copy \
-		--src "$(KERNEL_ELF)" --dst "$(KERNEL_OUT)"
-	@echo "  -> $(KERNEL_OUT) + $(DISK_OUT)"
-
-_release_disk: $(USER_BUILD_STAMP)
-	@$(PYTHON) tools/img.py release-disk \
-		--disk-out "$(DISK_OUT)" \
-		--mkfs-fat "$(MKFS_FAT)" \
-		--user-build-dir "$(USER_BUILD_DIR)" \
-		--libgcc "$(LIBGCC_S_ARCH)" \
-		--protocols "$(PROTOCOLS_LINES)"

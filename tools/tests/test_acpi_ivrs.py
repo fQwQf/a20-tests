@@ -1,10 +1,15 @@
 """Production IVRS validation and typed views on unaligned, hostile fixtures."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class AcpiIvrs(unittest.TestCase):
@@ -16,7 +21,7 @@ class AcpiIvrs(unittest.TestCase):
                 "cc", "-std=gnu99", "-Wall", "-Wextra", "-Werror",
                 "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
                 "-I" + str(ROOT / "kernel/include"),
-                str(ROOT / ("tools/tests/" + name + ".c")),
+                str(ROOT / ("tests/tools/tests/" + name + ".c")),
                 str(ROOT / "kernel/firmware/acpi/ivrs.c"),
                 str(ROOT / "kernel/firmware/acpi/ivrs_policy.c"),
                 str(ROOT / "kernel/firmware/acpi/tables.c"), "-o", str(binary),

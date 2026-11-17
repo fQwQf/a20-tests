@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Build and exercise real BSD memory/task-TLS adapters with host fault hooks."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import hashlib
 import json
@@ -12,7 +17,7 @@ parser.add_argument('--clang', required=True, type=Path, help='compiler with -fe
 parser.add_argument('--out', required=True, type=Path)
 parser.add_argument('--sanitize', action='store_true')
 args = parser.parse_args()
-root = Path(__file__).resolve().parents[2]
+root = Path(__file__).resolve().parents[3]
 out = args.out.resolve()
 out.mkdir(parents=True, exist_ok=False)
 resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
@@ -21,7 +26,7 @@ common = ['-std=gnu11', '-Wall', '-Wextra', '-Werror', '-fno-builtin', '-no-pie'
 if args.sanitize:
     common += ['-fsanitize=address,undefined', '-fno-omit-frame-pointer']
 port = 'kernel/net/backends/bsd/runtime/'
-fixtures = 'tools/tests/bsd_runtime_host/'
+fixtures = 'tests/tools/tests/bsd_runtime_host/'
 rows = []
 
 def run(name, argv):
@@ -33,7 +38,7 @@ def run(name, argv):
         raise SystemExit(f'{name} failed: {out/(name+".log")}')
 
 run('memory-build', ['cc', *common, '-DBSD_MEMORY_LIMIT=65536', port+'memory.c',
-                    fixtures+'hooks.c', 'tools/tests/bsd_memory_host.c', '-pthread', '-o', str(out/'memory')])
+                    fixtures+'hooks.c', 'tests/tools/tests/bsd_memory_host.c', '-pthread', '-o', str(out/'memory')])
 run('memory', [str(out/'memory')])
 run('tls-compile', [str(args.clang.resolve()), '-femulated-tls', '-fno-pie', '-c',
                     fixtures+'tls_values.c', '-o', str(out/'tls-values.o')])
@@ -48,6 +53,6 @@ run('explicit-tls', [str(out/'explicit-tls')])
 sources = [port+'memory.c', port+'memory.h', port+'tls.c', port+'tls.h',
            'kernel/net/backends/bsd/include/a20_bsd_explicit_tls.h',
            fixtures+'hooks.c', fixtures+'hooks.h', fixtures+'tls_values.c', fixtures+'tls_main.c',
-           'tools/tests/bsd_memory_host.c', 'tools/host-tests/test-bsd-runtime-host.py']
+           'tests/tools/tests/bsd_memory_host.c', 'tests/tools/host-tests/test-bsd-runtime-host.py']
 (out/'inputs.json').write_text(json.dumps({p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in sources}, indent=2))
 print('BSD_RUNTIME_HOST_PASS', out)

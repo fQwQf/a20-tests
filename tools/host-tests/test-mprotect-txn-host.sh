@@ -3,7 +3,7 @@
 # separate: mm_stress exercises mprotect on real page tables (COW, huge-leaf
 # demotion, mseal refusal, fork isolation).
 set -eu
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 tmp_root=${TMPDIR:-/tmp}
 tmp=$(mktemp -d "$tmp_root/a20-mprotect.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM

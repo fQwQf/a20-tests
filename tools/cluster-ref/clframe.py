@@ -4,13 +4,13 @@
 This is the golden reference for ``kernel/cluster/frame.c`` (WA1) and the MCU
 leaf decoder (WC1).  Authority for every constant below, quoted by section:
 
-* ``docs/cluster/02-wire-protocol.md`` -- frame layout, message types, flags,
+* ``docs/zh/cluster/02-wire-protocol.md`` -- frame layout, message types, flags,
   CALL lifecycle, fragmentation, HELLO negotiation, reliability, counters.
-* ``docs/cluster/01-abi.md``           -- node hash, reserved node ids, caps,
+* ``docs/zh/cluster/01-abi.md``           -- node hash, reserved node ids, caps,
   errno names/numbers, limits.
-* ``docs/cluster/04-transports.md``    -- SLIP variant (section 4), MTUs.
-* ``docs/cluster/05-userspace.md``     -- TLV payload convention (section 3).
-* ``docs/cluster/03-kernel-impl.md``   -- section 2 style constraints for the
+* ``docs/zh/cluster/04-transports.md``    -- SLIP variant (section 4), MTUs.
+* ``docs/zh/cluster/05-userspace.md``     -- TLV payload convention (section 3).
+* ``docs/zh/cluster/03-kernel-impl.md``   -- section 2 style constraints for the
   C encoder this file is the reference for: pure functions, no locks, no
   allocation (the caller supplies the buffer), explicit per-field read/write,
   never a struct memory image.
@@ -27,6 +27,11 @@ README.md and in the acceptance report) are marked ``ASSUMPTION A-nn``.
 """
 
 from __future__ import annotations
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 
 import struct
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple

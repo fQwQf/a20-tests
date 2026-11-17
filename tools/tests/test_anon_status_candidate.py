@@ -1,8 +1,16 @@
 """Real negative-only preflight preserves proof and owns read-side/node guards."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess,tempfile
-from test_pt_cache_owner import extract
-ROOT=Path(__file__).resolve().parents[2]
+if __package__:
+    from .test_pt_cache_owner import extract
+else:
+    from test_pt_cache_owner import extract
+ROOT=Path(__file__).resolve().parents[3]
 s=extract((ROOT/'kernel/mm/pt.c').read_text(),'int mm_pt_anon_status_candidate(')
 h=r'''
 #include <assert.h>

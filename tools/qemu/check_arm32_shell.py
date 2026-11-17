@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Exercise a diskless ARM32 RAMFS shell under QEMU, including child exit and timers."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import os
 from pathlib import Path
@@ -11,9 +16,9 @@ import sys
 import tempfile
 import time
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cli"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "cli"))
 from a20_resource import Policy, Requirement, gate
 MARKERS = ("ARM32_EXTERNAL_ONE", "ARM32_EXTERNAL_TWO", "ARM32_SLEEP_DONE",
            "ARM32_SUBSHELL", "ARM32_FILE_CONTENT", "ARM32_SHELL_PASS")
@@ -28,21 +33,7 @@ for _marker in MARKERS:
                      for command in COMMANDS)
 
 
-def handoff_elf(dtb_address):
-    """ARM Linux handoff: preserve a real QEMU DTB in r2, then enter the kernel.
-
-    QEMU's direct ELF entry has no Linux boot stub and leaves r2 unset. A tiny
-    test-only shim gives the same register contract as U-Boot bootm.
-    """
-    address = 0x40000000
-    code = struct.pack("<5I", 0xe59f2004, 0xe59ff004, 0xe1a00000,
-                       dtb_address, 0x40080000)
-    ident = b"\x7fELF\x01\x01\x01" + bytes(9)
-    header = struct.pack("<16sHHIIIIIHHHHHH", ident, 2, 40, 1, address,
-                         52, 0, 0x5000400, 52, 32, 1, 0, 0, 0)
-    segment = struct.pack("<8I", 1, 0x100, address, address, len(code),
-                          len(code), 5, 4)
-    return (header + segment).ljust(0x100, b"\0") + code
+from a20_qemu_image import handoff_elf
 
 
 def main():

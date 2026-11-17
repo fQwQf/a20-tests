@@ -4,6 +4,11 @@
 This is a bootstrap test, not an A20OS backend or Internet connectivity test.
 No BSD initialization, socket or protocol function is replaced by a host stub.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import hashlib
 import json
@@ -15,7 +20,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--core', type=Path, required=True)
 parser.add_argument('--out', type=Path, required=True)
 args = parser.parse_args()
-root = Path(__file__).resolve().parents[2]
+root = Path(__file__).resolve().parents[3]
 core = args.core.resolve()
 previous = json.loads((core/'manifest.json').read_text())
 if not previous['emulated_tls'] or not previous['partial_link'].get('no_native_tls_checked'):
@@ -46,12 +51,12 @@ def run(name, argv, timeout=30):
 
 # Reuse the recorded BSD compiler flags; do not compile the probe as Linux C.
 bsd = next(row['argv'] for row in previous['sources'] if row['owner'] == 'upstream')
-fixture = 'tools/tests/bsd_bootstrap_host/loopback_bsd.c'
+fixture = 'tests/tools/tests/bsd_bootstrap_host/loopback_bsd.c'
 run('loopback-compile', [*bsd[:bsd.index('-c')], '-c', fixture, '-o', str(out/'loopback.o')])
 run('loopback-isolate', ['objcopy', '--prefix-symbols=a20_bsd_', str(out/'loopback.o')])
 run('loopback-host-imports', ['objcopy', '--redefine-syms=' + str(core/'host-imports.map'), str(out/'loopback.o')])
 run('link', ['cc', '-std=gnu11', '-g', '-no-pie', '-pthread',
-             'tools/tests/bsd_runtime_host/hooks.c', 'tools/tests/bsd_bootstrap_host/main.c',
+             'tests/tools/tests/bsd_runtime_host/hooks.c', 'tests/tools/tests/bsd_bootstrap_host/main.c',
              str(obj), str(out/'loopback.o'), '-Wl,-T,kernel/net/backends/bsd/sets.ld', '-o', str(out/'bootstrap')])
 # A freestanding combined object for the kernel bootstrap diagnostic: no host
 # hooks, libc or Linux clock/socket implementation is linked into this file.

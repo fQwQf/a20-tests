@@ -1,4 +1,9 @@
 """Native contiguous RAM construction/split + actual Rust final release policy."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
@@ -44,7 +49,7 @@ static inline void spin_unlock_irqrestore(spinlock_t *p,uint64_t flags){(void)fl
       'void a20_vmo_destroy_uncharge(', 'void a20_vmo_destroy_free_pages(', 'void a20_vmo_destroy_free_object(']
     functions='\n'.join(extract_function(c,n) for n in [*names,*extra_vmo])
     split=extract_function((ROOT/'kernel/mm/frame.c').read_text(),'int pfa_split_allocated(')
-    model=(ROOT/'tools/tests/vmo_contiguous_host.c').read_text()
+    model=(ROOT/'tests/tools/tests/vmo_contiguous_host.c').read_text()
     if transform is not None: model=transform(model)
     if suffix is not None: model=model[:model.index('static void *ref_worker(')]+suffix
     fixture=work/'fixture.c';fixture.write_text(model.replace('/* PRODUCTION_SPLIT */',split).replace('/* PRODUCTION_VMO */',functions));binary=work/'test'

@@ -1,10 +1,15 @@
 """Inject a wake at source unlock during the real runqueue steal function."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def function(source, name):
@@ -41,10 +46,14 @@ static unsigned sched_violations, drops, queued, locked;
 #define RUNQ_UNLOCK_IRQ(cpu, flags) do { (void)(cpu); (void)(flags); \
     assert(locked); locked=0; } while(0)
 static int sched_task_rt(task_t *t) { (void)t; return 0; }
+static int sched_task_dl(task_t *t) { (void)t; return 0; }
 static int sched_level_clamp(int level) { return level; }
 static uint64_t timer_get_ticks(void) { return 42; }
 static void proc_put(task_t *t) { (void)t; assert(!locked); drops++; }
 static void rt_enqueue_locked(proc_runq_t *rq, task_t *t) {
+    (void)rq; (void)t; assert(locked); queued++;
+}
+static void dl_ready_insert_locked(proc_runq_t *rq, task_t *t) {
     (void)rq; (void)t; assert(locked); queued++;
 }
 static void eevdf_insert_locked(proc_runq_t *rq, task_t *t) {

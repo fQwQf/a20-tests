@@ -3,7 +3,7 @@
  * The registry is deliberately independent of any protocol headers, so it can
  * be exercised on the host without lwIP or FreeBSD:
  *
- *   cc -I kernel/include -I kernel tools/tests/net_backend_host.c \
+ *   cc -I kernel/include -I kernel tests/tools/tests/net_backend_host.c \
  *      kernel/net/core/backend.c -o /tmp/net_backend_host && \
  *      /tmp/net_backend_host
  *

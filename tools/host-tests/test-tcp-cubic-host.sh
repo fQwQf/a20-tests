@@ -1,7 +1,7 @@
 #!/bin/sh
 # Host unit tests for the lwIP CUBIC implementation.
 #
-# Compiles tools/host-tests/test-tcp-cubic-host.c, which #includes the real
+# Compiles tests/tools/host-tests/test-tcp-cubic-host.c, which #includes the real
 # kernel/net/backends/native/protocol/src/core/tcp_cubic.c against a mirror of the struct
 # tcp_pcb fields that file touches.  So a passing run exercises the shipped
 # source, not a copy of it.
@@ -11,7 +11,7 @@
 # `make test-tcp-cubic`.
 set -e
 
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 
 # Pin TMPDIR into the checkout for manual runs (make exports it for recipes):
 # the scratch dir then lives under build/, where `make clean` can remove it.
@@ -40,7 +40,7 @@ ${CC:-cc} -std=gnu99 -O1 -g -Wall -Wextra -Wno-unused-parameter \
     -I"$LWIP/include" \
     -I"$LWIP/core" \
     -o "$OUT/test-cubic" \
-    tools/host-tests/test-tcp-cubic-host.c \
+    tests/tools/host-tests/test-tcp-cubic-host.c \
     -lm
 
 LOG="$OUT/run.log"

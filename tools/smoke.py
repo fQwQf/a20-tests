@@ -23,6 +23,11 @@ makes a future edit to this file falsifiable.
 
 from __future__ import annotations
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[0]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import argparse
 import json
 import os
@@ -35,7 +40,7 @@ import threading
 import time
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parent.parent.parent
 devnull = subprocess.DEVNULL
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -133,7 +138,13 @@ def run_build(case: dict) -> None:
         return
     sink = devnull if case.get("quiet") else None
     targets = [b["target"], *b.get("extra-targets", [])]
-    r = sh(["make", *b["vars"], *targets], stdout=sink, stderr=sink)
+    jobs = os.environ.get("A20_BUILD_JOBS", "")
+    if jobs and (not jobs.isdecimal() or int(jobs) < 1):
+        raise SystemExit("A20_BUILD_JOBS must be a positive integer")
+    # Python does not inherit make's jobserver descriptors. An explicit bound
+    # lets CI build in parallel without relying on a broken inherited lease.
+    parallel = [f"-j{int(jobs)}"] if jobs else []
+    r = sh(["make", *parallel, *b["vars"], *targets], stdout=sink, stderr=sink)
     if r.returncode != 0:
         raise SystemExit(f"build failed: make {' '.join(b['vars'] + targets)}")
 
@@ -264,6 +275,16 @@ def _qmp_command(rx, request: dict, request_id: str) -> dict:
             return reply
 
 
+def _qmp_close(sock, rx) -> None:
+    try:
+        rx.close()
+    except OSError:
+        # Buffered close may flush after a normally powered-off guest left.
+        pass
+    finally:
+        sock.close()
+
+
 def qmp_connect(sock_path: str, deadline_s: float = 20.0):
     """Connect to a per-case QMP socket and negotiate capabilities.
 
@@ -292,8 +313,7 @@ def qmp_connect(sock_path: str, deadline_s: float = 20.0):
         if "error" in reply:
             raise ConnectionError(f"QMP capabilities rejected: {reply['error']}")
     except (OSError, ConnectionError, ValueError):
-        rx.close()
-        sock.close()
+        _qmp_close(sock, rx)
         return None, None
     return sock, rx
 
@@ -330,8 +350,7 @@ def qmp_action_pump(sock_path: str, actions: list[dict]) -> None:
     except (OSError, ConnectionError):
         pass
     finally:
-        rx.close()
-        sock.close()
+        _qmp_close(sock, rx)
 
 
 def qmp_key_pump(sock_path: str, keys: list[str], hold: float, gap: float,
@@ -382,8 +401,7 @@ def qmp_key_pump(sock_path: str, keys: list[str], hold: float, gap: float,
         # A guest may power off before the injection duration expires.
         pass
     finally:
-        rx.close()
-        sock.close()
+        _qmp_close(sock, rx)
 
 
 def guest_slot_locks() -> tuple[str, object]:
@@ -1016,7 +1034,7 @@ def write_signal_bind_record(bind_dir: str, name: str, case: dict, qemu_status: 
             "mem": case["gate"]["mem"],
             "abi": next((v.split("=", 1)[1] for v in case.get("build", {}).get("vars", [])
                          if v.startswith("ABI=")), None),
-            "runner": "tools/smoke.py", "argv": qemu_argv(case),
+            "runner": "tests/tools/smoke.py", "argv": qemu_argv(case),
             "qemu_exit_status": qemu_status,
         },
     }

@@ -2,6 +2,11 @@
 """Boot a real A20OS BSD backend with virtio/SLIRP and verify public-socket
 DNS, HTTP and HTTPS. This uses an unmodified Linux guest script, never the
 private BSD loopback probe or host socket proxying."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[2]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import hashlib
 import importlib.util
@@ -18,14 +23,14 @@ parser.add_argument('--cpus', default='4,6')
 parser.add_argument('--timeout', type=int, default=75)
 parser.add_argument('--probe', type=Path, help='optional static bsd_net_probe ELF')
 args = parser.parse_args()
-root = Path(__file__).resolve().parents[3]
-spec = importlib.util.spec_from_file_location('net_kvm', root/'tools/bench/bench-net-kvm.py')
+root = Path(__file__).resolve().parents[4]
+spec = importlib.util.spec_from_file_location('net_kvm', root/'tests/tools/bench/bench-net-kvm.py')
 net = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(net)
 out = args.out.resolve()
 out.mkdir(parents=True, exist_ok=False)
 kernel, fat, world = args.kernel.resolve(), args.fat.resolve(), args.world.resolve()
-script = root/'tools/tests/bsd-internet.sh'
+script = root/'tests/tools/tests/bsd-internet.sh'
 image = out/'world.img'
 subprocess.run(['cp', '--reflink=auto', '--sparse=always', str(world), str(image)], check=True)
 net.install(image, script, '/etc/a20-benchmark.sh')

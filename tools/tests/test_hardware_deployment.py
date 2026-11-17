@@ -1,6 +1,11 @@
 """Hardware-free regressions for destructive-write guards and boot packaging."""
 from __future__ import annotations
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import importlib.machinery
 import importlib.util
 import io
@@ -17,7 +22,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-TOOLS = Path(__file__).resolve().parents[1]
+TOOLS = (_a20_suite_tools.parent.parent / "tools")
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(TOOLS / "cli"))
 sys.path.insert(0, str(TOOLS / "boot"))

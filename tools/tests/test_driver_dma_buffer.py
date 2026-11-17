@@ -1,4 +1,9 @@
 """Native DMA buffer lifetime with production allocator bodies and driver core."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import platform
 import subprocess
@@ -23,7 +28,7 @@ def native_buffer_implementation():
 
 
 def native_buffer_source():
-    model = (ROOT / 'tools/tests/driver_dma_buffer_host.c').read_text().replace('/* PRODUCTION_BUFFER */', native_buffer_implementation())
+    model = (ROOT / 'tests/tools/tests/driver_dma_buffer_host.c').read_text().replace('/* PRODUCTION_BUFFER */', native_buffer_implementation())
     source = LOCKS + C_FIXTURE[C_FIXTURE.index('#include "drivers/core/driver_core.c"'):]
     source = source.replace('struct task_t *proc_current(void) {return NULL;}',
                             '_Thread_local char buffer_task;\nstruct task_t *proc_current(void) {return (void *)&buffer_task;}')

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Boot the production loopback cluster regression suite in QEMU."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 from pathlib import Path
 import re
@@ -13,7 +18,7 @@ def main():
     parser.add_argument("--skip-build", action="store_true")
     parser.add_argument("--timeout", type=float, default=60)
     args = parser.parse_args()
-    root = Path(__file__).resolve().parent.parent.parent
+    root = Path(__file__).resolve().parent.parent.parent.parent
     directory = root / ".kernel-build/cluster"
     directory.mkdir(parents=True, exist_ok=True)
     make = ["make", "--no-print-directory", "ARCH=riscv64", "BRINGUP=1",

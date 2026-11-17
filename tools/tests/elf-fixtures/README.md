@@ -5,13 +5,13 @@ This directory contains a deterministic generator, oracle driver, TSV expectatio
 Run the full host check from the repository root:
 
 ```sh
-sh tools/host-tests/test-elf-exec-host.sh
+sh tests/tools/host-tests/test-elf-exec-host.sh
 ```
 
 Or generate inputs for inspection:
 
 ```sh
-python3 tools/tests/elf-fixtures/generate_fixtures.py /tmp/a20-elf-fixtures
+python3 tests/tools/tests/elf-fixtures/generate_fixtures.py /tmp/a20-elf-fixtures
 ```
 
 ## Boundary contract

@@ -5,7 +5,7 @@
 # transcript check: the exact production kernel/net/filter/netfilter.c and
 # kernel/net/filter/netfilter_filter.rs are compiled once, the same scenarios are
 # driven through the production entry points, and the transcript must match
-# tools/tests/netfilter_filter_host/golden.txt byte for byte.  The golden was
+# tests/tools/tests/netfilter_filter_host/golden.txt byte for byte.  The golden was
 # recorded while both implementations existed and their transcripts were
 # byte-identical, so it is the C behaviour frozen as an expectation -- not a copy
 # of the C code.
@@ -62,7 +62,7 @@ record_exit build-slot 0
 
 cd "$repo" || { record_exit repository-cd 1; exit 1; }
 
-inc=( -Itools/tests/socket_registry_host/hostinc -Ikernel/arch/x86_64/include
+inc=( -Itests/tools/tests/socket_registry_host/hostinc -Ikernel/arch/x86_64/include
       -Ikernel/include -Ikernel -Ikernel/net/backends/lwip/port
       -Ikernel/net/backends/native/protocol/src/include -Ikernel/external/littlefs
       -Ikernel/external/littlefs/compat -Ikernel/arch/x86_64/boards/x86_64-pc
@@ -72,14 +72,14 @@ owned_sources=( kernel/net/filter/netfilter.c kernel/net/filter/netfilter_filter
                 kernel/include/net/netfilter.h
                 kernel/include/net/netfilter_filter_state.h
                 kernel/rust/runtime.rs
-                tools/tests/netfilter_filter_host/harness.c
-                tools/tests/netfilter_filter_host/golden.txt
-                tools/tests/netfilter_filter_host/run.sh )
+                tests/tools/tests/netfilter_filter_host/harness.c
+                tests/tools/tests/netfilter_filter_host/golden.txt
+                tests/tools/tests/netfilter_filter_host/run.sh )
 
 hash_inputs() {
   sha256sum "${owned_sources[@]}" > "$1"
   gcc -std=gnu11 "${inc[@]}" -MM -MT filter_harness \
-    kernel/net/filter/netfilter.c tools/tests/netfilter_filter_host/harness.c \
+    kernel/net/filter/netfilter.c tests/tools/tests/netfilter_filter_host/harness.c \
     > "$out/dependencies.mk" 2> "$out/dependencies.log"
   awk '{ gsub(/\\/, ""); for (i = 1; i <= NF; i++) if ($i != "filter_harness:") print $i }' \
     "$out/dependencies.mk" | xargs sha256sum >> "$1"
@@ -110,14 +110,14 @@ status=$?; if [[ $status -ne 0 ]]; then exit "$status"; fi
 run_stage harness-compile gcc -std=gnu11 -O1 -Wall -Wextra -pthread \
   -Wno-builtin-declaration-mismatch -ffunction-sections -fdata-sections \
   "${inc[@]}" -DCONFIG_NETFILTER_FILTER_RUST \
-  -c tools/tests/netfilter_filter_host/harness.c -o "$out/harness.o"
+  -c tests/tools/tests/netfilter_filter_host/harness.c -o "$out/harness.o"
 status=$?; if [[ $status -ne 0 ]]; then exit "$status"; fi
 run_stage link gcc -Wl,--gc-sections -pthread "$out/harness.o" "$out/netfilter.o" \
   "$out/netfilter_filter_state.o" "$out/liba20_rust_runtime.a" -o "$out/host"
 status=$?; if [[ $status -ne 0 ]]; then exit "$status"; fi
 run_stage run "$out/host"
 status=$?; if [[ $status -ne 0 ]]; then exit "$status"; fi
-run_stage golden-compare cmp tools/tests/netfilter_filter_host/golden.txt \
+run_stage golden-compare cmp tests/tools/tests/netfilter_filter_host/golden.txt \
   "$out/run.log"
 status=$?
 

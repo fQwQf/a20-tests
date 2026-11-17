@@ -26,6 +26,11 @@ both its reported source version and the normal command work in the shell.
 The serial log supplies machine-readable evidence. Input is injected through
 QMP, and command output proves it reached the shell through the selected bus.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import json
 import os
@@ -39,7 +44,7 @@ import time
 
 from check_laptop_esp_log import ESP_OFFSET
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def _a20log(image: Path, *args: str, directory: Path | None = None) -> subprocess.CompletedProcess:

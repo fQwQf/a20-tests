@@ -6,11 +6,16 @@ the block-device *predicate* is stubbed where a real loop device would be
 needed, because creating one needs privileges a test runner does not have, and
 the consequence of that limitation is called out at each stub.
 
-Stdlib unittest, matching tools/tests/test_a20.py: `tools/a20` promises stdlib
+Stdlib unittest, matching tests/tools/tests/test_a20.py: `tools/a20` promises stdlib
 only, so a pytest requirement would break that promise for every contributor.
 """
 
 from __future__ import annotations
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 
 import contextlib
 import io

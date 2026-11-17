@@ -1,4 +1,9 @@
 """C3 configuration boundaries and executable ROM image validation."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from dataclasses import replace
 import hashlib
 from pathlib import Path
@@ -8,14 +13,14 @@ import sys
 import tempfile
 import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cli"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "boards"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "cli"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "boards"))
 from a20_instance import parse_instance
 from a20_registry import load_trim_registry, plan_trim, validate_trim_registry
 from a20_validate import validate_instance
 from esp32c3 import elf_segments, verify_image
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class C3Configuration(unittest.TestCase):

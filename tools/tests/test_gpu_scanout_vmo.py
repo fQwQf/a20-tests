@@ -1,4 +1,9 @@
 """Owning native RAM scanouts and fbdev's VMO map/reference transfer."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import tempfile
 import subprocess
@@ -10,7 +15,7 @@ class GpuScanoutVmo(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.temp=tempfile.TemporaryDirectory(prefix='a20-gpu-scanout-vmo-');cls.addClassCleanup(cls.temp.cleanup)
-        extra=(ROOT/'tools/tests/gpu_scanout_vmo_host.c').read_text()
+        extra=(ROOT/'tests/tools/tests/gpu_scanout_vmo_host.c').read_text()
         core=(ROOT/'kernel/drivers/gpu/gpu_core.c').read_text()
         body='\n'.join(extract_function(core,n) for n in ['void gpu_scanout_put(', 'int gpu_device_scanout_get('])
         extra=extra.replace('/* PRODUCTION_SNAPSHOT */',body)

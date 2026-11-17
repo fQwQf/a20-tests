@@ -1,13 +1,18 @@
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import unittest
 import tempfile
 from contextlib import redirect_stdout
 from io import StringIO
 
-from tools.smoke import (_ordered_expect_missing,
+from tests.tools.smoke import (_ordered_expect_missing,
                          _ordered_forbid_before_violations,
                          _exit_status_missing,
                          report)
-from tools.smoke import CASES
+from tests.tools.smoke import CASES
 
 
 class OrderedExpectationTests(unittest.TestCase):

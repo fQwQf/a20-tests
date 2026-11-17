@@ -5,6 +5,11 @@ Requires an x86_64 ABI=both, four-CPU preempt dev-build. All disks are private.
 Use --kernel for a negative control. A dense inode table makes the wrong
 tail count hide existing files after an allocation or a non-tail unlink.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import copy
 import os

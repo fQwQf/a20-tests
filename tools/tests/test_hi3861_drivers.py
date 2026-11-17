@@ -5,6 +5,11 @@ register programming is architecture-independent.  This fixture includes the
 real driver translation units and maps each platform resource to a plain host
 buffer, so probe()/start()/read() can be checked without the physical board.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import platform
 import shutil
 import subprocess
@@ -12,7 +17,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 C_FIXTURE = r'''
 #include <assert.h>
@@ -25,6 +30,11 @@ C_FIXTURE = r'''
 #define _CORE_SYNC_H
 typedef struct { unsigned held; } mutex_t;
 #define MUTEX_INIT {0}
+#define _CORE_LOCK_H
+typedef struct { unsigned held; } spinlock_t;
+#define SPINLOCK_INIT {0}
+static uint64_t spin_lock_irqsave(spinlock_t *lock) { assert(!lock->held); lock->held=1; return 0; }
+static void spin_unlock_irqrestore(spinlock_t *lock, uint64_t flags) { (void)flags; assert(lock->held); lock->held=0; }
 #include "drivers/bus/platform_bus.h"
 
 /* Host substitutes for the kernel services the drivers call. */
@@ -46,9 +56,12 @@ void mutex_init(mutex_t *m) { m->held = 0; }
 void mutex_lock(mutex_t *m) { assert(!m->held); m->held = 1; }
 void mutex_unlock(mutex_t *m) { assert(m->held); m->held = 0; }
 
+
+
 /* The driver core is not linked here; the driver_t objects only need the type
  * and the platform bus symbol. */
 #include "drivers/gpio/hi3861_gpio.c"
+#include "drivers/i2c/i2c-core.c"
 #include "drivers/i2c/hi3861_i2c.c"
 #include "drivers/spi/hi3861_spi.c"
 #include "drivers/pwm/hi3861_pwm.c"

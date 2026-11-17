@@ -2,7 +2,7 @@
 #define main ext4_other_scenarios_main
 #define a20_malloc mount_base_malloc
 #define a20_free mount_base_free
-#include "../../../kernel/fs/diskfs/tests/ext4_partial_trunc_host.c"
+#include "../../../../kernel/fs/diskfs/tests/ext4_partial_trunc_host.c"
 #undef a20_free
 #undef a20_malloc
 #undef main

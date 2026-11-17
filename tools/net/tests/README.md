@@ -1,4 +1,4 @@
-# KVM Multi-Guest Network Integration Tests (`tools/net/tests/`)
+# KVM Multi-Guest Network Integration Tests (`tests/tools/net/tests/`)
 
 This directory contains automated end-to-end network topology and stack integration test harnesses executing under KVM.
 
@@ -15,12 +15,12 @@ This directory contains automated end-to-end network topology and stack integrat
 
 ## F-Stack router soak
 
-Use the Linux kernel and Kea peer initramfs from the [IPv6 PD test](../../../docs/net/router.md#自动发布委派前缀).
+Use the Linux kernel and Kea peer initramfs from the [IPv6 PD test](../../../docs/zh/net/router.md#自动发布委派前缀).
 The soak starts the Linux guests in shell mode and adds a static echo benchmark
 and a BusyBox DHCP server configuration to their initramfs.
 
 ```sh
-python3 tools/net/tests/test-bsd-router-soak.py \
+python3 tests/tools/net/tests/test-bsd-router-soak.py \
   --kernel <A20OS-router-kernel.bin> --linux <Linux-kernel> \
   --peer-initrd <peer-initramfs.cpio.gz> --busybox <static-BusyBox> \
   --out <new-evidence-directory>

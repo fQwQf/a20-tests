@@ -4,13 +4,18 @@ The fixture models register side effects (W1C, FIFO consumption, command
 responses, reset/clock handshakes). It covers both selected board clock models,
 SDHC and legacy byte addressing, plus failed-controller/card paths.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 FIXTURE = r'''
 #include <assert.h>
 #include <stdio.h>

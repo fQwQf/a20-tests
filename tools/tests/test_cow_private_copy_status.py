@@ -1,8 +1,16 @@
 """A real private-file COW status update must retire the cache ownership."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess, tempfile
-from test_cow_anon_child_batch import extract_block
-ROOT=Path(__file__).resolve().parents[2]
+if __package__:
+    from .test_cow_anon_child_batch import extract_block
+else:
+    from test_cow_anon_child_batch import extract_block
+ROOT=Path(__file__).resolve().parents[3]
 source=extract_block((ROOT/'kernel/mm/fault.c').read_text(),'static void cow_sync_status(')
 harness=r'''
 #include <assert.h>

@@ -2,7 +2,7 @@
 # Run every script-driven host harness in tools/.
 #
 # Each of these harnesses needs something the generic single-file pattern rule
-# in tools/mk/targets-gates.mk cannot supply (a module's Rust object, a per-arch
+# in tests/tools/mk/targets-gates.mk cannot supply (a module's Rust object, a per-arch
 # include path, or a generated header), so the harness itself lives in its own
 # tools/test-*-host.sh script.  Keeping them out of HOST_TESTS_SRC without
 # running them anywhere would have quietly dropped that coverage, which is what
@@ -16,7 +16,7 @@
 # bounded number of times; every other non-zero status is reported.
 set -eu
 
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 evidence=${EVIDENCE_DIR:-"$repo/.kernel-build/host-evidence"}/scripts
 # Each of the 76 scripts writes a timestamped run directory, so keeping them
 # would add hundreds of megabytes to the build tree on every gate run.  This

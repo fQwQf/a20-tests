@@ -9,6 +9,11 @@ transcription is line-by-line against:
   kernel/abi/linux/sys_signal.c, kernel/abi/linux/sys_signfd.c,
   kernel/abi/native/handle_table.c (a20_ht_sig_*, a20_thread_sig_*).
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[2]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import sys
 import vectors
 from vectors import (NSIG, DFL, IGN, H, S, SA_RESTART, SIG_BLOCK, SIG_UNBLOCK,

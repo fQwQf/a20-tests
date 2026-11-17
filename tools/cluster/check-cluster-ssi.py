@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """Host checks for the production SSI lease/page state and launcher config."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import os
 from pathlib import Path
 import subprocess
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def main():
@@ -19,7 +24,7 @@ def main():
         launcher = out / "a20ssi"
         run([os.environ.get("CC", "cc"), "-std=c11", "-D_POSIX_C_SOURCE=200809L", "-Wall", "-Wextra", "-Werror",
              "-fsanitize=address,undefined", "-fno-pie", "-no-pie", "user/cmds/core/a20ssi.c", "-o", str(launcher)])
-        run([str(launcher), "docs/cluster/configs/ssi-off.conf", "/bin/true"])
+        run([str(launcher), "docs/assets/cluster/configs/ssi-off.conf", "/bin/true"])
         base = "version 1\nrole off\n"
         invalid = [base + "mode read-write\n", base + "version 1\n", base + "max-pages 0\n",
                    base + "max-pages 65\n", base + "max-threads 17\n", base + "max-slices 0\n",
@@ -32,7 +37,7 @@ def main():
             r = subprocess.run([str(launcher), str(config), "/bin/true"], cwd=ROOT, capture_output=True)
             assert r.returncode == 2, (text, r.returncode, r.stderr)
         local = out / "local.conf"
-        local.write_text((ROOT / "docs/cluster/configs/ssi-home.conf").read_text().replace("shared-memory 1", "shared-memory 0"))
+        local.write_text((ROOT / "docs/assets/cluster/configs/ssi-home.conf").read_text().replace("shared-memory 1", "shared-memory 0"))
         run([str(launcher), str(local), "/bin/true"])
         for invalid_flags in (["CLUSTER_SSI=2"], ["CLUSTER_SSI=0 1"],
                               ["CLUSTER_SSI=1", "NR_CPUS=2"], ["CLUSTER_SSI=1", "NOMMU=1"],

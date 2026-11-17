@@ -10,10 +10,15 @@ everything else is copied verbatim, and a directory whose files were all
 dropped does not survive as an empty husk (the guest launcher's presence
 check would sail past it and die later in dlopen with no explanation).
 
-Stdlib unittest, matching tools/tests/test_a20.py.
+Stdlib unittest, matching tests/tools/tests/test_a20.py.
 """
 
 from __future__ import annotations
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 
 import contextlib
 import io
@@ -24,7 +29,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "packaging"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "packaging"))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import mkrootfs  # noqa: E402

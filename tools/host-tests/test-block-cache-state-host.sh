@@ -1,12 +1,12 @@
 #!/bin/sh
 # Block cache state engine: Rust unit tests + C/Rust differential harness.
 set -eu
-root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 out=${EVIDENCE_DIR:?set EVIDENCE_DIR to a persistent, private output directory}
 mkdir -p "$out"
 cd "$root"
 sha256sum kernel/fs/block_cache_state.rs kernel/include/fs/block_cache.h \
-    tools/tests/block_cache_state_host.c tools/host-tests/test-block-cache-state-host.sh \
+    tests/tools/tests/block_cache_state_host.c tests/tools/host-tests/test-block-cache-state-host.sh \
     > "$out/source.sha256"
 
 rustc --edition=2021 --test kernel/fs/block_cache_state.rs \
@@ -32,7 +32,7 @@ rustc --edition=2021 --crate-name a20_block_cache_state -C panic=abort \
     kernel/fs/block_cache_state.rs -o "$out/block-cache-state-rv32.o"
 
 cc -std=gnu11 -O2 -Wall -Wextra -Werror \
-    tools/tests/block_cache_state_host.c "$out/host-stub.c" \
+    tests/tools/tests/block_cache_state_host.c "$out/host-stub.c" \
     "$out/liba20_block_cache_state.a" -o "$out/block-cache-state-c-rust"
 "$out/block-cache-state-c-rust" > "$out/differential.log" 2>&1 || {
     cat "$out/differential.log" >&2

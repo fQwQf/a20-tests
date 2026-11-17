@@ -1,4 +1,9 @@
 """Production GPU policy/class leases and fbdev/sysfs access under removal/promotion."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
@@ -52,7 +57,7 @@ int printf(const char *,...);int snprintf(char *,size_t,const char *,...);
             'static int sysfs_gpu_names(', 'static void sysfs_display_size(', 'static sysfs_priv_t *sysfs_priv_create('])
         for file,prefix in [('simplefb.c','simplefb'),('vmsvga.c','vmsvga'),('lsdc_boot.c','lsdc_boot')]:
             bodies+='\n'+extract_function((ROOT/'kernel/drivers/gpu'/file).read_text(),'static int '+prefix+'_get_capabilities(')
-        model=(ROOT/'tools/tests/gpu_access_host.c').read_text().replace('/* PRODUCTION_CONSUMERS */',bodies)
+        model=(ROOT/'tests/tools/tests/gpu_access_host.c').read_text().replace('/* PRODUCTION_CONSUMERS */',bodies)
         fixture=work/'fixture.c';fixture.write_text(model);cls.binary=work/'test'
         subprocess.run(['cc','-std=gnu11','-D_GNU_SOURCE','-DCONFIG_NOMMU','-pthread','-O1','-g','-Wall','-Wextra','-Werror',
             '-Wno-misleading-indentation','-ffunction-sections','-fdata-sections','-Wl,--gc-sections',

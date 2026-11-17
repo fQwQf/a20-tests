@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Run real production channel proxies between two independent QEMU kernels."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import binascii
 from collections import deque
@@ -283,7 +288,7 @@ def main():
         parser.error("--partition requires direct endpoints without --restart")
     if args.slow_consumer and args.restart:
         parser.error("--slow-consumer must run before a separate reboot test")
-    root = Path(__file__).resolve().parent.parent.parent
+    root = Path(__file__).resolve().parent.parent.parent.parent
     log_dir = (root / args.log_dir).resolve()
     log_dir.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
@@ -295,7 +300,7 @@ def main():
                "kernel/include/uapi/a20/cluster_snapshot.h",
                "kernel/cluster/udp_selftest.c", "kernel/net/backends/lwip/socket_inet.c",
                "kernel/net/backends/lwip/lwip_compat.c", "kernel/net/backends/lwip/port/arch/cc.h",
-               "kernel/net/backends/lwip/port/arch/heap.h", "kernel/mm/slab.c", "tools/cluster/check-cluster-udp.py"]
+               "kernel/net/backends/lwip/port/arch/heap.h", "kernel/mm/slab.c", "tests/tools/cluster/check-cluster-udp.py"]
     hashes = {p: hashlib.sha256((root / p).read_bytes()).hexdigest() for p in sources}
     profiles = [args.profile, args.peer_profile or args.profile] + ([2] if args.routed else [])
     commands = {}

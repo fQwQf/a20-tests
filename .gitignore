@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.o
+*.a
+*.so
+*.elf
+*.bin
+*.img
+*.log
+/build/
+/.kernel-build/

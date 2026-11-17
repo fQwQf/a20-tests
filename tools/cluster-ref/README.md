@@ -1,14 +1,14 @@
-# tools/cluster-ref — 线协议参考实现与金样向量（WB1）
+# tests/tools/cluster-ref — 线协议参考实现与金样向量（WB1）
 
 主机侧 Python 线协议参考实现 + 金样向量 + C 侧对拍 runner。**不依赖任何内核代码**；
 `kernel/cluster/frame.c`（WA）与 MCU 叶子解码器（WC）在进入联调前必须离线通过本目录
-的全部向量（`docs/cluster/02-wire-protocol.md` §9 的强制要求）。
+的全部向量（`docs/zh/cluster/02-wire-protocol.md` §9 的强制要求）。
 
 规范依据（字段级出处，改动任何常量前先核对）：
 
 | 文件 | 依据 |
 |---|---|
-| `clframe.py` | `docs/cluster/02-wire-protocol.md` §1–§10 全部常量；`01-abi.md` 节点哈希/errno/限额；`04-transports.md` §3/§4 MTU 与 SLIP；`05-userspace.md` §3 TLV |
+| `clframe.py` | `docs/zh/cluster/02-wire-protocol.md` §1–§10 全部常量；`01-abi.md` 节点哈希/errno/限额；`04-transports.md` §3/§4 MTU 与 SLIP；`05-userspace.md` §3 TLV |
 | `gen_vectors.py` | 02 §9(1)(2)：合法帧 + 畸形帧 + 期望行为 |
 | `gen_scenario.py` | 02 §9(3)：完整事务帧序列 |
 | `refdec.c` | 同 `clframe.py`，C 语言第二实现，供对拍与移植参考 |
@@ -18,7 +18,7 @@
 ## 快速开始
 
 ```bash
-cd tools/cluster-ref
+cd tests/tools/cluster-ref
 python3 selftest.py            # 全部自测（原语/往返/向量再生/脚本复核）
 python3 gen_vectors.py         # 重写 vectors/（提交前必须跑，树里不许有漂移）
 python3 gen_scenario.py        # 重写 scenario_hello_call_close.txt

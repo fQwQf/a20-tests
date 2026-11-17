@@ -1,12 +1,12 @@
 #!/bin/sh
 set -eu
-root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 out=${EVIDENCE_DIR:?set EVIDENCE_DIR to a persistent, private output directory}
 mkdir -p "$out"
 cd "$root"
 sha256sum kernel/fs/vfs/vfile_lifecycle.rs kernel/include/fs/vfs/vfile_lifecycle_c.h \
-    tools/tests/vfile_lifecycle_host.c \
-    tools/host-tests/test-vfile-lifecycle-host.sh > "$out/source.sha256"
+    tests/tools/tests/vfile_lifecycle_host.c \
+    tests/tools/host-tests/test-vfile-lifecycle-host.sh > "$out/source.sha256"
 {
     printf 'cwd=%s\n' "$PWD"
     printf 'EVIDENCE_DIR=%s\n' "$out"
@@ -14,7 +14,7 @@ sha256sum kernel/fs/vfs/vfile_lifecycle.rs kernel/include/fs/vfs/vfile_lifecycle
     printf '%s\n' "rustc --edition=2021 --crate-name a20_vfile_lifecycle --crate-type staticlib --cfg feature=std kernel/fs/vfs/vfile_lifecycle.rs -o $out/liba20_vfile_lifecycle.a"
     printf '%s\n' "printf '#![no_std]\\nmod lifecycle { include!(\"%s/kernel/fs/vfs/vfile_lifecycle.rs\"); }\\n' '$root' > $out/vfile-lifecycle-rv32.rs"
     printf '%s\n' "rustc --edition=2021 --crate-name a20_vfile_lifecycle -C panic=abort --crate-type lib --target riscv32imafc-unknown-none-elf --emit=obj $out/vfile-lifecycle-rv32.rs -o $out/vfile-lifecycle-rv32.o"
-    printf '%s\n' "cc -std=gnu11 -Wall -Wextra -Werror -Ikernel/include tools/tests/vfile_lifecycle_host.c $out/liba20_vfile_lifecycle.a -ldl -lpthread -lm -o $out/vfile-lifecycle-c-rust"
+    printf '%s\n' "cc -std=gnu11 -Wall -Wextra -Werror -Ikernel/include tests/tools/tests/vfile_lifecycle_host.c $out/liba20_vfile_lifecycle.a -ldl -lpthread -lm -o $out/vfile-lifecycle-c-rust"
 } > "$out/run.argv"
 set +e
 rustc --edition=2021 --test kernel/fs/vfs/vfile_lifecycle.rs \
@@ -32,7 +32,7 @@ printf '#![no_std]\nmod lifecycle { include!("%s/kernel/fs/vfs/vfile_lifecycle.r
 rustc --edition=2021 --crate-name a20_vfile_lifecycle -C panic=abort \
     --crate-type lib --target riscv32imafc-unknown-none-elf --emit=obj \
     "$out/vfile-lifecycle-rv32.rs" -o "$out/vfile-lifecycle-rv32.o"
-cc -std=gnu11 -Wall -Wextra -Werror -Ikernel/include tools/tests/vfile_lifecycle_host.c \
+cc -std=gnu11 -Wall -Wextra -Werror -Ikernel/include tests/tools/tests/vfile_lifecycle_host.c \
     "$out/liba20_vfile_lifecycle.a" -ldl -lpthread -lm \
     -o "$out/vfile-lifecycle-c-rust"
 "$out/vfile-lifecycle-c-rust" > "$out/c-rust.log" 2>&1

@@ -12,6 +12,10 @@
 #define VM_FILE (1UL << 13)
 #define VM_VMO (1UL << 14)
 #define VM_PFNMAP (1UL << 17)
+#define VMO_SHARED_ANON 1
+#define PFN_NONE UINT64_MAX
+typedef struct { int type; uint32_t page_count; uint64_t pages[4]; } vmo_t;
+static uint64_t vmo_peek_page(vmo_t *vmo, uint32_t index) { return vmo->pages[index]; }
 
 typedef uintptr_t pte_t;
 struct vnode { int identity; };
@@ -21,6 +25,7 @@ typedef struct mm_seg {
     uint64_t backing_offset;
     uint64_t vm_flags;
     struct vnode *file_vnode;
+    vmo_t *vmo;
 } mm_seg_t;
 typedef struct mm_struct { pte_t *pgdir; } mm_struct_t;
 typedef struct task { mm_struct_t *mm; } task_t;
@@ -178,6 +183,14 @@ int main(void)
     segment.vm_flags = VM_FILE | VM_VMO;
     assert(sys_mincore(0x1000, PAGE_SIZE, vec) == 0);
     assert(vec[0] == 0 && cache_get_count == 0);
+
+    reset();
+    vmo_t shared = {VMO_SHARED_ANON, 4, {1, PFN_NONE, 3, PFN_NONE}};
+    segment.vm_flags = VM_VMO;
+    segment.vmo = &shared;
+    assert(sys_mincore(0x1000, 4 * PAGE_SIZE, vec) == 0);
+    assert(vec[0] == 1 && vec[1] == 0 && vec[2] == 1 && vec[3] == 0);
+    assert(cache_get_count == 0 && io_count == 0);
 
     /* Invalid ranges retain the previous ENOMEM behavior and unlock cleanly. */
     reset();

@@ -1,4 +1,9 @@
 """Production CMOS probe/calendar decoding with QEMU-style index readback."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from datetime import datetime, timezone
 from pathlib import Path
 import re
@@ -6,12 +11,12 @@ import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class CmosRtcSnapshot(unittest.TestCase):
     def test_stable_snapshot_format_fallback_and_port_ownership(self):
-        code = (ROOT / 'tools/tests/cmos_rtc_snapshot_host.c').read_text()
+        code = (ROOT / 'tests/tools/tests/cmos_rtc_snapshot_host.c').read_text()
         for marker, name in [('REGISTERS', 'kernel/include/drivers/char/cmos_rtc.h'),
                              ('PRODUCTION', 'kernel/drvmod/examples/cmos_rtc.c')]:
             source = re.sub(r'^#include[^\n]*\n', '', (ROOT / name).read_text(), flags=re.M)

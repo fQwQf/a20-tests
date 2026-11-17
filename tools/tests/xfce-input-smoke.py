@@ -4,6 +4,11 @@
 Run in the started XFCE session with Python 3 and libevdev available. Real
 pointer movement, menu clicks, and window dragging remain manual GUI checks.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import ctypes
 import fcntl
 import glob

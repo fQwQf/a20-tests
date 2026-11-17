@@ -1,7 +1,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
-#include "../../kernel/mcu/boot_epoch.h"
+#include "../../../kernel/mcu/boot_epoch.h"
 
 static uint8_t flash[128];
 static int operations, cut_at, after;

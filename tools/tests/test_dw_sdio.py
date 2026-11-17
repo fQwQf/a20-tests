@@ -4,13 +4,18 @@ The real card protocol, register sequencing, resource/IRQ decisions and class
 callbacks run unchanged. Only MMIO, clock, allocation and kernel wait machinery
 are host substitutes; no SD driver implementation is duplicated in the test.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 STUBS = {
     'core/defs.h': '#pragma once\n#include "core/types.h"\n',
     'core/cpu.h': '#pragma once\nstatic inline void cpu_relax(void) {}\n',

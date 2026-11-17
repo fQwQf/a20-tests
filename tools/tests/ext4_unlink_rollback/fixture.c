@@ -1,7 +1,7 @@
 /* Real shared ext4/cache: a failed dirent write must not leave a named orphan. */
 #define main ext4_other_scenarios_main
 #define pwrite unlink_fault_pwrite
-#include "../../../kernel/fs/diskfs/tests/ext4_partial_trunc_host.c"
+#include "../../../../kernel/fs/diskfs/tests/ext4_partial_trunc_host.c"
 #undef pwrite
 #undef main
 extern long pwrite(int, const void *, unsigned long, long);

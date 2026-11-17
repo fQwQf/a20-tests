@@ -3,7 +3,7 @@
 # bind, sock_diag, the uevent emitter/sender and the rtnetlink request/response
 # and multicast paths.  The primitives are stubbed inside the test module.
 set -eu
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT HUP INT TERM

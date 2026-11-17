@@ -1,18 +1,23 @@
 """Production LS2K GMAC ring and managed teardown; hardware/core boundaries modeled."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import re
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class Ls2kGmacLifecycle(unittest.TestCase):
     def test_chained_packets_partial_probe_and_retained_stop(self):
         source = (ROOT / 'kernel/drivers/net/ls2k_gmac.c').read_text()
         source = re.sub(r'^#include[^\n]*\n', '', source, flags=re.M)
-        code = (ROOT / 'tools/tests/ls2k_gmac_lifecycle_host.c').read_text()
+        code = (ROOT / 'tests/tools/tests/ls2k_gmac_lifecycle_host.c').read_text()
         code = code.replace('/* PRODUCTION */', source)
         with tempfile.TemporaryDirectory(prefix='a20-ls2k-gmac-') as folder:
             path = Path(folder) / 'gmac.c'

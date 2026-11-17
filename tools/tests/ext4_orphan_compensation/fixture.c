@@ -1,7 +1,7 @@
 /* Run the production Native ext4/orphan/cache backend on a real host image. */
 #define main ext4_other_scenarios_main
 #define pwrite orphan_fault_pwrite
-#include "../../../kernel/fs/diskfs/tests/ext4_partial_trunc_host.c"
+#include "../../../../kernel/fs/diskfs/tests/ext4_partial_trunc_host.c"
 #undef pwrite
 #undef main
 #include "fs/file.h"

@@ -35,7 +35,7 @@ if ! mkdir "$out"; then
   exit 73
 fi
 
-repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../../.." && pwd)
 common=$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir) || exit 74
 lockdir="$common/parallel-rewrite"
 

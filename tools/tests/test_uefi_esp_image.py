@@ -1,4 +1,9 @@
 """Real mtools ESP formatting stays inside the 1..255 MiB GPT partition."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import os
 from pathlib import Path
 import shutil
@@ -8,7 +13,7 @@ import tempfile
 import unittest
 import hashlib
 import zlib
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=Path(__file__).resolve().parents[3]
 
 @unittest.skipUnless(all(shutil.which(tool) for tool in ('mformat','mmd','mcopy','truncate','sha256sum')),
                      'mtools and image utilities are required')

@@ -7,6 +7,11 @@ when installed, GDB. Other ports retain their existing layout tests.
 
 from __future__ import annotations
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import pathlib
 import argparse
 import platform
@@ -16,7 +21,7 @@ import subprocess
 import tempfile
 
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 SOURCE = ROOT / "kernel/proc/coredump_layout.rs"
 
 
@@ -45,7 +50,7 @@ def main() -> int:
         arch = (ROOT / 'kernel/arch/x86_64/include/trap_frame.h').read_text()
         start = arch.index('typedef struct {')
         end = arch.index('trap_context_t;', start) + len('trap_context_t;')
-        generated = (ROOT / 'tools/tests/coredump_x86_host.c').read_text()
+        generated = (ROOT / 'tests/tools/tests/coredump_x86_host.c').read_text()
         generated = generated.replace('/* TRAP_CONTEXT */', arch[start:end])
         generated = generated.replace('/* ARCH_EXPORT */',
             function(arch, 'arch_ptrace_export_regs') + '\n' +

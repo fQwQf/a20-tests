@@ -1,12 +1,12 @@
 #!/bin/sh
 set -eu
-root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 out=${EVIDENCE_DIR:?set EVIDENCE_DIR to a persistent, private output directory}
 mkdir -p "$out"
 cd "$root"
 sha256sum kernel/fs/vfs/vnode_identity.rs kernel/include/fs/vfs/vnode_identity.h \
-    kernel/include/fs/vfs/vnode_identity_c.h tools/tests/vnode_identity_host.c \
-    tools/host-tests/test-uxfs-vnode-identity-host.sh > "$out/source.sha256"
+    kernel/include/fs/vfs/vnode_identity_c.h tests/tools/tests/vnode_identity_host.c \
+    tests/tools/host-tests/test-uxfs-vnode-identity-host.sh > "$out/source.sha256"
 {
     printf 'cwd=%s\n' "$PWD"
     printf 'EVIDENCE_DIR=%s\n' "$out"
@@ -14,7 +14,7 @@ sha256sum kernel/fs/vfs/vnode_identity.rs kernel/include/fs/vfs/vnode_identity.h
     printf '%s\n' "{ printf '#![no_std]\\n#![allow(dead_code)]\\nextern \"C\" { fn abort() -> !; }\\n#[panic_handler]\\nfn panic(_: &core::panic::PanicInfo) -> ! { unsafe { abort() } }\\n'; sed -e '1,/^#!\\[cfg_attr(not(test), no_std)\\]$/d' kernel/fs/vfs/vnode_identity.rs; } > $out/vnode-identity-host-lib.rs"
     printf '%s\n' "rustc --edition=2021 --crate-name a20_vnode_identity --crate-type staticlib -C panic=abort $out/vnode-identity-host-lib.rs -o $out/liba20_vnode_identity.a"
     printf '%s\n' "rustc --edition=2021 --crate-name a20_vnode_identity -C panic=abort --crate-type lib --emit=obj --target riscv32imafc-unknown-none-elf kernel/fs/vfs/vnode_identity.rs -o $out/vnode-identity-rv32.o"
-    printf '%s\n' "cc -std=gnu11 -Wall -Wextra -Werror -Ikernel/include tools/tests/vnode_identity_host.c $out/vnode-identity-host-stub.c $out/liba20_vnode_identity.a -o $out/vnode-identity-c-rust"
+    printf '%s\n' "cc -std=gnu11 -Wall -Wextra -Werror -Ikernel/include tests/tools/tests/vnode_identity_host.c $out/vnode-identity-host-stub.c $out/liba20_vnode_identity.a -o $out/vnode-identity-c-rust"
 } > "$out/run.argv"
 set +e
 rustc --edition=2021 --test kernel/fs/vfs/vnode_identity.rs \
@@ -44,7 +44,7 @@ rustc --edition=2021 --crate-name a20_vnode_identity -C panic=abort \
 # prebuilt core objects; it is never called, but the symbol must link.
 printf '/* panic=abort staticlib: the prebuilt core objects carry a DW.ref,\n * so the EH personality symbol must exist though it is never called. */\nvoid rust_eh_personality(void) {}\n' > "$out/vnode-identity-host-stub.c"
 cc -std=gnu11 -Wall -Wextra -Werror -Ikernel/include \
-    tools/tests/vnode_identity_host.c "$out/vnode-identity-host-stub.c" \
+    tests/tools/tests/vnode_identity_host.c "$out/vnode-identity-host-stub.c" \
     "$out/liba20_vnode_identity.a" -o "$out/vnode-identity-c-rust"
 "$out/vnode-identity-c-rust" > "$out/c-rust.log" 2>&1
 printf '0\n' > "$out/c-rust.exit"

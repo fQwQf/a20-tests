@@ -26,7 +26,7 @@
  *     The order matters: a malformed request that also carries the crash type
  *     is ignored, not fatal.
  *
- * Host-only: built by `make host-tests` (tools/mk/targets-gates.mk) with the
+ * Host-only: built by `make host-tests` (tests/tools/mk/targets-gates.mk) with the
  * host compiler against the generated header.  Nothing here is freestanding:
  * it is a host test binary that exits non-zero on failure, like its peers in
  * tools/tests.
@@ -39,7 +39,7 @@
 /* The generated header refuses to compile on a big-endian target, so this
  * translation unit existing at all is the positive half of that check; the
  * negative half -- a build forced to big-endian must fail -- lives in
- * tools/tests/test_a20idl.py, which compiles the same header with
+ * tests/tools/tests/test_a20idl.py, which compiles the same header with
  * __BYTE_ORDER__ overridden.  Asserting the macro explicitly keeps the
  * dependency visible here instead of leaving it implied. */
 _Static_assert(A20_SERVICES_IDL_TARGET_IS_LITTLE_ENDIAN == 1,

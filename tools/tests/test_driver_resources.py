@@ -1,4 +1,9 @@
 """Production claim registry, managed mappings and teardown with real threads."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import os
 import subprocess
@@ -44,7 +49,7 @@ static inline int mutex_trylock(mutex_t *m) { return !pthread_mutex_trylock(m); 
                 "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
                 "-DCONFIG_NR_CPUS=2", "-I" + str(work),
                 "-I" + str(ROOT / "kernel/include"), "-I" + str(ROOT / "kernel"),
-                str(ROOT / "tools/tests/driver_resource_host.c"),
+                str(ROOT / "tests/tools/tests/driver_resource_host.c"),
                 str(ROOT / "kernel/drivers/core/driver_core.c"),
                 str(ROOT / "kernel/drivers/core/driver_class.c"), str(ROOT / "kernel/drivers/core/driver_protocol.c"),
                 str(ROOT / "kernel/firmware/node.c"), "-o", str(binary),

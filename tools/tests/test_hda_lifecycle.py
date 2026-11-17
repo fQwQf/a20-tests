@@ -1,11 +1,16 @@
 """Production HDA partial probe, PCM cancellation and fallible controller stop."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import re
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def function(source, name):
@@ -27,7 +32,7 @@ class HdaLifecycleTests(unittest.TestCase):
                  'hda_write', 'hda_stop_device', 'hda_drain_device',
                  'hda_backend_ioctl', 'hda_poll', 'hda_quiesce', 'hda_stop',
                  'hda_release', 'hda_probe', 'hda_remove')
-        generated = (ROOT / 'tools/tests/hda_lifecycle_host.c').read_text()
+        generated = (ROOT / 'tests/tools/tests/hda_lifecycle_host.c').read_text()
         generated = generated.replace('/* PRODUCTION_DEFINITIONS */', defines)
         generated = generated.replace('/* PRODUCTION_FUNCTIONS */', '\n'.join(function(source, n) for n in names))
         with tempfile.TemporaryDirectory(prefix='a20-hda-lifecycle-') as temp:

@@ -4,6 +4,11 @@ The backend is a byte-counting mock: this verifies Linux ioctl negotiation and
 SDL3's empty-stream START -> avail -> WRITEI sequence, not physical playback.
 When libasound is absent, the small production START test still runs.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import ctypes.util
 import platform
@@ -13,7 +18,7 @@ import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 PRELUDE = r'''
 
@@ -114,6 +119,12 @@ int poll(struct pollfd*f,nfds_t n,int timeout){
  }
  return 0;
 }
+/* Fortified libasound builds (including Ubuntu's) call this entry point.
+ * Keep their wait on the simulated device instead of the backing /dev/null. */
+int __poll_chk(struct pollfd*f,nfds_t n,int timeout,size_t bytes){
+ assert(n<=bytes/sizeof(*f));
+ return poll(f,n,timeout);
+}
 int open64(const char*p,int flags,...){
  int fd=syscall(SYS_openat,AT_FDCWD,"/dev/null",flags,0);
  if(!strncmp(p,"/dev/snd/",9))files[fd]=strstr(p,"control")?alsa_control_create_vfile():alsa_pcm_create_vfile(1);
@@ -153,6 +164,11 @@ int snd_pcm_hw_params_set_periods(void*,void*,unsigned,int);
 int snd_pcm_hw_params_set_buffer_size_near(void*,void*,unsigned long*);
 int snd_pcm_hw_params_get_buffer_size(const void*,unsigned long*);
 int snd_pcm_hw_params(void*,void*);
+int snd_pcm_sw_params_malloc(void**);
+int snd_pcm_sw_params_current(void*,void*);
+int snd_pcm_sw_params_set_avail_min(void*,void*,unsigned long);
+int snd_pcm_sw_params(void*,void*);
+void snd_pcm_sw_params_free(void*);
 int snd_pcm_prepare(void*);
 int snd_pcm_start(void*);
 int snd_pcm_wait(void*,int);
@@ -230,6 +246,14 @@ int main(int argc,char**argv){void*pcm,*params;int r,dir=0;unsigned rate=48000,p
  unsigned long expected=!scenario?8192:scenario==2?3072:period*2;
  fprintf(stderr,"NEGOTIATED period=%lu buffer=%lu expected=%lu\n",period,buffer,expected);
  assert(buffer==expected);
+ /* SDL explicitly asks to wake for a full period. Do not depend on the host
+  * libasound version's default avail_min (which may be just one frame). */
+ void *sw;
+ CALL(snd_pcm_sw_params_malloc(&sw));
+ CALL(snd_pcm_sw_params_current(pcm,sw));
+ CALL(snd_pcm_sw_params_set_avail_min(pcm,sw,period));
+ CALL(snd_pcm_sw_params(pcm,sw));
+ snd_pcm_sw_params_free(sw);
  CALL(snd_pcm_prepare(pcm));r=snd_pcm_start(pcm);assert(r==-EPIPE);
  CALL(snd_pcm_avail(pcm));int16_t samples[4096]={0};
  device_lock=1;CALL(snd_pcm_writei(pcm,samples,period));device_lock=0;

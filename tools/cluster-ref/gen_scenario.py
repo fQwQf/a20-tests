@@ -9,6 +9,11 @@ compare it against the field table printed next to it.
 
 from __future__ import annotations
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import os
 import sys
 from typing import List, Optional, Tuple
@@ -146,7 +151,7 @@ def build() -> str:
     add("HELLO negotiation -> CALL -> fragmentation -> CALL_REPLY -> CLOSE")
     add(rule("="))
     add("")
-    add("Authority: docs/cluster/02-wire-protocol.md sections 1-10 (field names and")
+    add("Authority: docs/zh/cluster/02-wire-protocol.md sections 1-10 (field names and")
     add("offsets come from section 1, message types from section 2, flags from")
     add("section 3, the CALL lifecycle from section 4, fragmentation from section 5,")
     add("HELLO from section 6, reliability from section 7, closing from section 8")

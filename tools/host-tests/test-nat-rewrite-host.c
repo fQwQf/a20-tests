@@ -1,7 +1,7 @@
 /*
  * Host-side unit tests for the NAT rewrite half of netfilter.
  *
- * Compiled and run by tools/host-tests/test-nat-rewrite-host.sh against the real
+ * Compiled and run by tests/tools/host-tests/test-nat-rewrite-host.sh against the real
  * kernel/net/filter/netfilter_rewrite.c, not a copy of it.
  *
  * Why this exists.  The end-to-end NAT gate (make smoke-netfilter-nat) can only

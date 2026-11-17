@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Exercise policy routing on connected UDP and TCP sockets in a router guest."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[2]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import importlib.util
 from pathlib import Path
 import socket

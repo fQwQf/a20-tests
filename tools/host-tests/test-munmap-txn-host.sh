@@ -1,10 +1,10 @@
 #!/bin/sh
 # Host differential/failure-injection harness for kernel/mm/munmap_txn.rs.
 # Compiles the production Rust transaction for the host and links it against
-# the mm model in tools/tests/test_munmap_txn.c.  Guest coverage is separate.
+# the mm model in tests/tools/tests/test_munmap_txn.c.  Guest coverage is separate.
 set -eu
 
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 tmp_root=${TMPDIR:-/tmp}
 tmp=$(mktemp -d "$tmp_root/a20-munmap-txn.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM

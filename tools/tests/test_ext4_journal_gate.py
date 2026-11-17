@@ -1,4 +1,9 @@
 """Crash gate must reject killed/failed guests and filesystem-check failures."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import importlib.util
 from pathlib import Path
 import subprocess
@@ -7,8 +12,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-ROOT=Path(__file__).resolve().parents[2]
-spec=importlib.util.spec_from_file_location('ext4_journal_gate',ROOT/'tools/fs/ext4_journal_gate.py')
+ROOT=Path(__file__).resolve().parents[3]
+spec=importlib.util.spec_from_file_location('ext4_journal_gate',ROOT/'tests/tools/fs/ext4_journal_gate.py')
 gate=importlib.util.module_from_spec(spec);spec.loader.exec_module(gate)
 
 

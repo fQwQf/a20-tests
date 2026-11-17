@@ -1,4 +1,4 @@
-# QEMU & Firmware Boot Verification Utilities (`tools/qemu/`)
+# QEMU & Firmware Boot Verification Utilities (`tests/tools/qemu/`)
 
 This directory contains standalone test harnesses and verification runners that execute under the QEMU emulator or validate guest boot artifacts, firmware handoffs, and multi-guest configurations.
 

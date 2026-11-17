@@ -11,7 +11,7 @@ This directory contains standalone, host-side unit test drivers (`test-*-host.sh
 ## Execution
 All test harnesses can be run individually or collectively via:
 ```bash
-sh tools/run-host-scripts.sh
+sh tests/tools/run-host-scripts.sh
 ```
 Targeted Make rules also invoke specific high-speed gates:
 - `make test-ckpt-image`

@@ -1,4 +1,9 @@
 """Real transport reset and all four GPU command owners under teardown/failure."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import re
@@ -13,7 +18,7 @@ class VirtioGpuStop(unittest.TestCase):
     def setUpClass(cls):
         cls.temp=tempfile.TemporaryDirectory(prefix='a20-virtio-gpu-stop-');cls.addClassCleanup(cls.temp.cleanup)
         source=(ROOT/'kernel/drivers/gpu/virtio_gpu.c').read_text()
-        extra=(ROOT/'tools/tests/virtio_gpu_stop_host.c').read_text()
+        extra=(ROOT/'tests/tools/tests/virtio_gpu_stop_host.c').read_text()
         extra=extra.replace('/* PRODUCTION_INSTANCE */',source[source.index('typedef struct {'):source.index('} virtio_gpu_inst_t;')+len('} virtio_gpu_inst_t;')])
         extra=extra.replace('/* PRODUCTION_CLAIM */',source[source.index('/* Each binding owns its queue'):source.index('/* The host copies a SUBMIT_3D')])
         extra=extra.replace('/* PRODUCTION_BUFFER */', native_buffer_implementation())

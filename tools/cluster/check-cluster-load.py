@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Measure receiver-admitted SENDs on four independent Native QEMU nodes."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -119,7 +124,7 @@ def main():
         parser.error("seconds must be 1..3600 and random loss 0..0.5")
     if args.timeout <= args.seconds:
         parser.error("timeout must exceed the measurement window")
-    root = Path(__file__).resolve().parent.parent.parent
+    root = Path(__file__).resolve().parent.parent.parent.parent
     directory = (root / args.log_dir).resolve()
     directory.mkdir(parents=True, exist_ok=True)
     make = ["make", "--no-print-directory", "ARCH=riscv64", "ABI=both", "CLUSTER_PROFILE=3", "BRINGUP=0"]
@@ -128,7 +133,7 @@ def main():
                "kernel/cluster/udp.c", "kernel/net/backends/lwip/socket_inet.c", "kernel/net/backends/lwip/lwip_compat.c", "kernel/mm/slab.c",
                "kernel/net/backends/lwip/port/arch/heap.h", "kernel/drivers/net/virtio_net.c",
                "kernel/include/uapi/a20/cluster_snapshot.h", "kernel/cluster/transport.h",
-               "tools/cluster/check-cluster-load.py"]
+               "tests/tools/cluster/check-cluster-load.py"]
     hashes = {p: hashlib.sha256((root / p).read_bytes()).hexdigest() for p in sources}
     if not args.skip_build:
         with (directory / "build.log").open("w") as log:

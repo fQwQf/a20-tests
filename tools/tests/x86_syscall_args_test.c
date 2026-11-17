@@ -8,7 +8,7 @@ typedef struct linux_syscall_args {
     void *ctx;
 } linux_syscall_args_t;
 
-#include "../../kernel/arch/x86_64/include/syscall_nr_x86_64.h"
+#include "../../../kernel/arch/x86_64/include/syscall_nr_x86_64.h"
 
 static void test_unlink_flags(void)
 {

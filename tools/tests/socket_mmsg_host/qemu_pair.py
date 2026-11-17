@@ -7,6 +7,11 @@ under the shared QEMU lease, and retains exact argv, hashes and raw serial logs.
 """
 from __future__ import annotations
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[2]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import argparse
 import fcntl
 import hashlib
@@ -18,7 +23,7 @@ import subprocess
 import sys
 import time
 
-REPO = Path(__file__).resolve().parents[3]
+REPO = Path(__file__).resolve().parents[4]
 COMMANDS = [
     "socket_stress", "scm_stress", "poll_edge", "io_event_test",
     "signalfd_stress", "timer_edge", "syscall_ext",

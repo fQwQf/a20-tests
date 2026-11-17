@@ -1,6 +1,11 @@
 """Hi3861 board selection and kernel-A image format checks."""
 from __future__ import annotations
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 from pathlib import Path
 import struct
 import sys
@@ -8,14 +13,14 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cli"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "boards"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "cli"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "boards"))
 from a20_instance import applicable_actions, parse_instance
 from a20_registry import load_trim_registry, plan_trim
 from a20_validate import validate_instance
 from hi3861 import IMAGE_BASE, build_hupg, flat_image, verify_hupg
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class Hi3861Configuration(unittest.TestCase):
@@ -38,7 +43,7 @@ class Hi3861Configuration(unittest.TestCase):
         self.assertTrue(validate_instance(replace(inst, arch="riscv64"), ROOT))
 
     def test_platform_page_exists_in_the_standard_location(self) -> None:
-        self.assertTrue((ROOT / "docs/platforms/hi3861.md").is_file())
+        self.assertTrue((ROOT / "docs/zh/platforms/hi3861.md").is_file())
 
 
 class Hi3861Image(unittest.TestCase):

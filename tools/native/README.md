@@ -1,4 +1,4 @@
-# Native Runtime & Personality Verification Suite (`tools/native/`)
+# Native Runtime & Personality Verification Suite (`tests/tools/native/`)
 
 This directory contains the verification harnesses, admission gates, and ABI layout auditors for the A20 Native personality and runtime infrastructure.
 

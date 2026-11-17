@@ -1,4 +1,9 @@
 """Production RISC-V DMA admission and cleanup share the PCI requester ledger."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import platform
 import subprocess
@@ -19,7 +24,7 @@ class RiscvIommuRequester(unittest.TestCase):
         cls.addClassCleanup(cls.temp.cleanup)
         work = Path(cls.temp.name)
         (work / 'mm').mkdir()
-        (work / 'mm/vmo.h').write_text((ROOT / 'tools/tests/vmo_api_only_host.h').read_text())
+        (work / 'mm/vmo.h').write_text((ROOT / 'tests/tools/tests/vmo_api_only_host.h').read_text())
         source = LOCKS + C_FIXTURE[C_FIXTURE.index('#include "drivers/core/driver_core.c"'):]
         source = source.replace('struct task_t *proc_current(void) {return NULL;}',
                                 'static _Thread_local char task;\nstruct task_t *proc_current(void) {return (struct task_t *)&task;}')
@@ -27,9 +32,9 @@ class RiscvIommuRequester(unittest.TestCase):
         assert source.count(config_write) == 1
         source = source.replace(config_write, 'static int reject_user_bme;\n' + config_write + '\n if(reg==4&&reject_user_bme)return;')
         marker = 'int main(int argc,char **argv) {'
-        model = (ROOT / 'tools/tests/riscv_iommu_requester_host.c').read_text()
+        model = (ROOT / 'tests/tools/tests/riscv_iommu_requester_host.c').read_text()
         model = model.replace('/* PRODUCTION_BUFFER */', native_buffer_implementation())
-        model = model.replace('#include "tools/tests/vmo_unused_host.c"', (ROOT / 'tools/tests/vmo_unused_host.c').read_text())
+        model = model.replace('#include "tests/tools/tests/vmo_unused_host.c"', (ROOT / 'tests/tools/tests/vmo_unused_host.c').read_text())
         source = source.replace(marker, model + '\n' + marker)
         source = source.replace('if(!strcmp(argv[1],"pci-retired"))',
                                 'if(!strncmp(argv[1],"iommu-",6))requester_iommu_case(argv[1]+6);\n else if(!strcmp(argv[1],"pci-retired"))')

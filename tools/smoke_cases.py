@@ -4,7 +4,7 @@ Originally migrated from the pre-migration inline make recipes (every argv, log
 path, timeout, pass pattern, forbidden pattern and timeout flag was verified
 against make's own expansion at migration time).  The pinned-revision extractor
 that generated it is gone; edit this table directly and keep it in sync with
-the .mk files it replaced -- tools/smoke_audit.py (check-smoke-cases) fails when
+the .mk files it replaced -- tests/tools/smoke_audit.py (check-smoke-cases) fails when
 a case and a make target disagree.
 
 Semantics worth knowing when editing a case:
@@ -15,6 +15,11 @@ Semantics worth knowing when editing a case:
 """
 
 from __future__ import annotations
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[0]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 
 from copy import deepcopy
 from smoke_platforms import case_for_arch
@@ -310,7 +315,7 @@ CASES: dict[str, dict] = {
                    'System is going down for power-off'],
         'forbid': ['FORK_FPU: FAIL', 'X86GUARD: FAIL', 'KERNEL PANIC', 'kernel panic'],
         'timeout_msg': False,
-        'pass_msg': 'smoke-x86-fp-preserve: PASS (4CPU fork inheritance + block-backed syscall FP-state regressions); log saved to $log',
+        'pass_msg': 'smoke-x86-fp-preserve: PASS (fork inheritance + block-backed syscall FP-state regressions); log saved to $log',
     },
     'smoke-vm-fault-x86_64': {
         'gate': {'mem': '4G', 'cpus': '4'},
@@ -349,7 +354,7 @@ CASES: dict[str, dict] = {
         'qemu': 'qemu-system-riscv64',
         'argv': ['qemu-system-riscv64', '-machine', 'virt', '-m', '1G', '-nographic', '-smp', '1', '-bios', 'default', '-global', 'virtio-mmio.force-legacy=false', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-both-dev/fat32.img,if=none,format=raw,id=x0', '-device', 'virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0', '-netdev', 'user,id=net', '-device', 'virtio-net-device,netdev=net,bus=virtio-mmio-bus.4', '-device', 'virtio-keyboard-device,bus=virtio-mmio-bus.5', '-kernel', '.kernel-build/riscv64-qemu-virt-riscv64-both-dev/kernel.elf'],
         'qmp': {'keys': ['a'], 'hold': 0.05, 'gap': 0.3, 'duration': 60.0},
-        'expect': ['UINPUT] kernel-placement probe: id=18 version=2 name=QEMU Virtio Keyboard', 'UINPUTD: name=QEMU Virtio Keyboard', 'UINPUTD: ready', 'UINPUTD: ev type=1 code=30 value=1', 'UINPUTD: claimed', 'UINPUTD: PASS', 'System is going down for power-off'],
+        'expect': ['UINPUT] kernel-placement probe: id=18 version=2 name=QEMU Virtio Keyboard', 'UINPUTD: name=QEMU Virtio Keyboard', 'UINPUTD: ready', 'UINPUTD: ev type=1 code=30 value=1', 'UINPUTD: claimed', 'UINPUTD: stopped reset=0', 'UINPUTD: PASS', 'System is going down for power-off'],
         'forbid': [],
         'timeout_msg': False,
         'pass_msg': 'smoke-dual-input: PASS; log saved to $log',
@@ -746,8 +751,8 @@ CASES: dict[str, dict] = {
                   # matter what the workload did.  Reading once after the
                   # workload therefore reports zeros for everything -- which is
                   # exactly how this case came to look like dead code.
-                  'lines': ['cat /proc/a20/perf', 'mm_stress --wide-cursor-only',
-                            'cat /proc/a20/anonprov', 'cat /proc/a20/perf',
+                  'lines': ['echo stop > /proc/a20/perf', 'echo start > /proc/a20/perf', 'cat /proc/a20/perf', 'mm_stress --wide-cursor-only',
+                            'cat /proc/a20/anonprov', 'echo stop > /proc/a20/perf', 'cat /proc/a20/perf',
                             'poweroff']},
         'timeout': '240s',
         'qemu': 'qemu-system-riscv64',
@@ -1353,7 +1358,7 @@ CASES: dict[str, dict] = {
     # hyp_vcpu_run() spins at 100% CPU with no host trap message at all.  The
     # two parameter combinations therefore live in two gates, one QEMU boot
     # each, rather than one gate with two shell lines; the limitation itself is
-    # written up in docs/hypervisor/01-a20os-guest.md §10 item 9.
+    # written up in docs/zh/hypervisor/01-a20os-guest.md §10 item 9.
     'smoke-hyp-vm': {
         'gate': {'mem': '1G', 'cpus': '1'},
         'pre': [],
@@ -1405,7 +1410,7 @@ CASES: dict[str, dict] = {
     # a /chosen/bootargs of its own.  This is the run hyp_boot cannot express at
     # all -- the FDT address is derived from the window top, so a window other
     # than 128 MiB is exactly the case where a fixed DTB GPA lands inside the
-    # guest image (docs/hypervisor/01-a20os-guest.md §11.3).
+    # guest image (docs/zh/hypervisor/01-a20os-guest.md §11.3).
     #
     # No spaces inside -b: the guest shell would split them into a second argv
     # entry, and hypvm would (rightly) reject it as an unknown argument.
@@ -1568,7 +1573,7 @@ CASES: dict[str, dict] = {
     # "echo ", not by a line start or by "# ", so it cannot match.  The
     # trailing \r? is there because host console lines are CRLF (measured:
     # "# hypvm -k ...^M" in the same log) and smoke.py's grep_matches() is a
-    # MULTILINE re.search (tools/smoke.py:203-212), where `$` sits before the
+    # MULTILINE re.search (tests/tools/smoke.py:203-212), where `$` sits before the
     # "\n" but not before a "\r".
     #
     # TWO COMMANDS, NOT ONE.  The second one is what turns "the shell ran a
@@ -2150,8 +2155,8 @@ CASES: dict[str, dict] = {
     },
     # ABI-01/ABI-03: one fixture, two personalities, one independent
     # expectation.  The Linux block runs on an ABI=both kernel next to the
-    # Native block; tools/abi_behavior_diff.py requires both blocks to equal
-    # tools/tests/abi_behavior_expected.txt and each other.
+    # Native block; tests/tools/abi_behavior_diff.py requires both blocks to equal
+    # tests/tools/tests/abi_behavior_expected.txt and each other.
     'smoke-abi-behavior-both': {
         'gate': {'mem': '1G', 'cpus': '1'},
         'pre': [],
@@ -2167,8 +2172,8 @@ CASES: dict[str, dict] = {
                    'ABI_BEHAVIOR: PASS',
                    'System is going down for power-off'],
         'forbid': ['ABI_BEHAVIOR: FAIL'],
-        'post': ['python3 tools/abi_behavior_diff.py --log "$LOG" '
-                 '--expected tools/tests/abi_behavior_expected.txt --mode both'],
+        'post': ['python3 tests/tools/abi_behavior_diff.py --log "$LOG" '
+                 '--expected tests/tools/tests/abi_behavior_expected.txt --mode both'],
         'timeout_msg': False,
         'pass_msg': 'smoke-abi-behavior-both: PASS; log saved to $log',
     },
@@ -2188,8 +2193,8 @@ CASES: dict[str, dict] = {
         'expect': ['ABI_BEHAVIOR: run=linux', 'ABI_BEHAVIOR: PASS',
                    'System is going down for power-off'],
         'forbid': ['ABI_BEHAVIOR: FAIL'],
-        'post': ['python3 tools/abi_behavior_diff.py --log "$LOG" '
-                 '--expected tools/tests/abi_behavior_expected.txt --mode linux'],
+        'post': ['python3 tests/tools/abi_behavior_diff.py --log "$LOG" '
+                 '--expected tests/tools/tests/abi_behavior_expected.txt --mode linux'],
         'timeout_msg': False,
         'pass_msg': 'smoke-abi-behavior-linux: PASS; log saved to $log',
     },
@@ -3103,7 +3108,7 @@ CASES: dict[str, dict] = {
     # completes nothing and assertions 2 and 3 would be untestable without an
     # injection.  The injection goes through QMP rather than the muxed stdio
     # monitor because `sendkey` routes to the first console-less input handler
-    # -- see qmp_key_pump() in tools/smoke.py for why that is the PS/2 keyboard
+    # -- see qmp_key_pump() in tests/tools/smoke.py for why that is the PS/2 keyboard
     # here and not the USB one.
     'smoke-usb-x86_64': {
         'gate': {'mem': '1G', 'cpus': '1'},
@@ -3153,7 +3158,7 @@ CASES: dict[str, dict] = {
         'forbid': ['\\[USB\\] port.*enumeration failed', '\\[XHCI\\].*Disable Slot failed',
                    '\\[XHCI\\] slot.*transfer owner did not clear',
                    'PANIC', 'KERNEL PAGE FAULT'],
-        'post': ['python3 tools/tests/check_usb_hotplug_log.py "$LOG"'],
+        'post': ['python3 tests/tools/tests/check_usb_hotplug_log.py "$LOG"'],
         'require_exit_zero': True,
         'timeout_msg': False,
         'pass_msg': 'smoke-usb-hotplug-x86_64: PASS; log saved to $log',
@@ -3385,6 +3390,8 @@ CASES: dict[str, dict] = {
         'timeout_msg': False,
         'pass_msg': 'smoke-vfs-edge: PASS; log saved to $log',
     },
+    # Generic MMIO probes high addresses first. Keep FAT/ext4/ISO at
+    # /dev/vda, /dev/vdb, /dev/vdc as required by the guest fixture.
     'smoke-vfs-stress': {
         'gate': {'mem': '1G', 'cpus': '1'},
         'pre': [],
@@ -3393,7 +3400,7 @@ CASES: dict[str, dict] = {
         'stdin': {'kind': 'sendline', 'expect': '# ', 'lines': ['vfs_stress', 'poweroff']},
         'timeout': '20s',
         'qemu': 'qemu-system-riscv64',
-        'argv': ['qemu-system-riscv64', '-machine', 'virt', '-m', '1G', '-nographic', '-smp', '1', '-bios', 'default', '-global', 'virtio-mmio.force-legacy=false', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-linux-dev/fat32.img,if=none,format=raw,id=x0', '-device', 'virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-linux-dev/ext4.img,if=none,format=raw,id=x1', '-device', 'virtio-blk-device,drive=x1,bus=virtio-mmio-bus.1', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-linux-dev/isofs.img,if=none,format=raw,id=x2', '-device', 'virtio-blk-device,drive=x2,bus=virtio-mmio-bus.2', '-netdev', 'user,id=net', '-device', 'virtio-net-device,netdev=net,bus=virtio-mmio-bus.4', '-kernel', '.kernel-build/riscv64-qemu-virt-riscv64-linux-dev/kernel.elf'],
+        'argv': ['qemu-system-riscv64', '-machine', 'virt', '-m', '1G', '-nographic', '-smp', '1', '-bios', 'default', '-global', 'virtio-mmio.force-legacy=false', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-linux-dev/fat32.img,if=none,format=raw,id=x0', '-device', 'virtio-blk-device,drive=x0,bus=virtio-mmio-bus.2', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-linux-dev/ext4.img,if=none,format=raw,id=x1', '-device', 'virtio-blk-device,drive=x1,bus=virtio-mmio-bus.1', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-linux-dev/isofs.img,if=none,format=raw,id=x2', '-device', 'virtio-blk-device,drive=x2,bus=virtio-mmio-bus.0', '-netdev', 'user,id=net', '-device', 'virtio-net-device,netdev=net,bus=virtio-mmio-bus.4', '-kernel', '.kernel-build/riscv64-qemu-virt-riscv64-linux-dev/kernel.elf'],
         'expect': ['VFS_STRESS: PASS'],
         'forbid': [r'deferred orphan cleanup failed'],
         'timeout_msg': False,
@@ -3435,7 +3442,7 @@ CASES: dict[str, dict] = {
         'stdin': {'kind': 'sendline', 'expect': '# ', 'lines': ['vfs_stress', 'poweroff']},
         'timeout': '60s',
         'qemu': 'qemu-system-riscv64',
-        'argv': ['qemu-system-riscv64', '-machine', 'virt', '-m', '1G', '-nographic', '-smp', '2', '-bios', 'default', '-global', 'virtio-mmio.force-legacy=false', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-linux-dev-smp2/fat32.img,if=none,format=raw,id=x0', '-device', 'virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-linux-dev-smp2/ext4.img,if=none,format=raw,id=x1', '-device', 'virtio-blk-device,drive=x1,bus=virtio-mmio-bus.1', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-linux-dev-smp2/isofs.img,if=none,format=raw,id=x2', '-device', 'virtio-blk-device,drive=x2,bus=virtio-mmio-bus.2', '-netdev', 'user,id=net', '-device', 'virtio-net-device,netdev=net,bus=virtio-mmio-bus.4', '-kernel', '.kernel-build/riscv64-qemu-virt-riscv64-linux-dev-smp2/kernel.elf'],
+        'argv': ['qemu-system-riscv64', '-machine', 'virt', '-m', '1G', '-nographic', '-smp', '2', '-bios', 'default', '-global', 'virtio-mmio.force-legacy=false', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-linux-dev-smp2/fat32.img,if=none,format=raw,id=x0', '-device', 'virtio-blk-device,drive=x0,bus=virtio-mmio-bus.2', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-linux-dev-smp2/ext4.img,if=none,format=raw,id=x1', '-device', 'virtio-blk-device,drive=x1,bus=virtio-mmio-bus.1', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-linux-dev-smp2/isofs.img,if=none,format=raw,id=x2', '-device', 'virtio-blk-device,drive=x2,bus=virtio-mmio-bus.0', '-netdev', 'user,id=net', '-device', 'virtio-net-device,netdev=net,bus=virtio-mmio-bus.4', '-kernel', '.kernel-build/riscv64-qemu-virt-riscv64-linux-dev-smp2/kernel.elf'],
         'expect': ['VFS_STRESS: PASS'],
         'forbid': [],
         'timeout_msg': False,
@@ -3449,7 +3456,7 @@ CASES: dict[str, dict] = {
         'stdin': {'kind': 'sendline', 'expect': '# ', 'lines': ['vfs_stress', 'poweroff']},
         'timeout': '90s',
         'qemu': 'qemu-system-riscv64',
-        'argv': ['qemu-system-riscv64', '-machine', 'virt', '-m', '1G', '-nographic', '-smp', '8', '-bios', 'default', '-global', 'virtio-mmio.force-legacy=false', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-linux-dev-smp8/fat32.img,if=none,format=raw,id=x0', '-device', 'virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-linux-dev-smp8/ext4.img,if=none,format=raw,id=x1', '-device', 'virtio-blk-device,drive=x1,bus=virtio-mmio-bus.1', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-linux-dev-smp8/isofs.img,if=none,format=raw,id=x2', '-device', 'virtio-blk-device,drive=x2,bus=virtio-mmio-bus.2', '-netdev', 'user,id=net', '-device', 'virtio-net-device,netdev=net,bus=virtio-mmio-bus.4', '-kernel', '.kernel-build/riscv64-qemu-virt-riscv64-linux-dev-smp8/kernel.elf'],
+        'argv': ['qemu-system-riscv64', '-machine', 'virt', '-m', '1G', '-nographic', '-smp', '8', '-bios', 'default', '-global', 'virtio-mmio.force-legacy=false', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-linux-dev-smp8/fat32.img,if=none,format=raw,id=x0', '-device', 'virtio-blk-device,drive=x0,bus=virtio-mmio-bus.2', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-linux-dev-smp8/ext4.img,if=none,format=raw,id=x1', '-device', 'virtio-blk-device,drive=x1,bus=virtio-mmio-bus.1', '-drive', 'file=.kernel-build/riscv64-qemu-virt-riscv64-linux-dev-smp8/isofs.img,if=none,format=raw,id=x2', '-device', 'virtio-blk-device,drive=x2,bus=virtio-mmio-bus.0', '-netdev', 'user,id=net', '-device', 'virtio-net-device,netdev=net,bus=virtio-mmio-bus.4', '-kernel', '.kernel-build/riscv64-qemu-virt-riscv64-linux-dev-smp8/kernel.elf'],
         'expect': ['VFS_STRESS: PASS'],
         'forbid': [],
         'timeout_msg': False,
@@ -3669,7 +3676,7 @@ CASES: dict[str, dict] = {
                    '\\[CKPT\\] restored', 'svcdemo tick'],
         'forbid': ['PANIC|KERNEL PANIC|KERNEL PAGE FAULT|Kernel panic|LOCK-STALL|Kernel BUG|TRAP-STORM',
                    'kexec: reboot:|has no shutdown callback|Cannot open /bin/init|svcctl: restore:'],
-        'post': ['python3 tools/qemu/ckpt_svc_verify.py '
+        'post': ['python3 tests/tools/qemu/ckpt_svc_verify.py '
                  '.kernel-build/smoke/kexec-svc-checkpoint.log'],
         'require_exit_zero': True,
         'timeout_msg': False,
@@ -4101,7 +4108,7 @@ CASES: dict[str, dict] = {
     # The same channel on loongarch64, where the interesting part is not the
     # translation but the *configuration surface*: QEMU's loongarch virt hands
     # the guest no kernel command line by any route (four routes tried and all
-    # negative -- see docs/kernel/exec-xlator/01-usage.md), so until now `a20.*` keys
+    # negative -- see docs/zh/kernel/exec-xlator/01-usage.md), so until now `a20.*` keys
     # were compiled in and unreachable on this architecture: CONFIG_XLATOR=y,
     # /proc/a20/xlator registered, and no way to ever turn it on.
     #
@@ -4678,4 +4685,14 @@ CASES["smoke-keyring-c"]["build"]["vars"] = [
 ]
 CASES["smoke-keyring-c"]["log"] = ".kernel-build/smoke/keyring-c-riscv64.log"
 CASES["smoke-keyring-c"]["pass_msg"] = "smoke-keyring-c: PASS; log saved to $log"
+
+# The shutdown audits are opt-in, including in diagnostic smoke builds. Cases
+# that require their output must enable them after all derived cases exist;
+# unrelated smoke and release builds retain the normal default.
+for _case in CASES.values():
+    if _case.get("build") and any(
+        "MM-ASM" in pattern or "audit errors=" in pattern
+        for pattern in _case.get("expect", [])
+    ):
+        _case["build"]["vars"].append("CONFIG_DEBUG_SHUTDOWN_AUDIT=1")
 

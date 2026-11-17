@@ -5,6 +5,11 @@ The fake checker emits the same report schema as check-native-sync.py. These
 tests exercise the full runner, ordering, partial evidence, and hash guards
 without starting QEMU.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import importlib.util
 import json
 import os
@@ -14,8 +19,8 @@ import unittest
 from unittest.mock import patch
 
 
-ROOT = Path(__file__).resolve().parents[2]
-DRIVER = ROOT / "tools/native/run-task-object-qemu-series.py"
+ROOT = Path(__file__).resolve().parents[3]
+DRIVER = ROOT / "tests/tools/native/run-task-object-qemu-series.py"
 CONTRACT = {
     "warmup_calls": 1000,
     "calls": 100000,

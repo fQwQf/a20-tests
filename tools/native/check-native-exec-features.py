@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Compile the production ABI feature queries in Native and BOTH profiles."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
 
-ROOT = Path(__file__).resolve().parent.parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent.parent
 source = (ROOT / "kernel/abi/native/sys_core.c").read_text()
 
 def function(name, declaration="int64_t "):

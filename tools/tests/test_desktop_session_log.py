@@ -1,4 +1,9 @@
 """Session diagnostics survive errors and descendants retaining the output pipe."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import importlib.util
 import os
 from pathlib import Path
@@ -9,7 +14,7 @@ import tempfile
 import time
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 spec = importlib.util.spec_from_file_location('session_log', ROOT / 'packages/overlay/xfce/usr/lib/a20/session-log.py')
 logger = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(logger)

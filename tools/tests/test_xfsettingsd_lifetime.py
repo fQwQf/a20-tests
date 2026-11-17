@@ -1,4 +1,9 @@
 """Real GIO bus-disconnect regression for the patched upstream GTK helper."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import importlib.util
 import os
@@ -9,7 +14,7 @@ import tarfile
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 spec = importlib.util.spec_from_file_location('xfsettingsd_fix', ROOT / 'tools/packaging/xfsettingsd_fix.py')
 fix = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fix)
@@ -60,7 +65,7 @@ class XfsettingsdLifetime(unittest.TestCase):
                 init = function(production, 'xfce_gtk_settings_helper_init')
                 registration = init[init.index('    /* synchronization via gtk-modules:'):
                                     init.index('    source = g_settings_schema_source_get_default ();')]
-                generated = (ROOT / 'tools/tests/xfsettingsd_lifetime_host.c').read_text()
+                generated = (ROOT / 'tests/tools/tests/xfsettingsd_lifetime_host.c').read_text()
                 generated = generated.replace('/* PRODUCTION_STRUCT */', struct)
                 generated = generated.replace('/* PRODUCTION_CALLBACKS */', callbacks)
                 generated = generated.replace('/* PRODUCTION_REGISTRATION */', registration)

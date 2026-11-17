@@ -5,7 +5,7 @@
 # waiting loop's park decisions, and the install-failure rollback order with its
 # three reference-drop cases.  The primitives are stubbed in the test module.
 set -eu
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT HUP INT TERM

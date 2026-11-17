@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import subprocess
 import sys
 import unittest
@@ -8,7 +13,7 @@ from pathlib import Path
 from tools.release.v1_nat_host import HeaderClosureError, _verify_header_closure
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class FixedC0AdapterTests(unittest.TestCase):

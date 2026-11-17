@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Measure the real Native fused RPC path; never substitute host echo code."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -54,7 +59,7 @@ def main():
     for count in (args.calls, args.udp_calls):
         if count < 1000 or count > 100000 or count % 100:
             parser.error("call counts must be 1000..100000 and divisible by 100")
-    root = Path(__file__).resolve().parent.parent.parent
+    root = Path(__file__).resolve().parent.parent.parent.parent
     directory = (root / args.log_dir).resolve()
     directory.mkdir(parents=True, exist_ok=True)
     make = ["make", "--no-print-directory", "ARCH=riscv64", "ABI=both", "CLUSTER_PROFILE=3", "BRINGUP=0"]
@@ -63,7 +68,7 @@ def main():
                "kernel/cluster/transport.c", "kernel/cluster/udp.c", "kernel/cluster/fragment.c",
                "kernel/drivers/net/virtio_net.c", "kernel/net/backends/lwip/lwip_compat.c",
                "kernel/net/backends/lwip/port/arch/cc.h", "kernel/net/backends/lwip/port/arch/heap.h", "kernel/mm/slab.c",
-               "tools/cluster/check-cluster-performance.py"]
+               "tests/tools/cluster/check-cluster-performance.py"]
     hashes = {path: hashlib.sha256((root / path).read_bytes()).hexdigest() for path in sources}
     if not args.skip_build:
         with (directory / "build.log").open("w") as log:

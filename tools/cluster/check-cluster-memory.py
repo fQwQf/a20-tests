@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """Production Rust state/concurrency and C ABI/config/SDK tests; no kernel boot."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import os
 import shlex
 import subprocess
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def main():
@@ -29,7 +34,7 @@ def main():
         binary = path / "c-abi"
         run(cc + ["-std=gnu99", "-O2", "-Wall", "-Wextra", "-Werror",
                   "-fsanitize=address,undefined", "-fno-omit-frame-pointer",
-                  "-Wl,--gc-sections", "tools/tests/test_clx_memory.c", str(library),
+                  "-Wl,--gc-sections", "tests/tools/tests/test_clx_memory.c", str(library),
                   "-lpthread", "-ldl", "-lm", "-o", str(binary)])
         run([str(binary)])
     print("check-cluster-memory: PASS")

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Three independent Native kernels: any, indirect probe, jobs, death and reboot."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import json
 from pathlib import Path
@@ -76,7 +81,7 @@ def main():
     parser.add_argument("--timeout", type=float, default=120)
     parser.add_argument("--log-dir", type=Path, default=Path(".kernel-build/cluster/mesh"))
     args = parser.parse_args()
-    root = Path(__file__).resolve().parent.parent.parent
+    root = Path(__file__).resolve().parent.parent.parent.parent
     directory = (root / args.log_dir).resolve()
     directory.mkdir(parents=True, exist_ok=True)
     make = ["make", "--no-print-directory", "ARCH=riscv64", "ABI=both", "BRINGUP=0"]

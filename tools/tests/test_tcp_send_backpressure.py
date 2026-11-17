@@ -5,12 +5,17 @@ own host tests instead of scraping a function body: the tests script tcp_write
 returns per attempt, so partial acceptance and the retry/backpressure branches
 are distinguished from a plain implementation regression.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 SOURCE = ROOT / 'kernel/net/backends/lwip/socket_inet_send_tcp.rs'
 
 

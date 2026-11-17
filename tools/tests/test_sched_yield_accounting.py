@@ -5,6 +5,11 @@ The IRQ seam charges the real task after sampling but before returning the
 sample. This represents the vulnerable instruction window, without QEMU
 breakpoints, kernel state writes, or timing-dependent stress as a unit oracle.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
@@ -14,7 +19,7 @@ if __package__:
 else:
     from test_pt_mcs_preempt_window import extract_function
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 PRELUDE = r'''
 #include <stdint.h>
 #include <stdio.h>

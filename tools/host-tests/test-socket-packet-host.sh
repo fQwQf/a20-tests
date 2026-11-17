@@ -5,7 +5,7 @@
 # are stubbed inside the test module, so no kernel state is needed; see the
 # module comment for what is Rust's and what is C's.
 set -eu
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT HUP INT TERM

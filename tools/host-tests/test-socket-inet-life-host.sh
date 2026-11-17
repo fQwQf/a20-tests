@@ -3,7 +3,7 @@
 # pcb creation per type, the listen conversion and the teardown.  The primitives
 # are stubbed inside the test module.
 set -eu
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT HUP INT TERM

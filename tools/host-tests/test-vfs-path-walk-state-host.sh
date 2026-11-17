@@ -1,13 +1,13 @@
 #!/bin/sh
 # VFS path-resolution walk engine: Rust unit tests + C/Rust differential.
 set -eu
-root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 out=${EVIDENCE_DIR:?set EVIDENCE_DIR to a persistent, private output directory}
 RUST_RV32_TARGET=${RUST_RV32_TARGET:-$root/tools/riscv32imafdc-a20.json}
 mkdir -p "$out"
 cd "$root"
 sha256sum kernel/fs/vfs/path_walk_state.rs kernel/include/fs/vfs/path_walk_state.h \
-    tools/tests/path_walk_state_host.c tools/host-tests/test-vfs-path-walk-state-host.sh \
+    tests/tools/tests/path_walk_state_host.c tests/tools/host-tests/test-vfs-path-walk-state-host.sh \
     > "$out/source.sha256"
 
 rustc --edition=2021 --test kernel/fs/vfs/path_walk_state.rs \
@@ -38,7 +38,7 @@ done
 
 cc -std=gnu11 -O2 -Wall -Wextra -Werror \
     -Wno-format-truncation -Wno-stringop-truncation \
-    tools/tests/path_walk_state_host.c "$out/host-stub.c" \
+    tests/tools/tests/path_walk_state_host.c "$out/host-stub.c" \
     "$out/liba20_vfs_path_walk_state.a" -o "$out/path-walk-state-c-rust"
 "$out/path-walk-state-c-rust" 200000 > "$out/differential.log" 2>&1 || {
     cat "$out/differential.log" >&2

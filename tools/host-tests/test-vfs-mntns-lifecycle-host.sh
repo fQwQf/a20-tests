@@ -1,13 +1,13 @@
 #!/bin/sh
 # Mount-namespace lifecycle: Rust unit tests + C/Rust differential.
 set -eu
-root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 out=${EVIDENCE_DIR:?set EVIDENCE_DIR to a persistent, private output directory}
 RUST_RV32_TARGET=${RUST_RV32_TARGET:-$root/tools/riscv32imafdc-a20.json}
 mkdir -p "$out"
 cd "$root"
 sha256sum kernel/fs/vfs/mntns_lifecycle.rs kernel/include/fs/vfs/mntns_lifecycle.h \
-    tools/tests/mntns_lifecycle_host.c tools/host-tests/test-vfs-mntns-lifecycle-host.sh \
+    tests/tools/tests/mntns_lifecycle_host.c tests/tools/host-tests/test-vfs-mntns-lifecycle-host.sh \
     > "$out/source.sha256"
 
 rustc --edition=2021 --test kernel/fs/vfs/mntns_lifecycle.rs \
@@ -38,7 +38,7 @@ done
 
 cc -std=gnu11 -O2 -Wall -Wextra -Werror \
     -Wno-format-truncation -Wno-stringop-truncation \
-    tools/tests/mntns_lifecycle_host.c "$out/host-stub.c" \
+    tests/tools/tests/mntns_lifecycle_host.c "$out/host-stub.c" \
     "$out/liba20_vfs_mntns_lifecycle.a" -o "$out/mntns-lifecycle-c-rust"
 "$out/mntns-lifecycle-c-rust" 200000 > "$out/differential.log" 2>&1 || {
     cat "$out/differential.log" >&2

@@ -5,6 +5,7 @@ static unsigned throttle_events;
 static unsigned reschedule_requests;
 
 uint32_t g_a20_perf_enabled = 1;
+uint64_t g_a20_perf_generation = 1;
 a20_perf_cpu_counters_t g_a20_perf_percpu[A20_PERF_MAX_CPUS];
 
 unsigned arch_current_cpu_id(void)

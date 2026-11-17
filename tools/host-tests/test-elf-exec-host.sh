@@ -1,22 +1,21 @@
 #!/bin/sh
 # Host gate for the Rust ELF/exec decision core (kernel/mm/elf_core.rs).
 #
-# Run through the build-2 slot:
-#   .git/parallel-rewrite/run-build.sh build-2 \
-#       sh tools/host-tests/test-elf-exec-host.sh
+# Run with its private temporary output:
+#   sh tests/tools/host-tests/test-elf-exec-host.sh
 #
 # Covers, without any kernel build:
 #   1. the in-crate unit tests (rustc --test, both errno conventions and the
 #      new a20/kexec/commit FFI surface);
 #   2. the malformed/truncated/overflowing ELF fixture suite
-#      (tools/tests/elf-fixtures) replayed against the live
+#      (tests/tools/tests/elf-fixtures) replayed against the live
 #      crate — the fixtures are regenerated from generate_fixtures.py, so no
 #      binary blobs live in the tree;
 #   3. the C-side ABI mirror (kernel/include/mm/elf_rust.h) compiling with
 #      all _Static_assert size pins satisfied.
 set -eu
 
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 tmp_root=${TMPDIR:-/tmp}
 tmp=$(mktemp -d "$tmp_root/a20-elf-exec.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM

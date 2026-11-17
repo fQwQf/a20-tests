@@ -6,7 +6,7 @@
  * Python reference in clframe.py has an independent second implementation to be
  * compared against on the host before anyone ports it to kernel/cluster/frame.c.
  *
- * Style constraints mirrored from docs/cluster/03-kernel-impl.md 2 on purpose:
+ * Style constraints mirrored from docs/zh/cluster/03-kernel-impl.md 2 on purpose:
  * explicit per-field reads, no struct image on the wire, no allocation, no
  * locks.  Everything below is a plain function over a caller-supplied buffer.
  *

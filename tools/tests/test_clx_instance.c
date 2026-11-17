@@ -2,7 +2,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
-#include "../../kernel/include/uapi/a20/cluster_control.h"
+#include "../../../kernel/include/uapi/a20/cluster_control.h"
 static a20_runtime_info_t local = {.size = 64,
                                    .version = 1,
                                    .state = 1,

@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include <unistd.h>
 
-#include "../kernel/fs/readiness.c"
+#include "../../../kernel/fs/readiness.c"
 
 typedef struct rust_readiness_state {
     uint32_t mode;

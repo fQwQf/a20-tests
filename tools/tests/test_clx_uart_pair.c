@@ -34,10 +34,15 @@ int klog_level = 4;
 void klog_write(const char *format, ...) {
     (void)format;
 }
+int klog_write_ex(int level, const char *format, ...) {
+    (void)level;
+    (void)format;
+    return 0;
+}
 
 #define printf a20_test_kernel_printf
-#include "../../kernel/cluster/uart.c"
-#include "../../kernel/mcu/leaf.c"
+#include "../../../kernel/cluster/uart.c"
+#include "../../../kernel/mcu/leaf.c"
 #undef printf
 
 typedef struct {

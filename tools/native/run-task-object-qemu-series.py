@@ -4,6 +4,11 @@
 This driver never builds. Each invocation gets a unique report directory and
 the underlying checker copies the sealed base disk into that run directory.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import hashlib
 import json
@@ -16,9 +21,9 @@ import subprocess
 import sys
 import time
 
-ROOT = Path(__file__).resolve().parent.parent.parent
-CHECKER = ROOT / "tools/native/check-native-sync.py"
-PROTOCOL = ROOT / "docs/status/measurements/native-task-object-performance-protocol.md"
+ROOT = Path(__file__).resolve().parent.parent.parent.parent
+CHECKER = ROOT / "tests/tools/native/check-native-sync.py"
+PROTOCOL = ROOT / "docs/zh/status/measurements/native-task-object-performance-protocol.md"
 
 
 def sha(path):

@@ -6,6 +6,11 @@ reader that a mounted FAT32 partition presents to the tool.
 
 from __future__ import annotations
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import json
 import subprocess
 import sys
@@ -13,7 +18,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 TOOL = ROOT / "tools" / "a20log"
 
 
@@ -93,6 +98,14 @@ class A20LogTest(unittest.TestCase):
         self.assertIn("warn=1", result.stdout)
         self.assertIn("err=1", result.stdout)
         self.assertIn("early-7.jsonl", result.stdout)
+
+    def test_sink_retention_and_health_are_not_inferred_from_path(self):
+        (self.root / "CURRENT").write_text("boot=abc123\nstate=ready\nstorage=ram\nwriter=io-error\n")
+        for command in ("list", "summary"):
+            result = self.run_tool(command)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("storage=ram", result.stdout)
+            self.assertIn("writer=io-error", result.stdout)
 
 
 if __name__ == "__main__":

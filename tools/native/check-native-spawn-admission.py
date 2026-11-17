@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
 """Production Native flat spawn admission with deterministic hosted failure adapters."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import hashlib
 import json
 from pathlib import Path
 import subprocess
-root = Path(__file__).resolve().parent.parent.parent
+root = Path(__file__).resolve().parent.parent.parent.parent
 out = root / '.kernel-build/cluster/native-spawn-admission'
 out.mkdir(parents=True, exist_ok=True)
 report = out / 'report.json'
 report.write_text(json.dumps(dict(passed=False)) + '\n')
-sources = ['kernel/abi/native/sys_spawn_flat.c', 'tools/tests/test_native_spawn_admission.c']
-shim = 'tools/tests/native_spawn_shim.h'
+sources = ['kernel/abi/native/sys_spawn_flat.c', 'tests/tools/tests/test_native_spawn_admission.c']
+shim = 'tests/tools/tests/native_spawn_shim.h'
 cases = []
 for arch, compiler, runner in [('x86_64', 'gcc', []),
                               ('aarch64', 'aarch64-linux-gnu-gcc', ['qemu-aarch64']),

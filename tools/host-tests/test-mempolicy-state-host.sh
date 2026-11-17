@@ -2,7 +2,7 @@
 # Host differential harness for kernel/mm/mempolicy_state.rs.  Guest coverage
 # is separate: smoke-syscall-ext exercises the real set/get round trip.
 set -eu
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 tmp_root=${TMPDIR:-/tmp}
 tmp=$(mktemp -d "$tmp_root/a20-mempolicy.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM

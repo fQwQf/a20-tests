@@ -1,7 +1,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
-#include "../../kernel/include/uapi/a20/cluster_objects.h"
+#include "../../../kernel/include/uapi/a20/cluster_objects.h"
 static a20_handle_identity_t ids[4];
 static unsigned released[4];
 static int identify(void *ctx, uintptr_t object, a20_handle_identity_t *out) {

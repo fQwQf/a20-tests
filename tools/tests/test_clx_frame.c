@@ -1,18 +1,18 @@
 /*
  * Host test for the cluster wire-frame codec (kernel/cluster/frame.{c,h}).
  *
- * Two roles, one binary (docs/cluster/02-wire-protocol.md §9):
+ * Two roles, one binary (docs/zh/cluster/02-wire-protocol.md §9):
  *   1. `test_clx_frame`            -- unit mode: anchors, encode/decode
  *      round trips, verdict-order pins; exit 0 = pass.  Runs under
  *      `make host-tests`.
  *   2. `test_clx_frame <file.hex> <mtu>` (+ `--selftest`) -- the standalone
- *      decoder CLI that tools/cluster-ref/check_c_side.py drives over every
- *      gold vector.  Output format mirrors tools/cluster-ref/refdec.c
+ *      decoder CLI that tests/tools/cluster-ref/check_c_side.py drives over every
+ *      gold vector.  Output format mirrors tests/tools/cluster-ref/refdec.c
  *      exactly (README.md "C 侧对拍 runner 约定"): one key=value per line,
  *      verdict strings byte-identical to clframe.py, exit 0 accept /
  *      1 reject-with-verdict / 2 usage error.
  *
- * Build (tools/mk/targets-gates.mk): gcc -std=gnu99 -O2 -Wall -Wextra
+ * Build (tests/tools/mk/targets-gates.mk): gcc -std=gnu99 -O2 -Wall -Wextra
  * -Ikernel/include -Ikernel.  The codec is header-shared with the kernel,
  * so this test exercises the very code that ships (03-kernel-impl.md §5
  * step 1: 离线金样向量自测).
@@ -24,8 +24,8 @@
 /* Relative include like test_mcu_leaf.c; frame.c is included (not linked)
  * so the shipped codec is exercised in one TU (host-tests rule compiles a
  * single source file per test). */
-#include "../../kernel/cluster/frame.h"
-#include "../../kernel/cluster/frame.c"
+#include "../../../kernel/cluster/frame.h"
+#include "../../../kernel/cluster/frame.c"
 
 /* ---- check_c_side.py runner support ---------------------------------- */
 

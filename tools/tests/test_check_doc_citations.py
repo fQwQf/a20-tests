@@ -1,9 +1,14 @@
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import os
 import sys
 import tempfile
 import unittest
 
-TOOLS_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOOLS_DIR = str(_a20_suite_tools.parent.parent / "tools")
 sys.path.insert(0, os.path.join(TOOLS_DIR, "docs"))
 import check_doc_citations
 
@@ -49,6 +54,17 @@ class ResolveCitationTests(unittest.TestCase):
 
         self.assertEqual(target, "kernel/include/drivers/net/virtio_net.h")
         self.assertFalse(ambiguous)
+
+    def test_index_preserves_resolution_and_ambiguity(self):
+        self.add_file("kernel/mm/mmap.c")
+        self.add_file("user/external/libc/mmap.c")
+        self.add_file("kernel/arch/a/trap.c")
+        self.add_file("kernel/arch/b/trap.c")
+        self.add_file(".git/hidden.c")
+        index = check_doc_citations.build_basename_index()
+        for path in ("mmap.c", "trap.c", "missing.c", "hidden.c", "kernel/mm/mmap.c"):
+            self.assertEqual(check_doc_citations.resolve(path, index),
+                             check_doc_citations.resolve(path))
 
 
 if __name__ == "__main__":

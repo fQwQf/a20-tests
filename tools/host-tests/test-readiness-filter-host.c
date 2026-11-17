@@ -3,7 +3,7 @@
 #include <unistd.h>
 
 /* Exercise the production scanner and its real callback dispatch. */
-#include "../kernel/fs/readiness.c"
+#include "../../../kernel/fs/readiness.c"
 
 static short poll_results[4];
 static size_t poll_index;

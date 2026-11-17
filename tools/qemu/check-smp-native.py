@@ -6,6 +6,11 @@ kernel threads, task migration, timer IRQs, IPIs, allocation and exit/reap.
 AArch64 virt's existing ELF handoff does not carry a DTB command line, so the
 compile-time opt-in is used consistently on every architecture.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import hashlib
 import json
@@ -14,7 +19,7 @@ import shlex
 import subprocess
 import time
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--arches", nargs="+", default=["aarch64", "riscv64", "x86_64"],

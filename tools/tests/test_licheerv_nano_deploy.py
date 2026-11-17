@@ -1,4 +1,9 @@
 """SG2002 FAT/FIP contracts. No network or physical devices are used."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import json
 import shutil
@@ -10,9 +15,9 @@ from types import SimpleNamespace
 import unittest
 import zlib
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "boards"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "boards"))
 import licheerv_nano as nano
 import pine_a64 as common
 from raspberrypi4_fixture import Tree

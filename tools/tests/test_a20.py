@@ -1,7 +1,7 @@
 """Regression tests for the a20 instance toolchain.
 
 Stdlib unittest on purpose: `tools/a20` declares zero third-party dependencies
-(PEP 723 `dependencies = []`) and docs/dev/instances.md promises stdlib only, so a
+(PEP 723 `dependencies = []`) and docs/zh/dev/instances.md promises stdlib only, so a
 pytest requirement would quietly break that promise for every contributor.
 
 Most tests are hermetic -- they write a manifest into a temp dir and assert the
@@ -11,6 +11,11 @@ is the one place that intentionally reads the real tree.
 """
 
 from __future__ import annotations
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 
 import json
 import os
@@ -27,7 +32,7 @@ from types import SimpleNamespace
 from unittest.mock import patch, mock_open
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "cli"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "cli"))
 
 from a20_error import A20Error, ToolError
 from a20_board import FLASH_TARGET_REACHABLE, run_flash  # noqa: E402
@@ -155,14 +160,14 @@ class TestRetiredArchitectures(unittest.TestCase):
 
     def test_retired_arch_is_not_an_ext4_smoke_cli_choice(self) -> None:
         proc = subprocess.run(
-            [sys.executable, "tools/fs/ext4_journal_gate.py", "--arch", "ppc64le"],
+            [sys.executable, "tests/tools/fs/ext4_journal_gate.py", "--arch", "ppc64le"],
             cwd=REPO_ROOT, text=True, capture_output=True, check=False)
         self.assertEqual(proc.returncode, 2)
         self.assertIn("invalid choice: 'ppc64le'", proc.stderr)
 
 
 class TestDeriveMakeVars(unittest.TestCase):
-    """The field -> make-variable contract documented in docs/dev/instances.md.
+    """The field -> make-variable contract documented in docs/zh/dev/instances.md.
 
     Each case pins one documented mapping.  A silent rename here is invisible
     otherwise: the instance still validates, the variable just stops being set,
@@ -202,7 +207,7 @@ class TestDeriveMakeVars(unittest.TestCase):
     def test_bool_kernel_flags(self) -> None:
         """CONFIG_SWAP is Kconfig-style y/n; the make-style flags are 1/0.
 
-        The split is deliberate and documented (docs/dev/instances.md notes swap as
+        The split is deliberate and documented (docs/zh/dev/instances.md notes swap as
         y/n), so it is pinned here rather than normalised -- changing one
         spelling silently disables the feature.
         """
@@ -290,7 +295,7 @@ class TestDeriveMakeVars(unittest.TestCase):
     def test_cluster_backend_fields_derive_to_net_variables(self) -> None:
         """[net].mac/backend/guest_* -> the variables the Makefile net block reads.
 
-        The cluster demo (docs/cluster/02-udp-demo.md) hangs both nodes' NICs
+        The cluster demo (docs/zh/cluster/02-udp-demo.md) hangs both nodes' NICs
         off QEMU's socket UDP tunnel; these are the variables that wire it.
         """
         got = derived(self.tmp, """
@@ -393,7 +398,7 @@ class TestParseInstance(unittest.TestCase):
         self.assertIn("bogus", str(cm.exception))
 
     def test_unknown_section_key_is_rejected(self) -> None:
-        """docs/dev/instances.md documented gui.frame_window and rootfs.gui_size_mb,
+        """docs/zh/dev/instances.md documented gui.frame_window and rootfs.gui_size_mb,
         which the parser rejected as unknown keys.  Rejecting unknown keys is
         the behaviour we want; this test pins that a *new* key is caught too."""
         with self.assertRaises(InstanceError) as cm:
@@ -468,7 +473,7 @@ class TestValidateInstance(unittest.TestCase):
                                     'abi = "both"\n[package]\nkind = "fit-sdcard"\n'
                                     'variant = "sdcard"\n'), [])
 
-    # ---- [net] backend fields (cluster UDP demo, docs/cluster/02-udp-demo.md)
+    # ---- [net] backend fields (cluster UDP demo, docs/zh/cluster/02-udp-demo.md)
 
     def test_cluster_instance_net_fields_are_valid(self) -> None:
         self.assertEqual(self.check('arch = "riscv64"\n[net]\n'
@@ -754,6 +759,10 @@ class TestRepositoryInstances(unittest.TestCase):
 
     def test_hosted_instances_select_backend_by_word_size(self) -> None:
         checked = 0
+        # This probe deliberately exercises the lwIP VirtIO module protocol;
+        # it is an explicit backend selection, rather than a hosted default.
+        overrides = {"smoke-driver-protocols-x86_64": "lwip"}
+        seen_overrides: set[str] = set()
         for path in sorted((REPO_ROOT / "instances").glob("*.toml")):
             inst = parse_instance(path)
             if inst.kernel.nommu or inst.arch == "armv7m":
@@ -762,15 +771,20 @@ class TestRepositoryInstances(unittest.TestCase):
                 "x86_64-pc", "virtualbox-aarch64")
             if hosted:
                 expected = "lwip" if inst.arch in ("arm32", "riscv32") else "bsd"
+                if inst.name in overrides:
+                    expected = overrides[inst.name]
+                    seen_overrides.add(inst.name)
                 self.assertEqual(inst.net.stack, expected, path.name)
                 self.assertIn("NET_STACK=" + expected, derive_make_vars(inst), path.name)
                 checked += 1
         self.assertGreaterEqual(checked, 60)
+        self.assertEqual(seen_overrides, set(overrides))
 
     def test_make_backend_policy_preserves_embedded_and_nommu(self) -> None:
         cases = [
             (["ARCH=aarch64", "DRIVER_DEPLOYMENT=embedded"], "bsd"),
             (["ARCH=riscv64", "DRIVER_DEPLOYMENT=generic"], "bsd"),
+            (["ARCH=x86_64", "NET_STACK=lwip"], "lwip"),
             (["ARCH=loongarch64"], "bsd"),
             (["ARCH=arm32"], "lwip"),
             (["ARCH=riscv32"], "lwip"),

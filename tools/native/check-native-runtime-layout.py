@@ -2,15 +2,20 @@
 """Check the published Native runtime wire layouts across all three bindings.
 
 No linking, host headers, guest modification or network access. Constants are
-ABI invariants from docs/native-abi/10-runtime-extensions.md, not host sizeofs.
+ABI invariants from docs/zh/native-abi/10-runtime-extensions.md, not host sizeofs.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import json
 import argparse
 from pathlib import Path
 import subprocess
 import tempfile
 
-ROOT = Path(__file__).resolve().parent.parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent.parent
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

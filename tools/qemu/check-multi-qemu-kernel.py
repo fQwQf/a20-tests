@@ -8,6 +8,11 @@ has neither a disk nor a UART. Minecraft mode checks lifecycle; menu/input
 acceptance additionally needs inspection of retained framebuffer screenshots
 and interaction records.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import hashlib
 import json
@@ -20,7 +25,7 @@ import subprocess
 import tempfile
 import time
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 FLAGS = ["ARCH=x86_64", "ABI=both", "BRINGUP=1", "NR_CPUS=2", "SMP_SELFTEST=1"]
 PASS = "[SMP-TEST] PASS cpus=2 mask=0x3"
 LINUX_WORKLOADS = ("linux", "linux-disk", "linux-fs", "jvm", "jvm-threads", "gpu", "gpu-input", "minecraft")
@@ -185,7 +190,7 @@ def main():
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         (out / "source.diff").write_bytes(subprocess.check_output(["git", "diff", "HEAD"], cwd=ROOT))
         report["source_sha256"] = {p: sha(ROOT / p) for p in (
-            "Makefile", "tools/qemu/check-multi-qemu-kernel.py", "tools/boot/shared-qemu-reset.S",
+            "Makefile", "tests/tools/qemu/check-multi-qemu-kernel.py", "tools/boot/shared-qemu-reset.S",
             "kernel/arch/x86_64/boot/ap_trampoline.S", "kernel/arch/x86_64/platform/smp.c",
             "kernel/arch/x86_64/platform/timer.c", "kernel/arch/x86_64/trap/irqchip.c",
             "kernel/arch/x86_64/include/platform.h", "kernel/arch/x86_64/boards/qemu-virt-x86_64/board.c",
@@ -282,10 +287,10 @@ def main():
                 seed.mkdir()
                 java = shutil.which("java") or "/usr/lib/jvm/java-21-openjdk-amd64/bin/java"
                 compile_java = [java, "-m", "jdk.compiler/com.sun.tools.javac.Main", "-source", "21", "-target", "21",
-                                "-d", str(seed), str(ROOT / "tools/shared-jvm-test/ClusterProbe.java")]
+                                "-d", str(seed), str(ROOT / "tests/tools/shared-jvm-test/ClusterProbe.java")]
                 compile_jni = ["x86_64-linux-gnu-gcc", "-std=c11", "-Wall", "-Wextra", "-Werror",
                                "-fPIC", "-shared", "-nostdlib", "-Wl,--hash-style=both",
-                               str(ROOT / "tools/shared-jvm-test/cpu.c"), "-o", str(seed / "libclusterprobe.so")]
+                               str(ROOT / "tests/tools/shared-jvm-test/cpu.c"), "-o", str(seed / "libclusterprobe.so")]
                 with (out / "payload-build.log").open("wb") as log:
                     subprocess.run(compile_java, stdout=log, stderr=subprocess.STDOUT, check=True)
                     subprocess.run(compile_jni, stdout=log, stderr=subprocess.STDOUT, check=True)
@@ -298,7 +303,7 @@ def main():
                 report.update(java_compiler=compile_java, jni_compiler=compile_jni,
                               java_payload_sha256=sha(payload),
                               java_sources={str(p.relative_to(ROOT)): sha(p) for p in
-                                            (ROOT / "tools/shared-jvm-test").iterdir() if p.is_file()})
+                                            (ROOT / "tests/tools/shared-jvm-test").iterdir() if p.is_file()})
             if args.workload in ("gpu", "gpu-input"):
                 seed = out / "gpu-payload"
                 seed.mkdir()
@@ -319,7 +324,7 @@ def main():
                 commands[0] += ["-device", "virtio-keyboard-pci", "-device", "virtio-mouse-pci"]
             if args.workload == "minecraft":
                 seed = out / "minecraft-payload"
-                shutil.copytree(ROOT / "tools/shared-minecraft-test", seed)
+                shutil.copytree(ROOT / "tests/tools/shared-minecraft-test", seed)
                 variant = "x86_64" + ("-shared-qemu" if shared else "")
                 binaries = [f"user/build/{variant}/{n}-x86_64" for n in
                             ("cluster-supervisor", "appd", "app-exec", "appctl-run")]

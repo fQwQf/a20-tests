@@ -1,11 +1,16 @@
 """Native physical mapping policy plus production MM bridges/fbdev/udriver."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 from .test_drv_dma_phys_host import extract_function
 
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=Path(__file__).resolve().parents[3]
 
 def build_fixture(work, policy_text=None, unmap_transform=None, narrow_pa=False, narrow_va=False):
     obj=work/'policy.o'
@@ -36,7 +41,7 @@ def build_fixture(work, policy_text=None, unmap_transform=None, narrow_pa=False,
     ioctl=extract_function(fb,'static int fb_ioctl_active(')
     branch=ioctl[ioctl.index('        case FBIO_MAP_FB: {'):ioctl.index('        case FBIO_FLUSH:')]
     fb_body+='\nstatic int fb_ioctl_map(struct gpu_device_access *access,void *arg){\nconst gpu_dev_ops_t *ops=access->ops;struct device *dev=access->device;switch(FBIO_MAP_FB){\n'+branch+'\n}return -EINVAL;}\n'
-    source=(ROOT/'tools/tests/physical_mapping_host.c').read_text()
+    source=(ROOT/'tests/tools/tests/physical_mapping_host.c').read_text()
     vma=(ROOT/'kernel/mm/vma.c').read_text()
     source=source.replace('/* PRODUCTION_OWNER */','\n'.join(extract_function(vma,n) for n in [
         'static void vma_ref_physical(', 'static void vma_release_physical(', 'int vma_ref_aux(']))

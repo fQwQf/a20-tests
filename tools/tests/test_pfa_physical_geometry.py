@@ -6,6 +6,11 @@ ROOT/kernel/mm/frame.c and ROOT/kernel/include/mm/frame.h. Platform, lock, and
 free-list plumbing are modeled locally. The embedded legacy allocator is a
 negative control for physical-alignment handling.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import re
 import subprocess
@@ -107,7 +112,7 @@ static pfn_t old_pfa_alloc_from_buddy(int order)
 }
 '''
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 SOURCE = ROOT / "kernel/mm/frame.c"
 HEADER = ROOT / "kernel/include/mm/frame.h"
 

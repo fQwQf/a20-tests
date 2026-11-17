@@ -3,7 +3,7 @@ A20OS cluster wire v0 -- one complete transaction
 HELLO negotiation -> CALL -> fragmentation -> CALL_REPLY -> CLOSE
 ==============================================================================
 
-Authority: docs/cluster/02-wire-protocol.md sections 1-10 (field names and
+Authority: docs/zh/cluster/02-wire-protocol.md sections 1-10 (field names and
 offsets come from section 1, message types from section 2, flags from
 section 3, the CALL lifecycle from section 4, fragmentation from section 5,
 HELLO from section 6, reliability from section 7, closing from section 8

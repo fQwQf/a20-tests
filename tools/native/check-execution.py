@@ -4,15 +4,20 @@
 These are hosted codec tests, not physical boards or kernel syscall tests.
 Actual Native syscall coverage is smoke-native-cluster and check-mcu-program.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import hashlib
 import json
 from pathlib import Path
 import subprocess
 
-root = Path(__file__).resolve().parent.parent.parent
+root = Path(__file__).resolve().parent.parent.parent.parent
 out = root / '.kernel-build/cluster/execution'
 out.mkdir(parents=True, exist_ok=True)
-source = root / 'tools/tests/test_clx_work.c'
+source = root / 'tests/tools/tests/test_clx_work.c'
 results = []
 for arch, compiler, runner in [
     ('x86_64', 'gcc', []),

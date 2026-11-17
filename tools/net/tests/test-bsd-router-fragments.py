@@ -5,6 +5,11 @@ Build the kernel with NET_ROLE=router NET_STACK=bsd RAMFS_USER=1
 RAMFS_NET_TESTS=1 NR_CPUS=2. QEMU UDP links carry Ethernet to local
 packet peers and require neither TAP nor host routing changes.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[2]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import hashlib
 import importlib.util

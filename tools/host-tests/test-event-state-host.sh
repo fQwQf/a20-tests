@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 # Evidence must land in a path the caller can keep; the default is the
 # gitignored build tree so a bare run works on any host.
 root=${EVENT_STATE_EVIDENCE_ROOT:-"$repo/.kernel-build/host-evidence/event-state"}
@@ -12,14 +12,7 @@ evidence="$run/evidence"
 rustc_bin=${RUSTC:-rustc}
 mkdir -p "$BUILD_DIR" "$USER_BUILD_DIR" "$evidence"
 
-common=$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)
-exec 9>"$common/parallel-rewrite/activity.lock"
-flock -s 9
-exec 8>"$common/parallel-rewrite/build-1.lock"
-if ! flock -n 8; then
-    exec 8>"$common/parallel-rewrite/build-2.lock"
-    flock -n 8 || exit 75
-fi
+# Each run has private output paths; no checkout-private coordinator is needed.
 
 df -Pk / "$root" >"$evidence/disk.txt"
 sha256sum "$repo/kernel/fs/eventpoll_state.rs" \
@@ -84,7 +77,7 @@ if [ "$status" -eq 0 ]; then
     if [ "$status" -eq 0 ]; then
         sha256sum "$rust_object" >"$evidence/eventpoll-rust-object.sha256"
         gcc --version >"$evidence/gcc-version.txt" 2>&1
-        gcc_argv="gcc -std=gnu11 -fno-builtin -ffunction-sections -fdata-sections -D__KERNEL__ -Ikernel/include -Ikernel/arch/riscv64/include tools/host-tests/test-eventpoll-filter-host.c $rust_object -Wl,--gc-sections -o $BUILD_DIR/eventpoll-filter-host"
+        gcc_argv="gcc -std=gnu11 -fno-builtin -ffunction-sections -fdata-sections -D__KERNEL__ -Ikernel/include -Ikernel/arch/riscv64/include tests/tools/host-tests/test-eventpoll-filter-host.c $rust_object -Wl,--gc-sections -o $BUILD_DIR/eventpoll-filter-host"
         printf '%s\n' "$gcc_argv" >"$evidence/eventpoll-filter-host.argv"
         set +e
         gcc -std=gnu11 -fno-builtin -ffunction-sections -fdata-sections \

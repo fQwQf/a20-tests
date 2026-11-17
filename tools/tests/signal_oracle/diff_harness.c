@@ -8,7 +8,7 @@
  * compiled for the host. The harness sweeps the scalar input domain and
  * requires byte-identical results, so neither side can drift silently.
  *
- * Build/run is driven by tools/host-tests/test-signal-core-host.sh; this file is not part
+ * Build/run is driven by tests/tools/host-tests/test-signal-core-host.sh; this file is not part
  * of the kernel build.
  */
 #include <stdint.h>
@@ -360,7 +360,10 @@ static void tm_queue(tm_state_t *m, int signum, const uint8_t *info, int info_pr
         if (cancel & (uint64_t)1 << s) tm_clear_both(m, s);
 
     uint64_t handler = m->actions[signum].handler;
-    if (signum != SIGCONT &&
+    /* Blocked/default-ignored SIGCHLD is observable by synchronous waiters. */
+    int retained = (m->blocked & kb(signum)) ||
+                   (m->sigwait_active && (m->sigwait_mask & kb(signum)));
+    if (!retained && signum != SIGCONT &&
         (handler == 1 || (handler == 0 && c_default_ignore(signum)))) {
         *discard = 1; *fatal = 0; *deliverable = 0; *sigwait_match = 0;
         return;

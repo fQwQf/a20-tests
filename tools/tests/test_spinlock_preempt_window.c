@@ -79,7 +79,7 @@ int arch_unwind_frames(uint64_t frame, struct backtrace_frame *out,
 void kallsyms_print(uint64_t addr) { (void)addr; }
 
 /* Exercise the actual per-CPU implementation rather than a test double. */
-#include "../../kernel/core/preempt.c"
+#include "../../../kernel/core/preempt.c"
 
 static void check_acquire(unsigned cpu, unsigned initial_preempt, int irq_mode)
 {

@@ -6,7 +6,7 @@
 # transcript check: the exact production kernel/net/socket/socket_registry.c and
 # kernel/net/socket/socket_table.c plus kernel/net/socket/socket_registry.rs are compiled for
 # the host, the same scenarios are driven through the production entry points,
-# and the transcript must match tools/tests/socket_registry_host/golden.txt byte
+# and the transcript must match tests/tools/tests/socket_registry_host/golden.txt byte
 # for byte.  The golden was recorded while both implementations existed and
 # their transcripts were byte-identical, so it is the C behaviour frozen as an
 # expectation -- not a copy of the C code.
@@ -64,7 +64,7 @@ record_exit build-slot 0
 
 cd "$repo" || { record_exit repository-cd 1; exit 1; }
 
-inc=( -Itools/tests/socket_registry_host/hostinc -Ikernel/arch/x86_64/include
+inc=( -Itests/tools/tests/socket_registry_host/hostinc -Ikernel/arch/x86_64/include
       -Ikernel/include -Ikernel -Ikernel/net/backends/lwip/port
       -Ikernel/net/backends/native/protocol/src/include -Ikernel/external/littlefs
       -Ikernel/external/littlefs/compat -Ikernel/arch/x86_64/boards/x86_64-pc )
@@ -79,15 +79,15 @@ owned_sources=( kernel/net/socket/socket_registry.c kernel/net/socket/socket_reg
                 kernel/net/socket/socket_table.c kernel/net/socket/socket_internal.h
                 kernel/include/net/socket_registry_state.h
                 kernel/rust/runtime.rs
-                tools/tests/socket_registry_host/harness.c
-                tools/tests/socket_registry_host/golden.txt
-                tools/tests/socket_registry_host/run.sh )
+                tests/tools/tests/socket_registry_host/harness.c
+                tests/tools/tests/socket_registry_host/golden.txt
+                tests/tools/tests/socket_registry_host/run.sh )
 
 hash_inputs() {
   sha256sum "${owned_sources[@]}" > "$1"
   gcc -std=gnu11 "${inc[@]}" -MM -MT socket_registry_harness \
     kernel/net/socket/socket_registry.c kernel/net/socket/socket_table.c \
-    tools/tests/socket_registry_host/harness.c \
+    tests/tools/tests/socket_registry_host/harness.c \
     > "$out/dependencies.mk" 2> "$out/dependencies.log"
   awk '{ gsub(/\\/, ""); for (i = 1; i <= NF; i++) if ($i != "socket_registry_harness:") print $i }' \
     "$out/dependencies.mk" | xargs sha256sum >> "$1"
@@ -122,7 +122,7 @@ status=$?; if [[ $status -ne 0 ]]; then exit "$status"; fi
 
 run_stage harness-compile gcc -std=gnu11 -O1 -Wall -Wextra \
   -Wno-builtin-declaration-mismatch -ffunction-sections -fdata-sections \
-  "${inc[@]}" -pthread -c tools/tests/socket_registry_host/harness.c \
+  "${inc[@]}" -pthread -c tests/tools/tests/socket_registry_host/harness.c \
   -o "$out/harness.o"
 status=$?; if [[ $status -ne 0 ]]; then exit "$status"; fi
 
@@ -134,7 +134,7 @@ status=$?; if [[ $status -ne 0 ]]; then exit "$status"; fi
 run_stage run "$out/host"
 status=$?; if [[ $status -ne 0 ]]; then exit "$status"; fi
 
-run_stage golden-compare cmp tools/tests/socket_registry_host/golden.txt \
+run_stage golden-compare cmp tests/tools/tests/socket_registry_host/golden.txt \
   "$out/run.log"
 status=$?
 

@@ -1,4 +1,9 @@
 """World selectors must not leak foreign-architecture package names into apk."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import contextlib
 import importlib.util
 import io
@@ -6,7 +11,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-spec = importlib.util.spec_from_file_location('mkrootfs', Path(__file__).resolve().parents[1] / 'packaging/mkrootfs.py')
+spec = importlib.util.spec_from_file_location('mkrootfs', (_a20_suite_tools.parent.parent / "tools") / 'packaging/mkrootfs.py')
 mkrootfs = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mkrootfs)
 

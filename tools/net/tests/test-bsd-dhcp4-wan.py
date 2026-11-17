@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Exercise stock BusyBox DHCPv4 on a secondary F-Stack router NIC."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[2]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import importlib.util
 import json
 from pathlib import Path
@@ -118,7 +123,7 @@ def verify_carrier(guest, result):
 
 
 def exercise(guest, lan, wan, standby, result):
-    script = '''#!/bin/mksh
+    script = '''#!/bin/sh
 case $1 in
 bound|renew)
     /bin/netctl set-ipv4 en3 "$ip" "$subnet" || exit 1

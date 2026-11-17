@@ -2,7 +2,7 @@
 # Host differential harness for kernel/mm/cow_status.rs.  Guest coverage is
 # separate: mm_stress's fork-COW phases must keep cow_from_status non-zero.
 set -eu
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 tmp_root=${TMPDIR:-/tmp}
 tmp=$(mktemp -d "$tmp_root/a20-cow-status.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Bounded deterministic sanitizer run against real CL and MCU leaf code."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import hashlib
 import json
@@ -19,21 +24,21 @@ def main():
     args = parser.parse_args()
     if not 0 <= args.seconds <= 7200:
         parser.error("duration must be 0..7200 seconds")
-    root = Path(__file__).resolve().parent.parent.parent
+    root = Path(__file__).resolve().parent.parent.parent.parent
     directory = root / (".kernel-build/cluster/fuzz-smoke" if args.seconds else ".kernel-build/cluster/fuzz")
     directory.mkdir(parents=True, exist_ok=True)
     compiler = shlex.split(os.environ.get("HOST_CC", "cc"))
     flags = ["-std=gnu99", "-O1", "-g", "-Wall", "-Wextra", "-Werror",
              "-fsanitize=address,undefined", "-fno-omit-frame-pointer",
              "-Ikernel/arch/riscv64/include", "-Ikernel/include", "-Ikernel"]
-    inputs = ["tools/tests/test_clx_fuzz.c", "kernel/cluster/frame.c",
+    inputs = ["tests/tools/tests/test_clx_fuzz.c", "kernel/cluster/frame.c",
               "kernel/cluster/frame.h", "kernel/cluster/uart.h",
               "kernel/cluster/fragment.h", "kernel/cluster/fragment.c",
-              "tools/tests/test_clx_fragment.c", "tools/tests/test_clx_session.c",
-              "kernel/cluster/reliable.c", "tools/tests/test_clx_reliable.c", "kernel/cluster/session.c", "kernel/cluster/session_control.h", "kernel/mcu/leaf.c",
+              "tests/tools/tests/test_clx_fragment.c", "tests/tools/tests/test_clx_session.c",
+              "kernel/cluster/reliable.c", "tests/tools/tests/test_clx_reliable.c", "kernel/cluster/session.c", "kernel/cluster/session_control.h", "kernel/mcu/leaf.c",
               "kernel/mcu/leaf.h", "kernel/include/uapi/a20/cluster_work.h",
-              "kernel/include/uapi/a20/cluster_directory.h", "kernel/include/uapi/a20/cluster_config.h", "tools/tests/test_clx_config.c", "kernel/include/uapi/a20/cluster_job.h", "kernel/include/uapi/a20/cluster_words.h", "kernel/include/uapi/a20/cluster_word_job.h", "tools/tests/test_clx_word_job.c", "kernel/cluster/transaction.h", "tools/tests/test_clx_oneway.c",
-              "tools/tests/test_clx_uart_pair.c"]
+              "kernel/include/uapi/a20/cluster_directory.h", "kernel/include/uapi/a20/cluster_config.h", "tests/tools/tests/test_clx_config.c", "kernel/include/uapi/a20/cluster_job.h", "kernel/include/uapi/a20/cluster_words.h", "kernel/include/uapi/a20/cluster_word_job.h", "tests/tools/tests/test_clx_word_job.c", "kernel/cluster/transaction.h", "tests/tools/tests/test_clx_oneway.c",
+              "tests/tools/tests/test_clx_uart_pair.c"]
     hashes = {p: hashlib.sha256((root / p).read_bytes()).hexdigest() for p in inputs}
     with tempfile.TemporaryDirectory(prefix="a20-cluster-fuzz-") as temporary:
         binary = str(Path(temporary) / "fuzz")
@@ -53,7 +58,7 @@ def main():
                 seeds.append(seed)
         mutation_elapsed = time.monotonic() - started
         fragment = str(Path(temporary) / "fragment")
-        subprocess.run(compiler + flags + ["tools/tests/test_clx_fragment.c", "-o", fragment],
+        subprocess.run(compiler + flags + ["tests/tools/tests/test_clx_fragment.c", "-o", fragment],
                        cwd=root, check=True)
         checked = subprocess.run([fragment], cwd=root, text=True, stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, timeout=60)
@@ -61,48 +66,48 @@ def main():
         print(checked.stdout, end="")
         checked.check_returncode()
         subprocess.run(compiler + flags + ["-DCONFIG_CLUSTER_PROFILE=3",
-                       "tools/tests/test_clx_fragment.c", "-o", fragment], cwd=root, check=True)
+                       "tests/tools/tests/test_clx_fragment.c", "-o", fragment], cwd=root, check=True)
         server = subprocess.run([fragment], cwd=root, text=True, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, timeout=60)
         (directory / "fragment-server.log").write_text(server.stdout)
         print(server.stdout, end="")
         server.check_returncode()
         session = str(Path(temporary) / "session")
-        subprocess.run(compiler + flags + ["tools/tests/test_clx_session.c", "-o", session], cwd=root, check=True)
+        subprocess.run(compiler + flags + ["tests/tools/tests/test_clx_session.c", "-o", session], cwd=root, check=True)
         checked_session = subprocess.run([session], cwd=root, text=True, stdout=subprocess.PIPE,
                                          stderr=subprocess.STDOUT, timeout=60)
         (directory / "session.log").write_text(checked_session.stdout)
         print(checked_session.stdout, end="")
         checked_session.check_returncode()
-        subprocess.run(compiler + flags + ["-DCONFIG_CLUSTER_PROFILE=3", "tools/tests/test_clx_session.c", "-o", session], cwd=root, check=True)
+        subprocess.run(compiler + flags + ["-DCONFIG_CLUSTER_PROFILE=3", "tests/tools/tests/test_clx_session.c", "-o", session], cwd=root, check=True)
         checked_session_server = subprocess.run([session], cwd=root, text=True, stdout=subprocess.PIPE,
                                                 stderr=subprocess.STDOUT, timeout=60)
         (directory / "session-server.log").write_text(checked_session_server.stdout)
         print(checked_session_server.stdout, end="")
         checked_session_server.check_returncode()
         config = str(Path(temporary) / "config")
-        subprocess.run(compiler + flags + ["tools/tests/test_clx_config.c", "-o", config], cwd=root, check=True)
+        subprocess.run(compiler + flags + ["tests/tools/tests/test_clx_config.c", "-o", config], cwd=root, check=True)
         checked_config = subprocess.run([config], cwd=root, text=True, stdout=subprocess.PIPE,
                                         stderr=subprocess.STDOUT, timeout=60)
         (directory / "config.log").write_text(checked_config.stdout)
         print(checked_config.stdout, end="")
         checked_config.check_returncode()
         words = str(Path(temporary) / "words")
-        subprocess.run(compiler + flags + ["tools/tests/test_clx_word_job.c", "-o", words], cwd=root, check=True)
+        subprocess.run(compiler + flags + ["tests/tools/tests/test_clx_word_job.c", "-o", words], cwd=root, check=True)
         checked_words = subprocess.run([words], cwd=root, text=True, stdout=subprocess.PIPE,
                                        stderr=subprocess.STDOUT, timeout=60)
         (directory / "words.log").write_text(checked_words.stdout)
         print(checked_words.stdout, end="")
         checked_words.check_returncode()
         reliable = str(Path(temporary) / "reliable")
-        subprocess.run(compiler + flags + ["tools/tests/test_clx_reliable.c", "-o", reliable], cwd=root, check=True)
+        subprocess.run(compiler + flags + ["tests/tools/tests/test_clx_reliable.c", "-o", reliable], cwd=root, check=True)
         checked_reliable = subprocess.run([reliable], cwd=root, text=True, stdout=subprocess.PIPE,
                                          stderr=subprocess.STDOUT, timeout=60)
         (directory / "reliable.log").write_text(checked_reliable.stdout)
         print(checked_reliable.stdout, end="")
         checked_reliable.check_returncode()
         oneway = str(Path(temporary) / "oneway")
-        subprocess.run(compiler + flags + ["tools/tests/test_clx_oneway.c", "-o", oneway], cwd=root, check=True)
+        subprocess.run(compiler + flags + ["tests/tools/tests/test_clx_oneway.c", "-o", oneway], cwd=root, check=True)
         checked_oneway = subprocess.run([oneway], cwd=root, text=True, stdout=subprocess.PIPE,
                                         stderr=subprocess.STDOUT, timeout=60)
         (directory / "oneway.log").write_text(checked_oneway.stdout)

@@ -1,7 +1,7 @@
 /* Real ext4/cache: restore mapping preimages and the enlarged parent inode. */
 #define main ext4_other_scenarios_main
 #define pwrite grow_fault_pwrite
-#include "../../../kernel/fs/diskfs/tests/ext4_partial_trunc_host.c"
+#include "../../../../kernel/fs/diskfs/tests/ext4_partial_trunc_host.c"
 #undef pwrite
 #undef main
 extern long pwrite(int, const void *, unsigned long, long);

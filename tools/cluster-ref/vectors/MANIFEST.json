@@ -1,8 +1,8 @@
 {
   "schema": "a20-cluster-goldvectors/1",
-  "doc": "docs/cluster/02-wire-protocol.md 9",
-  "generated_by": "tools/cluster-ref/gen_vectors.py",
-  "reference_codec": "tools/cluster-ref/clframe.py",
+  "doc": "docs/zh/cluster/02-wire-protocol.md 9",
+  "generated_by": "tests/tools/cluster-ref/gen_vectors.py",
+  "reference_codec": "tests/tools/cluster-ref/clframe.py",
   "counter_names": [
     "tx_frames",
     "rx_frames",

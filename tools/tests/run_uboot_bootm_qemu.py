@@ -4,6 +4,11 @@
 Requires qemu_arm_defconfig U-Boot and an already built smoke-arm32 kernel.
 This tests the bootm protocol on QEMU virt, not V3s hardware.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 from dataclasses import replace
 import hashlib
@@ -15,7 +20,7 @@ import shutil
 import subprocess
 import sys
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools/cli"))
 sys.path.insert(0, str(ROOT / "tools/boards"))

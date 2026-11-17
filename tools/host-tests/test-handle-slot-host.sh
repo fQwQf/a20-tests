@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 build_root="${A20_HANDLE_SLOT_TEST_BUILD:-$(mktemp -d /tmp/a20-handle-slot-host.XXXXXX)}"
 cc_bin="${CC:-cc}"
 rustc_bin="${RUSTC:-rustc}"
@@ -24,7 +24,7 @@ EOF
 common_flags=(-std=gnu11 -O2 -ffunction-sections -fdata-sections -fno-builtin
   -fsanitize=${HOST_SANITIZERS:-address,undefined} -fno-omit-frame-pointer
   -DA20_HANDLE_SLOT_HOST_TEST -DCONFIG_ABI_NATIVE -DCONFIG_X86_64
-  -DCONFIG_NATIVE_TASK_HANDLES_ONLY
+  -DCONFIG_NATIVE_TASK_HANDLES_ONLY -DCONFIG_NR_CPUS=1
   -I"$build_root/include" -I"$repo_root/kernel/arch/x86_64/include"
   -I"$repo_root/kernel/include" -I"$repo_root/kernel")
 

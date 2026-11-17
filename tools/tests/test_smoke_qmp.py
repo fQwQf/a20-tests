@@ -1,4 +1,9 @@
 """Exercise the production QMP handshake/pumps against a real Unix socket peer."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import json
@@ -7,9 +12,9 @@ import socket
 import tempfile
 import threading
 import unittest
-from unittest.mock import patch
-from tools import smoke
-from tools.tests.check_usb_hotplug_log import check
+from unittest.mock import Mock, patch
+from tests.tools import smoke
+from tests.tools.tests.check_usb_hotplug_log import check
 
 
 class SmokeQmp(unittest.TestCase):
@@ -72,6 +77,16 @@ class SmokeQmp(unittest.TestCase):
     def test_rejected_capabilities_close_the_connection(self):
         self.serve(lambda path: self.assertEqual(smoke.qmp_connect(path), (None, None)),
                    [], reject=True)
+
+    def test_shutdown_broken_pipe_during_close_still_closes_socket(self):
+        for pump in (lambda: smoke.qmp_action_pump('unused', []),
+                     lambda: smoke.qmp_key_pump('unused', ['a'], 0, 0, 0)):
+            sock, stream = Mock(), Mock()
+            stream.close.side_effect = BrokenPipeError('guest powered off')
+            with patch.object(smoke, 'qmp_connect', return_value=(sock, stream)):
+                pump()
+            stream.close.assert_called_once()
+            sock.close.assert_called_once()
 
     def test_live_hotplug_checker_excludes_replayed_initial_enumeration(self):
         initial = '[USB-HID] keyboard ready\n'

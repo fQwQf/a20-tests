@@ -2,7 +2,7 @@
 # Host differential harness for kernel/mm/cow_fault.rs.  Guest coverage is
 # separate: mm_stress's fork/COW phases run on real page tables.
 set -eu
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 tmp_root=${TMPDIR:-/tmp}
 tmp=$(mktemp -d "$tmp_root/a20-cow-fault.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM

@@ -11,6 +11,11 @@ Usage:
     test_wait4_guest.py --kernel KERNEL_ELF --image GUEST_IMG \
         --output OUT_DIR [--label NAME] [--timeout 180]
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import hashlib
 import json
@@ -114,7 +119,7 @@ def main() -> int:
             if process.poll() is not None:
                 break
             pump(0.25)
-            if not sent_command and b"execve mksh" in buffer and b"\n# " in buffer:
+            if not sent_command and b"execve sh" in buffer and b"\n# " in buffer:
                 process.stdin.write(b"syscall_smoke\n")
                 process.stdin.flush()
                 sent_command = True

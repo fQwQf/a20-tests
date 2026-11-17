@@ -4,6 +4,11 @@
 Only the radio association is simulated: QEMU does not emulate RTL8852BE.
 The HTTP redirect, JS form, cookies, browser and online recheck run in A20OS.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import http.server
 from pathlib import Path
@@ -12,7 +17,7 @@ import sys
 import threading
 import urllib.parse
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class Portal(http.server.BaseHTTPRequestHandler):
@@ -30,18 +35,18 @@ class Portal(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         path = urllib.parse.urlsplit(self.path).path
         if path == "/fixture.py":
-            fixture = (ROOT / "tools/tests/wifi_gui_guest.py").read_text()
+            fixture = (ROOT / "tests/tools/tests/wifi_gui_guest.py").read_text()
             self.reply(200, fixture.replace("@HOST@", f"http://10.0.2.2:{self.server.server_port}").encode())
         elif path == "/usb-io-stress.py":
-            self.reply(200, (ROOT / "tools/tests/usb_io_stress_guest.py").read_bytes())
+            self.reply(200, (ROOT / "tests/tools/tests/usb_io_stress_guest.py").read_bytes())
         elif path in ("/input-method.py", "/im"):
-            self.reply(200, (ROOT / "tools/tests/memfd_churn_guest.py").read_bytes() + b'\n' +
-                       (ROOT / "tools/tests/accept_flags_guest.py").read_bytes() + b'\n' +
-                       (ROOT / "tools/tests/orphan_survival_guest.py").read_bytes() + b'\n' +
-                       (ROOT / "tools/tests/dconf_cold_guest.py").read_bytes() + b'\n' +
-                       (ROOT / "tools/tests/input_method_guest.py").read_bytes())
+            self.reply(200, (ROOT / "tests/tools/tests/memfd_churn_guest.py").read_bytes() + b'\n' +
+                       (ROOT / "tests/tools/tests/accept_flags_guest.py").read_bytes() + b'\n' +
+                       (ROOT / "tests/tools/tests/orphan_survival_guest.py").read_bytes() + b'\n' +
+                       (ROOT / "tests/tools/tests/dconf_cold_guest.py").read_bytes() + b'\n' +
+                       (ROOT / "tests/tools/tests/input_method_guest.py").read_bytes())
         elif path == "/webdriver.py":
-            self.reply(200, (ROOT / "tools/tests/xfce-firefox-webdriver.py").read_bytes())
+            self.reply(200, (ROOT / "tests/tools/tests/xfce-firefox-webdriver.py").read_bytes())
         elif path == "/probe":
             self.reply(204) if self.authenticated else self.reply(302, Location="/login")
         elif path == "/login":
@@ -84,7 +89,7 @@ def main():
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        return subprocess.call([sys.executable, str(ROOT / "tools/qemu/check_laptop_gui.py"),
+        return subprocess.call([sys.executable, str(ROOT / "tests/tools/qemu/check_laptop_gui.py"),
             "--image", str(args.image), "--log", str(args.log), "--esp-log-image", str(args.esp_log_image),
             "--storage", "usb-hub", "--usb-keyboard", "--smp", "16", "--memory", "40G", "--memfd",
             *(["--interactive-on-failure"] if args.interactive_on_failure else []),

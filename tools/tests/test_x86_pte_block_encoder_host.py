@@ -5,13 +5,18 @@ The negative control reconstructs the prior generic leaf encoder.
 """
 from __future__ import annotations
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import argparse
 import pathlib
 import subprocess
 import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 KERNEL = ROOT / "kernel"
 C_SOURCE = HERE / "x86_pte_block_encoder_host.c"
 

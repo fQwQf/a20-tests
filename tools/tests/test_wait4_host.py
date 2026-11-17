@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Host test for the WAIT4_IMPL slice (the production Rust controller).
 
-Builds one binary from the harness (tools/tests/wait4_host.c): the WAIT4
+Builds one binary from the harness (tests/tools/tests/wait4_host.c): the WAIT4
 adapter extracted textually from kernel/proc/wait.c (WAIT4_COMMON +
 WAIT4_ADAPTER regions), linked against the production Rust controller object
 built from kernel/proc/wait4_state.rs.  The C reference engine this used to
@@ -12,12 +12,17 @@ world (locks, chain/field sampling, pin/detach/destroy/put, group/current
 predicates, park protocol, yield) and checks the expected result of every
 scripted run, including the ordered stub-call traces and final world digests.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import pathlib
 import re
 import subprocess
 import tempfile
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 WAIT_SOURCE = ROOT / "kernel/proc/wait.c"
 
 WNOHANG = 1
@@ -540,7 +545,7 @@ def main() -> None:
             "cc", "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror",
             "-fsanitize=address,undefined", "-fno-omit-frame-pointer",
             f"-I{ROOT / 'kernel'}", f"-I{tmp}",
-            str(ROOT / "tools/tests/wait4_host.c"),
+            str(ROOT / "tests/tools/tests/wait4_host.c"),
         ]
         outputs = {}
         for variant in ("rust",):

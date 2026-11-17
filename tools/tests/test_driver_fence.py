@@ -1,10 +1,15 @@
 """Real fence code with a pthread park backend and injected wake boundaries."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def build_fence_fixture(work, source=None, extra_sources=(), extra_stubs=None):
@@ -33,7 +38,7 @@ static inline void spin_unlock_irqrestore(spinlock_t *l, uint64_t flags) {
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content)
     binary = work / "test"
-    fixture = ROOT / "tools/tests/driver_fence_host.c"
+    fixture = ROOT / "tests/tools/tests/driver_fence_host.c"
     if source is not None:
         fixture = work / "fixture.c"
         fixture.write_text(source)

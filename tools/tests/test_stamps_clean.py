@@ -1,15 +1,22 @@
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import importlib.util
 import multiprocessing
 import os
 import shutil
+import subprocess
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
-STAMPS = Path(__file__).resolve().parents[1] / "stamps.py"
+STAMPS = (_a20_suite_tools.parent.parent / "tools") / "stamps.py"
 spec = importlib.util.spec_from_file_location("a20_stamps", STAMPS)
 stamps = importlib.util.module_from_spec(spec)
 assert spec.loader is not None
@@ -27,7 +34,7 @@ def _parallel_stamp_user(repo: str, log: str, barrier):
             shutil.rmtree(out, ignore_errors=True)
         else:
             out.mkdir(parents=True, exist_ok=True)
-            for name in ("init", "mksh"):
+            for name in ("init", "sh", "busybox"):
                 path = out / name
                 path.write_text("binary")
                 path.chmod(0o755)
@@ -56,7 +63,7 @@ def _different_id_user(repo: str, log: str, build_id: str, ready, release=None):
         else:
             out = Path(repo) / "user/build/riscv64"
             out.mkdir(parents=True, exist_ok=True)
-            for name in ("init", "mksh"):
+            for name in ("init", "sh", "busybox"):
                 path = out / name
                 path.write_text("binary")
                 path.chmod(0o755)
@@ -125,7 +132,7 @@ def _parallel_stamp_user_with_barrier(repo: str, log: str, barrier):
             shutil.rmtree(out, ignore_errors=True)
         else:
             out.mkdir(parents=True, exist_ok=True)
-            for name in ("init", "mksh"):
+            for name in ("init", "sh", "busybox"):
                 path = out / name
                 path.write_text("binary")
                 path.chmod(0o755)
@@ -143,6 +150,78 @@ def _parallel_stamp_user_with_barrier(repo: str, log: str, barrier):
         roots="", skip="", syscall_smoke_task_construction_test="0", envelope_acquire_race_test="0",
     )
     raise SystemExit(stamps.cmd_user(args))
+
+
+class ProjectCleanTests(unittest.TestCase):
+    def test_make_clean_covers_all_variants_and_distclean_removes_caches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            repo = base / "repo"
+            (repo / "tools").mkdir(parents=True)
+            shutil.copy2(STAMPS, repo / "tools/stamps.py")
+            source = (STAMPS.parent / "mk/targets-images.mk").read_text()
+            start = source.index(".PHONY: clean distclean")
+            end = source.index("\n-include $(DEP_FILES)", start)
+            (repo / "Makefile").write_text("PYTHON := python3\nKERNEL_DIR := kernel\n" + source[start:end])
+            outputs = (
+                ".kernel-build/riscv64-old/kernel.o", ".kernel-build/x86_64-old/kernel.elf",
+                "user/build/riscv64/sh", "user/build/aarch64/sh", "user/build/arm32-nommu/sh",
+                "build/tmp/stale", "build/images/world.img", "build/x86_64-pc/uefi.img",
+                "build/.hidden-stamp", "build/old.log", "kernel/old.o", "kernel.elf",
+            )
+            preserved = ("build/cache/source.tar", "build/toolchains/bin/cc", "build/downloads/tool.tar")
+            for name in (*outputs, *preserved):
+                path = repo / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("fixture")
+            external = base / "external"
+            external.mkdir()
+            (external / "keep").write_text("untouched")
+            (repo / "build/old-symlink").symlink_to(external, target_is_directory=True)
+            subprocess.run(["make", "-s", "ARCH=arm32", "clean"], cwd=repo,
+                           check=True, capture_output=True, text=True)
+            for name in outputs:
+                self.assertFalse((repo / name).exists(), name)
+            self.assertEqual({p.name for p in (repo / "build").iterdir()}, {"cache", "toolchains", "downloads"})
+            self.assertTrue((external / "keep").is_file())
+            for name in preserved:
+                self.assertTrue((repo / name).is_file(), name)
+            subprocess.run(["make", "-s", "distclean"], cwd=repo,
+                           check=True, capture_output=True, text=True)
+            self.assertFalse((repo / "build").exists())
+            self.assertTrue((external / "keep").is_file())
+
+    def test_clean_reports_removal_errors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old_repo = stamps.REPO
+            stamps.REPO = Path(tmp)
+            (stamps.REPO / "build/generated").mkdir(parents=True)
+            try:
+                with patch.object(stamps.shutil, "rmtree", side_effect=PermissionError("blocked")):
+                    with self.assertRaises(PermissionError):
+                        stamps.cmd_clean(argparse.Namespace(find_root=[], rm_rf=["build/generated"], rm_f=[]))
+            finally:
+                stamps.REPO = old_repo
+
+    def test_build_root_symlink_is_rejected_before_other_deletions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            repo = base / "repo"
+            repo.mkdir()
+            external = base / "external"
+            external.mkdir()
+            (repo / "build").symlink_to(external, target_is_directory=True)
+            victim = repo / "user/build/keep"
+            victim.mkdir(parents=True)
+            old_repo = stamps.REPO
+            stamps.REPO = repo
+            try:
+                with self.assertRaises(SystemExit):
+                    stamps.cmd_clean(argparse.Namespace(find_root=[], rm_rf=["user/build"], rm_f=[],
+                                                        build_root=["build"], keep_build_entry=[]))
+            finally:
+                stamps.REPO = old_repo
+            self.assertTrue(victim.is_dir())
 
 
 class CleanSymlinkTests(unittest.TestCase):
@@ -231,7 +310,7 @@ class UserBuildLockTests(unittest.TestCase):
                     shutil.rmtree(build_dir, ignore_errors=True)
                 else:
                     build_dir.mkdir(parents=True, exist_ok=True)
-                    for name in ("init", "mksh"):
+                    for name in ("init", "sh", "busybox"):
                         path = build_dir / name
                         path.write_text("binary")
                         path.chmod(0o755)
@@ -254,7 +333,7 @@ class UserBuildLockTests(unittest.TestCase):
             self.assertTrue(all(f"BUILD_DIR={out}" in args for args in calls))
             self.assertTrue(all("ENVELOPE_ACQUIRE_RACE_TEST=1" in args for args in calls))
             self.assertTrue((out / "init").is_file())
-            self.assertTrue((out / "mksh").is_file())
+            self.assertTrue((out / "sh").is_file())
             self.assertEqual(marker.read_text(), "untouched")
 
     def test_native_submake_builds_only_in_requested_output_directory(self):
@@ -732,7 +811,7 @@ class UserBuildLockTests(unittest.TestCase):
             self.assertEqual(loongarch.exitcode, 0)
 
     def test_arch_user_matrix_targets_use_stamp_locked_build_path(self):
-        targets = (Path(__file__).resolve().parents[1] / "mk" / "targets-build.mk").read_text(
+        targets = (_a20_suite_tools.parent.parent / "tools/mk/targets-build.mk").read_text(
             encoding="utf-8")
         self.assertIn("check-user-build-stamp: $(USER_BUILD_STAMP)", targets)
         for arch in ("riscv64", "loongarch64", "aarch64", "x86_64",
@@ -811,7 +890,7 @@ class UserBuildLockTests(unittest.TestCase):
                     shutil.rmtree(out, ignore_errors=True)
                 else:
                     out.mkdir(parents=True, exist_ok=True)
-                    for name in ("init", "mksh"):
+                    for name in ("init", "sh", "busybox"):
                         path = out / name
                         path.write_text("binary")
                         path.chmod(0o755)

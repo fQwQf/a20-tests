@@ -10,10 +10,15 @@ cannot break the tool's own tests.  The one subprocess test reads the real
 instances/ on purpose: it pins the end-to-end shim contract
 (`a20 complete <words...>` prints candidates, one per line).
 
-Stdlib unittest, matching tools/tests/test_a20.py.
+Stdlib unittest, matching tests/tools/tests/test_a20.py.
 """
 
 from __future__ import annotations
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 
 import io
 import contextlib
@@ -26,7 +31,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "cli"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "cli"))
 
 import a20_complete  # noqa: E402
 from a20_make import REPO_ROOT  # noqa: E402

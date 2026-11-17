@@ -1,12 +1,12 @@
 #!/bin/sh
 # UXFS lifetime negotiation: Rust unit tests + C host ABI harness.
 set -eu
-root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 out=${EVIDENCE_DIR:?set EVIDENCE_DIR to a persistent, private output directory}
 mkdir -p "$out"
 cd "$root"
 sha256sum kernel/fs/uxfs/lifetime_state.rs kernel/include/fs/uxfs_lifetime_state.h \
-    tools/tests/uxfs_lifetime_state_host.c tools/host-tests/test-uxfs-lifetime-state-host.sh \
+    tests/tools/tests/uxfs_lifetime_state_host.c tests/tools/host-tests/test-uxfs-lifetime-state-host.sh \
     > "$out/source.sha256"
 
 rustc --edition=2021 --test kernel/fs/uxfs/lifetime_state.rs \
@@ -32,7 +32,7 @@ for target in riscv64imac-unknown-none-elf x86_64-unknown-none aarch64-unknown-n
 done
 
 cc -std=gnu11 -O2 -Wall -Wextra -Werror \
-    tools/tests/uxfs_lifetime_state_host.c "$out/host-stub.c" \
+    tests/tools/tests/uxfs_lifetime_state_host.c "$out/host-stub.c" \
     "$out/liba20_uxfs_lifetime_state.a" -o "$out/uxfs-lifetime-state-host"
 "$out/uxfs-lifetime-state-host" > "$out/host.log" 2>&1 || {
     cat "$out/host.log" >&2

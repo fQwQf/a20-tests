@@ -1,10 +1,15 @@
 """Exercise Native mkdir through the real shared dirfd/chroot resolver."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class NativeFSChroot(unittest.TestCase):
@@ -19,7 +24,7 @@ class NativeFSChroot(unittest.TestCase):
         types = types[start:stop]
         resolver = (ROOT / "kernel/syscall/syscall_common.c").read_text()
         resolver = resolver[resolver.index("static int path_build("):]
-        fixture = (ROOT / "tools/tests/native_fs_chroot_host.c").read_text()
+        fixture = (ROOT / "tests/tools/tests/native_fs_chroot_host.c").read_text()
         main = r'''
 static void check(const char *root,const char *cwd,const char *path,
                   uint32_t dir,const char *expected,int64_t error) {

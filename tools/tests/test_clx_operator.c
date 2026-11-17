@@ -1,7 +1,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
-#include "../../kernel/cluster/operator.h"
+#include "../../../kernel/cluster/operator.h"
 
 int main(void) {
     uint8_t request[28] = {0}, reply[12];

@@ -1,7 +1,7 @@
 #ifndef _CORE_LOCK_H
 #define _CORE_LOCK_H
 /*
- * Host stand-in for core/lock.h, used only by tools/tests/socket_registry_host.
+ * Host stand-in for core/lock.h, used only by tests/tools/tests/socket_registry_host.
  *
  * The production lock body reaches the architecture's IRQ predicates, which are
  * `cli`/`sti` on x86_64 and cannot execute in a host process. What the registry

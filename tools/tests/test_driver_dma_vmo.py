@@ -1,4 +1,9 @@
 """Production Rust VMO snapshot and C mapping adapter, with resize/invalidation races."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
@@ -52,7 +57,7 @@ void dma_sync_for_cpu(void *,size_t);
                'int a20_vmo_lifecycle_lock(', 'void a20_vmo_lifecycle_unlock(',
                'uint32_t a20_vmo_lifecycle_page_count_locked(', 'pfn_t a20_vmo_lifecycle_slot_locked(']
         bodies='\n'.join(extract_function(production,name) for name in names)
-        model=(ROOT/'tools/tests/driver_dma_vmo_host.c').read_text()
+        model=(ROOT/'tests/tools/tests/driver_dma_vmo_host.c').read_text()
         model=model.replace('/* PRODUCTION_VMO_PRIMITIVES */','extern void a20_vmo_ref_rust(struct vmo *);\nextern void a20_vmo_release_rust(struct vmo *);\nextern int a20_vmo_pin_pages_rust(struct vmo *,uint32_t,uint32_t,pfn_t *);\n'+bodies)
         fixture=work/'fixture.c';fixture.write_text(model);cls.binary=work/'test'
         subprocess.run(['cc','-std=gnu11','-pthread','-O1','-g','-Wall','-Wextra','-Werror',
@@ -60,7 +65,7 @@ void dma_sync_for_cpu(void *,size_t);
                         '-I'+str(work),'-I'+str(ROOT/'kernel/include'),'-I'+str(ROOT/'kernel'),
                         str(fixture),str(ROOT/'kernel/drivers/core/dma_vmo.c'),
                         str(ROOT/'kernel/drivers/core/dma_mapping.c'),str(ROOT/'kernel/drivers/core/dma_policy.c'),
-                        str(ROOT/'tools/tests/dma_buffer_unused_host.c'),str(library),'-ldl','-lm','-o',str(cls.binary)],check=True)
+                        str(ROOT/'tests/tools/tests/dma_buffer_unused_host.c'),str(library),'-ldl','-lm','-o',str(cls.binary)],check=True)
 
     def run_cases(self,*names):
         for name in names:

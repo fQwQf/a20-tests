@@ -4,6 +4,11 @@
 Requires a static Linux net-microbench ELF, existing benchmark world, and
 Linux kernel/initrd. Makes private image copies; never mounts host filesystems.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import importlib.util
 import json
@@ -15,13 +20,13 @@ import shlex
 import subprocess
 import time
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 # Keep the advertised NIC feature set identical. Linux would otherwise enable
 # checksum/segmentation features that A20OS does not currently negotiate.
 NIC = ('virtio-net-pci,netdev=net,csum=off,guest_csum=off,gso=off,'
        'guest_tso4=off,guest_tso6=off,guest_ecn=off,guest_ufo=off,'
        'host_tso4=off,host_tso6=off,host_ecn=off,host_ufo=off')
-spec = importlib.util.spec_from_file_location('apk', ROOT / 'tools/bench/bench-apk-linux.py')
+spec = importlib.util.spec_from_file_location('apk', ROOT / 'tests/tools/bench/bench-apk-linux.py')
 apk = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(apk)
 
@@ -95,7 +100,7 @@ def main():
                     affinity=args.cpus, seconds=args.seconds, runs=args.runs,
                     profile=args.profile, pcap=args.pcap, nic=NIC, samples=[], boots=[], order=[])
     (out/'runner.py').write_text(Path(__file__).read_text())
-    (out/'microbench.c').write_text((ROOT/'tools/bench/net-microbench.c').read_text())
+    (out/'microbench.c').write_text((ROOT/'tests/tools/bench/net-microbench.c').read_text())
     setup = args.a20_setup.read_text() if args.a20_setup else ''
     if args.a20_setup:
         (out/'a20-setup.sh').write_text(setup)

@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exclusive alternating RV64 mmsg throughput sample on frozen C/Rust kernels."""
 from __future__ import annotations
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[2]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import csv
 import fcntl
@@ -13,7 +18,7 @@ import shutil
 import subprocess
 import time
 
-REPO = Path(__file__).resolve().parents[3]
+REPO = Path(__file__).resolve().parents[4]
 METRIC = re.compile(r"MMSG_BENCH: batch=(\d+) loops=(\d+) elapsed_ns=(\d+) "
                     r"messages_per_sec=(\d+) ns_per_send_or_recv=(\d+)")
 

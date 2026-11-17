@@ -10,7 +10,7 @@
  *
  * Everything the two files reach that is a kernel primitive rather than registry
  * state is stubbed here identically for both selectors: the locks and IRQ
- * predicates (tools/tests/socket_registry_host/hostinc/core/cpu.h), the packet
+ * predicates (tests/tools/tests/socket_registry_host/hostinc/core/cpu.h), the packet
  * census, the receive-queue accounting, the namespace lookup and the
  * lock-counter registry.  The registry state machine under test is never
  * stubbed.

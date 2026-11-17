@@ -1,11 +1,16 @@
 """Production RTL8139 probe/I/O/stop against reset, IRQ and DMA ownership models."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import re
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def function(source, name):
@@ -30,7 +35,7 @@ class Rtl8139LifecycleTests(unittest.TestCase):
                  'rtl8139_irq_handler', 'rtl8139_poll', 'rtl8139_send',
                  'rtl8139_recv', 'rtl8139_mac', 'rtl8139_rx_irq_driven',
                  'rtl8139_stats_read', 'rtl8139_probe', 'rtl8139_stop', 'rtl8139_remove')
-        generated = (ROOT / 'tools/tests/rtl8139_lifecycle_host.c').read_text()
+        generated = (ROOT / 'tests/tools/tests/rtl8139_lifecycle_host.c').read_text()
         generated = generated.replace('/* PRODUCTION_DEFINITIONS */', constants + types + align)
         generated = generated.replace('/* PRODUCTION_FUNCTIONS */', '\n'.join(function(source, n) for n in names))
         with tempfile.TemporaryDirectory(prefix='a20-rtl8139-lifecycle-') as temp:

@@ -4,7 +4,7 @@
 # computation, the write retry, the wait policy and the status mapping.  The
 # primitives are stubbed inside the test module.
 set -eu
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT HUP INT TERM

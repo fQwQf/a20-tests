@@ -7,13 +7,18 @@ admission fixture extracts hyp_vm_create, mocks allocation and backend callbacks
 and checks that malformed or unavailable backends cannot publish a VM. These
 checks do not claim hardware guest execution coverage.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import re
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 UNAVAILABLE_ARCHES = ("ppc64le",)
 
 SHIMS = {

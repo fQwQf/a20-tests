@@ -1,3 +1,12 @@
+#ifndef CONFIG_A20_DIAG_BOOT
+#define CONFIG_A20_DIAG_BOOT 0
+#endif
+#ifndef CONFIG_A20_TRACE
+#define CONFIG_A20_TRACE 0
+#endif
+#ifndef CONFIG_BOOT_REPORT
+#define CONFIG_BOOT_REPORT 0
+#endif
 /*
  * Host differential harness for the procfs node-table and content-plan engine
  * (PROCFS_NODE_IMPL).
@@ -57,8 +66,8 @@ CHK(PF_A20_LOCK_CONTENTION); CHK(PF_A20_DRIVER_LIFECYCLE);
 CHK(PF_A20_SCHED_BASE_SLICE); CHK(PF_A20_XLATOR); CHK(PF_A20_OBJECTS);
 CHK(PF_A20_IOMMU); CHK(PF_A20_NETFILTER); CHK(PF_A20_NETMEM); CHK(PF_A20_JOURNAL);
 CHK(PF_A20_IRQ_AFFINITY); CHK(PF_CGROUPS); CHK(PF_SELF); CHK(PF_FSTYPE);
-CHK(PF_SWAPS); CHK(PF_SYSRQ_TRIGGER);
-_Static_assert(A20_PF_TYPE_COUNT == PF_SYSRQ_TRIGGER + 1, "count drifted");
+CHK(PF_SWAPS); CHK(PF_SYSRQ_TRIGGER); CHK(PF_A20_BOOT_REPORT);
+_Static_assert(A20_PF_TYPE_COUNT == PF_A20_OBSERVABILITY + 1, "count drifted");
 
 /* ---- helpers shared by both sides ---- */
 static int is_pid_str(const char *s)
@@ -132,11 +141,15 @@ static int ref_name_type(const char *name, int *out_pid, int xlator)
     if (strcmp(name, "bcache") == 0) return PF_A20_BCACHE;
     if (strcmp(name, "anonprov") == 0) return PF_A20_ANONPROV;
     if (strcmp(name, "hyp_selftest") == 0) return PF_A20_HYP_SELFTEST;
+    if (CONFIG_A20_DIAG_BOOT && strcmp(name, "porting_report") == 0) return PF_A20_PORTING_REPORT;
+    if (CONFIG_A20_TRACE && strcmp(name, "trace") == 0) return PF_A20_TRACE;
+    if (CONFIG_BOOT_REPORT && strcmp(name, "boot_report") == 0) return PF_A20_BOOT_REPORT;
     if (strcmp(name, "sched_base_slice") == 0) return PF_A20_SCHED_BASE_SLICE;
     if (xlator && strcmp(name, "xlator") == 0) return PF_A20_XLATOR;
     if (strcmp(name, "page_cache") == 0) return PF_A20_PAGE_CACHE;
     if (strcmp(name, "oom") == 0) return PF_A20_OOM;
     if (strcmp(name, "task_lifetime") == 0) return PF_A20_TASK_LIFETIME;
+    if (strcmp(name, "observability") == 0) return PF_A20_OBSERVABILITY;
     if (strcmp(name, "perf") == 0) return PF_A20_PERF;
     if (strcmp(name, "lock_contention") == 0) return PF_A20_LOCK_CONTENTION;
     if (strcmp(name, "driver_lifecycle") == 0) return PF_A20_DRIVER_LIFECYCLE;
@@ -304,6 +317,7 @@ static int ref_child(int parent_type, int parent_pid, const char *name, int xlat
     BR(parent_type == PF_A20 && !strcmp(name, "page_cache"), PF_A20_PAGE_CACHE, 0, 0);
     BR(parent_type == PF_A20 && !strcmp(name, "oom"), PF_A20_OOM, 0, 0);
     BR(parent_type == PF_A20 && !strcmp(name, "task_lifetime"), PF_A20_TASK_LIFETIME, 0, 0);
+    BR(parent_type == PF_A20 && !strcmp(name, "observability"), PF_A20_OBSERVABILITY, 0, 0);
     BR(parent_type == PF_A20 && !strcmp(name, "perf"), PF_A20_PERF, 0, 0);
     BR(parent_type == PF_A20 && !strcmp(name, "lock_contention"), PF_A20_LOCK_CONTENTION, 0, 0);
     BR(parent_type == PF_A20 && !strcmp(name, "driver_lifecycle"), PF_A20_DRIVER_LIFECYCLE, 0, 0);
@@ -315,6 +329,9 @@ static int ref_child(int parent_type, int parent_pid, const char *name, int xlat
     BR(parent_type == PF_A20 && !strcmp(name, "journal"), PF_A20_JOURNAL, 0, 0);
     BR(parent_type == PF_A20 && !strcmp(name, "anonprov"), PF_A20_ANONPROV, 0, 0);
     BR(parent_type == PF_A20 && !strcmp(name, "hyp_selftest"), PF_A20_HYP_SELFTEST, 0, 0);
+    BR(CONFIG_A20_DIAG_BOOT && parent_type == PF_A20 && !strcmp(name, "porting_report"), PF_A20_PORTING_REPORT, 0, 0);
+    BR(CONFIG_A20_TRACE && parent_type == PF_A20 && !strcmp(name, "trace"), PF_A20_TRACE, 0, 0);
+    BR(CONFIG_BOOT_REPORT && parent_type == PF_A20 && !strcmp(name, "boot_report"), PF_A20_BOOT_REPORT, 0, 0);
     BR(parent_type == PF_A20 && !strcmp(name, "sched_base_slice"), PF_A20_SCHED_BASE_SLICE, 0, 0);
     BR(xlator && parent_type == PF_A20 && !strcmp(name, "xlator"), PF_A20_XLATOR, 0, 0);
     BR(root_global && !strcmp(name, "interrupts"), PF_INTERRUPTS, 0, 0);
@@ -447,9 +464,15 @@ static void ref_content_plan(int type, uint32_t nr_cpus, uint64_t page_size,
         p->generator = A20_PROCFS_GEN_FDINFO;
         p->capacity = 4096;
         p->meta_len_zero = 1;
-    } else if (type == PF_A20_PERF || type == PF_A20_LOCK_CONTENTION || type == PF_PID_ENVIRON) {
+    } else if (type == PF_A20_PERF || type == PF_A20_LOCK_CONTENTION || type == PF_PID_ENVIRON ||
+               (CONFIG_A20_DIAG_BOOT && type == PF_A20_PORTING_REPORT) ||
+               (CONFIG_A20_TRACE && type == PF_A20_TRACE)) {
         p->generator = A20_PROCFS_GEN_GROW_CONTENT;
         p->capacity = 4096;
+        p->meta_len_zero = 1;
+    } else if (CONFIG_BOOT_REPORT && type == PF_A20_BOOT_REPORT) {
+        p->generator = A20_PROCFS_GEN_CONTENT;
+        p->capacity = 16 * 1024;
         p->meta_len_zero = 1;
     } else if (type == PF_CPUINFO) {
         p->generator = A20_PROCFS_GEN_CONTENT;
@@ -478,7 +501,7 @@ static const char *g_names[] = {
     "udp", "tcp6", "udp6", "unix", "a20", "bcache", "page_cache", "oom",
     "task_lifetime", "perf", "lock_contention", "driver_lifecycle", "objects",
     "iommu", "irq_affinity", "netfilter", "netmem", "journal", "anonprov",
-    "hyp_selftest", "sched_base_slice", "xlator", "interrupts", "pressure", "cpu",
+    "observability", "porting_report", "trace", "boot_report", "hyp_selftest", "sched_base_slice", "xlator", "interrupts", "pressure", "cpu",
     "memory", "io", "self", "thread-self", "cmdline", "mounts", "cgroup", "fd",
     "fdinfo", "task", "ns", "pid", "pid_for_children", "uts", "user", "ipc", "mnt",
     "exe", "cwd", "environ", "auxv", "loginuid", "sessionid", "mountinfo",
@@ -633,7 +656,7 @@ int main(int argc, char **argv)
         return 1;
 
     /* Exhaustive passes over every type first. */
-    for (int t = 0; t < PF_SYSRQ_TRIGGER + 1; t++) {
+    for (int t = 0; t < A20_PF_TYPE_COUNT; t++) {
         if (a20_procfs_root_file_type(t) != ref_root_file_type(t)) {
             printf("root_file_type mismatch type=%d\n", t);
             return 1;
@@ -658,8 +681,12 @@ int main(int argc, char **argv)
             for (uint64_t ps = 4096; ps <= 65536; ps *= 16) {
                 procfs_content_plan_t a, b;
                 ref_content_plan(t, nc, ps, &a);
+                memset(&b, 0xa5, sizeof(b));
                 a20_procfs_content_plan(t, nc, ps, &b);
-                if (memcmp(&a, &b, sizeof(a)) != 0) {
+                /* C/Rust struct padding has no defined value. Compare every
+                 * semantic field, rather than unrelated stack bytes. */
+                if (a.generator != b.generator || a.capacity != b.capacity ||
+                    a.fixed_len != b.fixed_len || a.meta_len_zero != b.meta_len_zero) {
                     printf("content_plan mismatch type=%d ncpus=%u page=%llu\n", t, nc,
                            (unsigned long long)ps);
                     return 1;

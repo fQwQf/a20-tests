@@ -1,4 +1,9 @@
 """Real simplefb probe/remove and firmware-provider retention lifecycle."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import os
 import subprocess
@@ -27,8 +32,12 @@ void arch_device_unmap_mmio(void*p,size_t n){(void)p;(void)n;}
 const char *bootargs_get(void){return flush_failure?"simplefb.test=1":NULL;}
 void *boot_framebuffer_map(void){return mapping_failure?NULL:scanout;}
 int boot_framebuffer_flush(void){return flush_failure?-EIO:0;}
-int gpu_device_register(device_t*d){(void)d;gpus++;return 0;}
-void gpu_device_unregister(device_t*d){(void)d;gpus--;}
+/* No physical VMA leases in this firmware-provider fixture; the real lease
+ * protocol is exercised by test_gpu_access. Preserve managed probe cleanup. */
+int gpu_device_physical_mapping_init(device_t*d){return device_probe_use_remove(d);}
+static device_t *published_gpu;
+int gpu_device_register(device_t*d){assert(!published_gpu);published_gpu=d;gpus++;return 0;}
+void gpu_device_unregister(device_t*d){if(published_gpu==d){published_gpu=NULL;gpus--;}}
 int class_device_publish(device_t*d){(void)d;return 0;}
 void class_device_mark_offline(device_t *d) { (void)d; }
 void class_device_unpublish(device_t*d){(void)d;}

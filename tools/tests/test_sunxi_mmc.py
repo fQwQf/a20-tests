@@ -1,10 +1,15 @@
 """Run the production sunxi PIO transaction engine against register fixtures."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 SCENARIOS = (
     "sdhc_unaligned_multi_sector_read", "sdsc_byte_addressed_write", "no_card",
     "cmd8_voltage_echo", "fifo_timeout", "data_crc_offlines_binding", "bounds",
@@ -26,7 +31,7 @@ class SunxiMmc(unittest.TestCase):
             "-fsanitize=address,undefined", "-fno-omit-frame-pointer", "-no-pie",
             "-I" + str(ROOT / "kernel/include"), "-I" + str(ROOT / "kernel"),
             str(ROOT / "kernel/drivers/block/sunxi_mmc_core.c"),
-            str(ROOT / "tools/tests/host_sunxi_mmc.c"), "-o", str(cls.binary),
+            str(ROOT / "tests/tools/tests/host_sunxi_mmc.c"), "-o", str(cls.binary),
         ], check=True)
 
     @classmethod
@@ -48,7 +53,7 @@ for index, name in enumerate(SCENARIOS):
 # allocation, devres registry, MMIO hardware and time are the only substitutes.
 BINDING = r'''
 #define SUNXI_HOST_NO_MAIN
-#include "tools/tests/host_sunxi_mmc.c"
+#include "tests/tools/tests/host_sunxi_mmc.c"
 #include "kernel/drivers/block/sunxi_mmc.c"
 #include <stdarg.h>
 static hardware_t hardware;

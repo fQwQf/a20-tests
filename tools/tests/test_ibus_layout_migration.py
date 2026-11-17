@@ -1,18 +1,23 @@
 """Use real GLib vendor overrides without writing a user preference database."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import os
 import shutil
 import subprocess
 import tempfile
 import unittest
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=Path(__file__).resolve().parents[3]
 SCHEMA='''<schemalist><schema id="org.freedesktop.ibus.general" path="/desktop/ibus/general/">
 <key name="use-system-keyboard-layout" type="b"><default>false</default></key>
 <key name="preload-engines" type="as"><default>[]</default></key>
 </schema></schemalist>'''
 class IbusLayoutDefaults(unittest.TestCase):
     def test_compiled_vendor_default_and_existing_preferences_untouched(self):
-        source=(ROOT/'packages/overlay/xfce/sbin/init').read_text()
+        source=(ROOT/'packages/overlay/xfce/usr/lib/a20/platform-setup').read_text()
         start=source.index('IBUS_SCHEMA_DIR=')
         script=source[start:source.index('dbus-uuidgen --ensure',start)]
         self.assertNotIn('gsettings set',script)

@@ -14,8 +14,13 @@ __BYTE_ORDER__ forced big-endian and requiring it to fail.  It is skipped when
 no host compiler is available, matching tools/check-drm-abi.sh, which skips
 when the headers it needs are absent.
 
-Stdlib unittest, matching the rest of tools/tests (make check-a20-tests).
+Stdlib unittest, matching the rest of tests/tools/tests (make check-a20-tests).
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import os
 import shutil
 import subprocess
@@ -28,7 +33,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import a20idl
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 IDL = ROOT / "user" / "svc" / "a20_services.idl"
 LIB = ROOT / "user" / "liba20rt"
 HOST_CC = os.environ.get("HOST_CC", "cc")
@@ -54,7 +59,7 @@ V1_LAYOUT = {
 
 # MIXED is deliberately NOT packed on any of these targets: the u32 would sit
 # at offset 4 in a host struct rather than at the wire offset 3, and the
-# struct is 16 bytes rather than the 15 on the wire.  tools/tests/idl_mixed.idl
+# struct is 16 bytes rather than the 15 on the wire.  tests/tools/tests/idl_mixed.idl
 # compiles this one for real.
 MIXED_WIRE = {"MIXED": (15, {"TAG": 0, "ID": 1, "COUNT": 3, "STAMP": 7}),
               "PACKED": (16, {"ID": 0, "KIND": 2, "COUNT": 4, "STAMP": 8})}
@@ -65,7 +70,7 @@ def synth(body: str) -> str:
 
 
 def compile_flags():
-    """The project's host-test flags, from tools/mk/targets-gates.mk defaults."""
+    """The project's host-test flags, from tests/tools/mk/targets-gates.mk defaults."""
     return ["-std=gnu99", "-O2", "-Wall", "-Wextra"]
 
 
@@ -212,7 +217,7 @@ class SyntheticIdlGoldenTests(unittest.TestCase):
         # The bug this whole module exists to prevent: emitting
         # `buf + A20_IDL_MIXED_OFF_TAG = src->tag;`, which is not C.  Asserted
         # here so it is caught without a compiler, and compiled for real by
-        # tools/tests/test_a20_idl_mixed.c.
+        # tests/tools/tests/test_a20_idl_mixed.c.
         self.assertIn(self.MIXED_CODEC, self.text)
         self.assertIn(self.MIXED_DECODE, self.text)
         self.assertNotIn("buf + A20_IDL_MIXED_OFF_TAG =", self.text)
@@ -240,7 +245,7 @@ class SignedArithmeticTests(unittest.TestCase):
     """The put_i32/put_i64 magnitude step, which must not overflow.
 
     Written -(v + 1) + 1 rather than -(v) so INT32_MIN/INT64_MIN are
-    representable, then negated in unsigned arithmetic.  tools/tests/
+    representable, then negated in unsigned arithmetic.  tests/tools/tests/
     test_a20_idl_mixed.c compiles and runs the real thing for the extremes.
     """
 
@@ -410,7 +415,7 @@ class RustCodecTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             generated = root / "generated.rs"
-            generated.write_text(a20idl.generate_rust(ROOT / "tools/tests/idl_mixed.idl"),
+            generated.write_text(a20idl.generate_rust(ROOT / "tests/tools/tests/idl_mixed.idl"),
                                 encoding="utf-8")
             test = root / "golden.rs"
             test.write_text(r'''#[path = "generated.rs"] mod idl;
@@ -454,7 +459,7 @@ fn signed_minimum_values_are_twos_complement_little_endian() {
         with tempfile.TemporaryDirectory() as tmp:
             c_out, rust_out = Path(tmp) / "x.h", Path(tmp) / "x.rs"
             result = subprocess.run([sys.executable, str(ROOT / "tools/a20idl.py"),
-                                     str(ROOT / "tools/tests/idl_mixed.idl"),
+                                     str(ROOT / "tests/tools/tests/idl_mixed.idl"),
                                      str(c_out), "--rust-output", str(rust_out)],
                                    text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr)

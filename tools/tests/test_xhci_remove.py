@@ -1,4 +1,9 @@
 """Verified controller stop must precede real core/USB consumer destruction."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import platform
 import subprocess
@@ -21,7 +26,7 @@ class XhciRemove(unittest.TestCase):
             'xhci_wait32', 'xhci_xfer_acquire', 'xhci_xfer_release',
             'xhci_prepare_remove', 'xhci_op_abort_slot', 'xhci_remove'))
         # Release normally clears a hardware deadline; the rest is production.
-        model = (ROOT / 'tools/tests/xhci_remove_host.c').read_text().replace('/* PRODUCTION_FUNCTIONS */', bodies)
+        model = (ROOT / 'tests/tools/tests/xhci_remove_host.c').read_text().replace('/* PRODUCTION_FUNCTIONS */', bodies)
         marker = 'int main(int argc,char **argv) {'
         source = C_FIXTURE.replace(marker, model + '\n' + marker)
         source = source.replace('if(!strcmp(argv[1],"pci-retired"))',

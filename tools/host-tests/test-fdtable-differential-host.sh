@@ -8,7 +8,7 @@
 # configuration is built here.
 set -eu
 
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 # Evidence must land in a path the caller can keep; the default is the
 # gitignored build tree so a bare run works on any host.
 root=${FDTABLE_HOST_EVIDENCE_ROOT:-"$repo/.kernel-build/host-evidence/fdtable-differential"}
@@ -19,11 +19,7 @@ shims="$repo/tools/tests/fdtable_host/include"
 mkdir -p "$BUILD_DIR" "$USER_BUILD_DIR" "$run/evidence"
 ev="$run/evidence"
 
-common=$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)
-exec 9>"$common/parallel-rewrite/activity.lock"
-flock -s 9
-exec 8>"$common/parallel-rewrite/build-2.lock"
-flock -n 8 || exit 75
+# Each run has private output paths; no checkout-private coordinator is needed.
 
 mkdir -p "$run/tmp"
 export TMPDIR="$run/tmp"

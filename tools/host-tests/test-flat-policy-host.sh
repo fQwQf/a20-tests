@@ -13,7 +13,7 @@
 # pair is the whole verification story and both sides are built from the same
 # harness source on purpose.
 set -eu
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 tmp_root=${TMPDIR:-/tmp}
 tmp=$(mktemp -d "$tmp_root/a20-flat-policy.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM

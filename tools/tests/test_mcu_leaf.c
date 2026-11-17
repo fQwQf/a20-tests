@@ -57,8 +57,8 @@
 
 /* Relative includes like x86_syscall_args_test.c; leaf.c is included (not
  * linked) so the whole protocol face is exercised in one TU. */
-#include "../../kernel/mcu/leaf.h"
-#include "../../kernel/mcu/leaf.c"
+#include "../../../kernel/mcu/leaf.h"
+#include "../../../kernel/mcu/leaf.c"
 
 /* ------------------------------------------------------------------ */
 /* Controllable UART + timer seams (leaf.c's entire external world)    */

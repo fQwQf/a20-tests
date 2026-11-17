@@ -5,6 +5,11 @@ RISC-V Native client -> Ethernet/UDP -> x86 Native relay -> COM2/SLIP -> leaf.
 Injects control/data loss and leaf reboot, then replays old session traffic.
 No guest reply is synthesized. This is emulation, not physical-board evidence.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 from collections import deque
 import hashlib
@@ -52,7 +57,7 @@ def main():
     args = parser.parse_args()
     if args.send and args.gossip:
         parser.error("--send currently uses explicit routes; gossip is a separate scenario")
-    root = Path(__file__).resolve().parent.parent.parent
+    root = Path(__file__).resolve().parent.parent.parent.parent
     directory = root / (".kernel-build/cluster/gateway-send" if args.send else
                         ".kernel-build/cluster/gateway-abandon" if args.abandon else
                         ".kernel-build/cluster/gateway-gossip" if args.gossip else ".kernel-build/cluster/gateway")
@@ -78,7 +83,7 @@ def main():
     binary = directory / "leaf-process"
     subprocess.run(["cc", "-std=gnu99", "-O2", "-Wall", "-Wextra", "-Werror",
                     "-Ikernel/arch/riscv64/include", "-Ikernel/include", "-Ikernel",
-                    "tools/fixtures/clx_leaf_process.c", "-o", str(binary)], cwd=root, check=True)
+                    "tests/tools/fixtures/clx_leaf_process.c", "-o", str(binary)], cwd=root, check=True)
     udp = [socket.socket(socket.AF_INET, socket.SOCK_DGRAM) for _ in range(2)]
     reservations = [socket.socket(socket.AF_INET, socket.SOCK_DGRAM) for _ in range(2)]
     for sock in udp + reservations:
@@ -367,7 +372,7 @@ def main():
                    "kernel/include/uapi/a20/cluster_gossip.h", "kernel/include/uapi/a20/cluster_control.h", "kernel/include/uapi/a20/cluster_job.h",
                    "kernel/include/uapi/a20/cluster_words.h", "kernel/include/uapi/a20/cluster_word_job.h", "user/liba20rt/a20_cluster_job.h",
                    "user/svc/clusterd.c", "user/tests/test_native_cluster.c", "tools/mk/targets-dev.mk",
-                   "tools/cluster/check-cluster-gateway.py", "tools/fixtures/clx_leaf_process.c"]
+                   "tests/tools/cluster/check-cluster-gateway.py", "tests/tools/fixtures/clx_leaf_process.c"]
         events.update({"success": success, "elapsed_seconds": time.monotonic()-started,
                        "platform": platform.platform(), "scope": "two TCG kernels and host leaf, not physical hardware",
                        "source_sha256": {p: hashlib.sha256((root/p).read_bytes()).hexdigest() for p in sources}})

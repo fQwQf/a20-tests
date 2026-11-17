@@ -14,6 +14,11 @@ Two images, one boot:
 The host's e2fsck has the last word on the clean image.
 """
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import argparse
 import hashlib
 import json
@@ -150,7 +155,7 @@ def tail(text, lines=25):
 
 
 def main():
-    root = Path(__file__).resolve().parents[2]
+    root = Path(__file__).resolve().parents[3]
     sys.path.insert(0, str(root / "tools/cli"))
     from a20_resource import Policy, Requirement, gate
     from smoke import guest_slot_locks, _release_guest_slot_locks

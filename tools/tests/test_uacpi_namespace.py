@@ -1,13 +1,18 @@
 """Run the vendored full interpreter and production fw_node adapter on real AML.
 Host services are single-thread fixtures, not tests of the kernel OSL or hardware.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import shutil
 import struct
 import subprocess
 import tempfile
 import unittest
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 def package(op, body):
     # Standard AML PkgLength includes its own bytes, excluding the opcode.
@@ -86,7 +91,7 @@ class UacpiNamespaceTests(unittest.TestCase):
             sources = list((ROOT / "kernel/external/uacpi/source").glob("*.c"))
             sources += [ROOT / "kernel/firmware/acpi" / n for n in
                         ("tables.c", "topology.c", "uacpi_host.c")]
-            sources += [ROOT / "tools/tests" / n for n in
+            sources += [ROOT / "tests/tools/tests" / n for n in
                         ("uacpi_host_test_osl.c", "test_uacpi_namespace.c")]
             subprocess.run(["cc", "-std=gnu99", "-O1", "-g", "-ffreestanding", "-DCONFIG_UACPI", "-DCONFIG_NR_CPUS=1",
                             "-fsanitize=undefined", "-fno-sanitize-recover=all",

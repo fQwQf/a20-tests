@@ -1,8 +1,13 @@
 """Linux dmesg READ_ALL must never clear the retained kernel log."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import re,subprocess,tempfile,unittest
-from tools.tests.test_usb_hid_readiness import function
-ROOT=Path(__file__).resolve().parents[2]
+from tests.tools.tests.test_usb_hid_readiness import function
+ROOT=Path(__file__).resolve().parents[3]
 class SyslogActions(unittest.TestCase):
  def test_read_clear_capacity_and_unsupported_stream(self):
   s=(ROOT/'kernel/abi/linux/sys_misc.c').read_text()

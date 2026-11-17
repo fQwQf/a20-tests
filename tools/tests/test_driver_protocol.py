@@ -1,4 +1,9 @@
 """Native multi-protocol services, legacy adapters and MCU share one binding core."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import os
 import subprocess
@@ -17,7 +22,7 @@ class DriverProtocol(unittest.TestCase):
         for name,body in stubs.items():
             p=work/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(body)
         source=work/'test.c'
-        source.write_text(HARNESS[:HARNESS.index('int main(void)')]+(ROOT/'tools/tests/driver_protocol_host.c').read_text())
+        source.write_text(HARNESS[:HARNESS.index('int main(void)')]+(ROOT/'tests/tools/tests/driver_protocol_host.c').read_text())
         cls.binaries={}
         for profile,backend in [('host','driver_class.c'),('mcu','driver_class_mcu.c')]:
             binary=work/profile;cls.binaries[profile]=binary

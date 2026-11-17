@@ -4,7 +4,7 @@
 # resolution and stale-peer drop, the local-delivery choice and the stack-path
 # ordering.  The primitives are stubbed inside the test module.
 set -eu
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT HUP INT TERM

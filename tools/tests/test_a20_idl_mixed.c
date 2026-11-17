@@ -1,16 +1,16 @@
 /*
  * Compiled test for generated IDL code -- mixed field widths.
  *
- * tools/tests/test_a20idl.py pins what the generator *writes*.  That cannot
+ * tests/tools/tests/test_a20idl.py pins what the generator *writes*.  That cannot
  * catch an emitter that writes valid-looking text that will not compile, which
  * is exactly how a u8 field used to slip through: the emitted line was
  * `buf + A20_IDL_MIXED_OFF_TAG = src->tag;`, which no compiler accepts, and
  * every assertion upstream of it was a string comparison against a golden that
  * had never been through a compiler either.  So this test does the other half:
- * the build generates a header from tools/tests/idl_mixed.idl, compiles it with
+ * the build generates a header from tests/tools/tests/idl_mixed.idl, compiles it with
  * the project's host flags, and runs it.
  *
- * The header is generated into $(TMPDIR) by tools/mk/targets-gates.mk and included
+ * The header is generated into $(TMPDIR) by tests/tools/mk/targets-gates.mk and included
  * below; nothing here reads a checked-in artifact.
  *
  * What it pins:
@@ -27,7 +27,7 @@
  *     this file compiles at all; PACKED's presence by a _Static_assert.
  *  4. The target byte-order restriction is live: the header defines
  *     A20_SERVICES_IDL_TARGET_IS_LITTLE_ENDIAN only because it passed.
- *     tools/tests/test_a20idl.py compiles this same header with
+ *     tests/tools/tests/test_a20idl.py compiles this same header with
  *     __BYTE_ORDER__ forced big-endian and requires it to fail.
  *
  * Built and run by `make host-tests`.

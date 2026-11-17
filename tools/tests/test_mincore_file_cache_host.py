@@ -1,11 +1,16 @@
 """Compile the production sys_mincore implementation against a host fixture."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def extract_function(source: str, signature: str) -> str:
@@ -28,7 +33,7 @@ class MincoreFileCacheHost(unittest.TestCase):
     def test_file_cache_residency_without_io(self):
         source = (ROOT / "kernel/abi/linux/sys_mm.c").read_text()
         function = extract_function(source, "int64_t sys_mincore(")
-        fixture = (ROOT / "tools/tests/mincore_file_cache_host.c").read_text()
+        fixture = (ROOT / "tests/tools/tests/mincore_file_cache_host.c").read_text()
         harness = fixture.replace("/* PRODUCTION */", function)
 
         with tempfile.TemporaryDirectory(prefix="a20-mincore-file-cache-") as directory:

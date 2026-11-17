@@ -1,11 +1,19 @@
 """Check real C lock-token adapters independently of the Rust transaction."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from test_cow_anon_child_batch import extract_block
+if __package__:
+    from .test_cow_anon_child_batch import extract_block
+else:
+    from test_cow_anon_child_batch import extract_block
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class SnapshotToken(unittest.TestCase):
@@ -16,7 +24,7 @@ class SnapshotToken(unittest.TestCase):
         functions = extract_block(text, "static int cow_file_leaf_refaultable(") + '\n' + extract_block(text, "static int cow_file_range_refaultable(") + '\n' + functions
         functions += '\n' + extract_block(text, "int a20_cow_share_anon_batch_snapshot(")
         release = text[text.index("void a20_cow_release_ref("):text.index("int mm_fork_clone_page(")]
-        fixture = (ROOT / "tools/tests/cow_snapshot_token_host.c").read_text()
+        fixture = (ROOT / "tests/tools/tests/cow_snapshot_token_host.c").read_text()
         class_start = text.index("#if defined(ARCH_HAS_PGTABLE_OPS)\nstatic uint8_t mm_fork_page_class")
         class_end = text.index("#ifdef CONFIG_SWAP\nint mm_clone_swap_page", class_start)
         header = (ROOT / "kernel/include/mm/pt.h").read_text().splitlines()

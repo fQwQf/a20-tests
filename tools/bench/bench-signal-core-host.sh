@@ -7,7 +7,7 @@
 # compilers; no target runtime.
 set -eu
 
-repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/a20-signal-bench.XXXXXX")
 trap 'rm -rf "$tmp_dir"' EXIT HUP INT TERM
 cd "$repo_root"
@@ -16,7 +16,7 @@ sed '1{/^#!\[no_std\]$/d}' kernel/proc/signal_core.rs > "$tmp_dir/signal_core_ho
 rustc --edition=2021 --crate-type staticlib -C opt-level=2 \
     -o "$tmp_dir/libsignal_core.a" "$tmp_dir/signal_core_host.rs"
 cc -O2 -std=gnu11 -Wall -Wextra \
-    tools/tests/signal_oracle/bench.c "$tmp_dir/libsignal_core.a" \
+    tests/tools/tests/signal_oracle/bench.c "$tmp_dir/libsignal_core.a" \
     -lpthread -ldl -lm -o "$tmp_dir/signal-bench"
 
 rounds=${1:-12}

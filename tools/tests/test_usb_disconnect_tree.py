@@ -1,4 +1,9 @@
 """Host fake-HCD closure of nested disconnect, URB retirement and address reuse."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import platform
 import subprocess
@@ -14,7 +19,7 @@ class UsbDisconnectTree(unittest.TestCase):
   hub=(ROOT/'kernel/drivers/usb/class/usb_hub.c').read_text()
   a=hub.index('typedef struct usb_hub');b=hub.index('} usb_hub_t;',a)+len('} usb_hub_t;')
   remove=function(hub,'usb_hub_prepare')+'\n'+function(hub,'usb_hub_remove')
-  model=(ROOT/'tools/tests/usb_disconnect_tree_host.c').read_text().replace('/* HUB_SHAPE */',hub[a:b])
+  model=(ROOT/'tests/tools/tests/usb_disconnect_tree_host.c').read_text().replace('/* HUB_SHAPE */',hub[a:b])
   core=(ROOT/'kernel/drivers/usb/core/usb_core.c').read_text()
   abort='int ret = hcd->ops->abort_slot(hcd, udev->slot);'
   address='if (address_owned) usb_core_free_address(address);'

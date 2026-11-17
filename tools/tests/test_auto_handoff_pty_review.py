@@ -1,4 +1,9 @@
 """Exercise automatic handoff through the production raw SerialTransport/PTY."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from dataclasses import replace
 import errno
 import hashlib
@@ -20,7 +25,7 @@ from unittest.mock import patch
 import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cli"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "cli"))
 from a20_console import SerialTransport
 from a20_handoff import run_image_handoff
 from a20_instance import parse_instance
@@ -106,7 +111,7 @@ class ProductionSerialHandoff(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.bundle = Path(self.tmp.name)
-        self.inst = parse_instance(Path(__file__).resolve().parents[2] / "instances/licheerv-nano-e.toml")
+        self.inst = parse_instance(Path(__file__).resolve().parents[3] / "instances/licheerv-nano-e.toml")
         self.inst = replace(self.inst, target=replace(self.inst.target, boot_timeout="1s", boot_wait=0),
                             handoff=replace(self.inst.handoff, method="tftp", command_timeout="1s", prompt_timeout="1s"))
         for name, data in (("kernel.bin", b"kernel"), ("kernel.elf", b"elf-fixture"),
@@ -212,11 +217,11 @@ class ProductionSerialHandoff(unittest.TestCase):
 
     def test_m0sense_cli_opens_uart_before_one_shot_usb_reboot(self):
         loader = importlib.machinery.SourceFileLoader("a20_m0sense_pty_review",
-            str(Path(__file__).resolve().parents[1] / "a20"))
+            str((_a20_suite_tools.parent.parent / "tools") / "a20"))
         spec = importlib.util.spec_from_loader(loader.name, loader)
         module = importlib.util.module_from_spec(spec)
         loader.exec_module(module)
-        inst = parse_instance(Path(__file__).resolve().parents[2] / "instances/m0sense-bl702-probe.toml")
+        inst = parse_instance(Path(__file__).resolve().parents[3] / "instances/m0sense-bl702-probe.toml")
         master, slave = pty.openpty()
         transport = None
         inst = replace(inst, target=replace(inst.target, boot_wait=0, boot_timeout="1s"))

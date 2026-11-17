@@ -5,9 +5,14 @@ Use build-fork-exit-probes.sh to build --probe (fork-matrix). Inputs are hashed
 before/after; images are disposable copies, and formal timing disables counters.
 --diag is for attribution only, never merge its timings with formal samples.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse, importlib.util, json, re, shlex, subprocess
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=Path(__file__).resolve().parents[3]
 spec=importlib.util.spec_from_file_location('kvm',ROOT/'tools/archive/bench-apk-kvm.py')
 kvm=importlib.util.module_from_spec(spec);spec.loader.exec_module(kvm)
 b=kvm.bench

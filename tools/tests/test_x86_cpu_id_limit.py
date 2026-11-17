@@ -1,8 +1,13 @@
 """All configured CPU IDs must use the cached GDT path, including CPUs 8..15."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess,tempfile,unittest
-from tools.tests.test_usb_hid_readiness import function
-ROOT=Path(__file__).resolve().parents[2]
+from tests.tools.tests.test_usb_hid_readiness import function
+ROOT=Path(__file__).resolve().parents[3]
 class CpuIdLimit(unittest.TestCase):
  def test_decoding_and_previous_eight_cpu_limit(self):
   source=(ROOT/'kernel/arch/x86_64/include/cpu.h').read_text();code=function(source,'x86_cpu_id_from_gdt_limit')

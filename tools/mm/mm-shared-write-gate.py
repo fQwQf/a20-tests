@@ -19,6 +19,11 @@ A missing marker for a shape fails the gate: the shape has to have actually run
 for its PASS to mean anything.
 """
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import argparse
 import os
 import shutil
@@ -48,7 +53,7 @@ VERIFY_SCRIPT = ("mm_shared_write_test verify\n"
 
 # How the repository boots each architecture under QEMU.  Two drives: the FAT32
 # image is the root filesystem, the ext4 one is the filesystem under test and
-# is mounted at /extra.  Copied from tools/fs/ext4_journal_gate.py so this gate
+# is mounted at /extra.  Copied from tests/tools/fs/ext4_journal_gate.py so this gate
 # needs no new machine knowledge.
 QEMU = {
     "riscv64": lambda k, f, e, a: [

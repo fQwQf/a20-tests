@@ -15,7 +15,7 @@
 #define _ABI_NATIVE_TYPES_H
 #define A20_FLAT_FILES_H
 #define A20_TASK_SPAWN_ARGS_V1_SIZE 72u
-#include "../../user/liba20rt/a20_types.h"
+#include "../../../user/liba20rt/a20_types.h"
 typedef struct task_t {
     int pid, pdeathsig;
     unsigned park_lock;

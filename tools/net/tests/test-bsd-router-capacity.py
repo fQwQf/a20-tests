@@ -4,6 +4,11 @@
 Build with NET_ROLE=router NET_STACK=bsd RAMFS_USER=1 RAMFS_NET_TESTS=1
 NR_CPUS=2. Pass --capacity when overriding the 4096-entry router default.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[2]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import importlib.util
 from pathlib import Path

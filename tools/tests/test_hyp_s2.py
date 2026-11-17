@@ -5,12 +5,17 @@ The real hyp_s2.c and public hypervisor headers are compiled unchanged. The
 fixture models a compact PFN map, frame references, metadata and locks; it does
 not emulate hardware TLBs or prove guest execution on either architecture.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 SHIMS = {
     "core/lock.h": r'''#pragma once
 #include "core/types.h"
@@ -103,7 +108,7 @@ class NativeStage2Test(unittest.TestCase):
                 "-fno-builtin", "-DARCH_HAS_PGTABLE_OPS=1", "-DCONFIG_64BIT=1",
                 "-I", str(tmp), "-I", str(ROOT / "kernel/include"),
                 str(ROOT / "kernel/hyp/hyp_s2.c"),
-                str(ROOT / "tools/tests/hyp_s2_host.c"), "-o", str(binary),
+                str(ROOT / "tests/tools/tests/hyp_s2_host.c"), "-o", str(binary),
             ], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             result = subprocess.run([str(binary)], capture_output=True, text=True)

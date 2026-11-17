@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Exercise production CPU-local slab array slow paths with IRQ reentry."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import os
 from pathlib import Path
@@ -10,12 +15,12 @@ import tempfile
 
 
 def main():
-    root = Path(__file__).resolve().parent.parent.parent
+    root = Path(__file__).resolve().parent.parent.parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=root / "kernel/mm/slab.c")
     args = parser.parse_args()
     source = args.source.read_text()
-    fixture = (root / "tools/tests/slab_cpu_window_fixture.c.in").read_text()
+    fixture = (root / "tests/tools/tests/slab_cpu_window_fixture.c.in").read_text()
     for name in ("kmalloc_flags", "kfree"):
         match = re.search(r"^void\s*\*?\s*" + name + r"\([^)]*\)\s*\{.*?^}\n", source, re.M | re.S)
         marker = "/* PRODUCTION_" + name + " */"

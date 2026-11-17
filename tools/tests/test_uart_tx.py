@@ -1,10 +1,15 @@
 """Exercise the production x86 UART burst policy against a bounded fake FIFO."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class UartTransmitTests(unittest.TestCase):
@@ -23,6 +28,8 @@ class UartTransmitTests(unittest.TestCase):
 #include <string.h>
 static char output[5000];
 static size_t used, fifo_depth, polls, bursts, waiting;
+/* This FIFO fixture models a present UART. */
+static int x86_uart_present(void) { return 1; }
 static uint8_t inb(uint16_t port) {
     if (port == 0x3fa) return fifo_depth == 16 ? 0xc0 : 0;
     assert(port == 0x3fd); polls++;

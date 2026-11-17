@@ -1,11 +1,16 @@
 """Production I2C registry references and HID workqueue teardown contract."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import re
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def run(code):
@@ -59,7 +64,7 @@ int main(void){
 
     def test_designware_checked_stop_and_partial_probe(self):
         strip = lambda text: re.sub(r'^#include.*\n', '', text, flags=re.M)
-        generated = (ROOT / 'tools/tests/dw_i2c_lifecycle_host.c').read_text()
+        generated = (ROOT / 'tests/tools/tests/dw_i2c_lifecycle_host.c').read_text()
         for marker, name in [('HEADER', 'kernel/include/drivers/i2c/i2c.h'),
                              ('REGISTRY', 'kernel/drivers/i2c/i2c-core.c'),
                              ('PRODUCTION', 'kernel/drivers/i2c/i2c-designware.c')]:
@@ -69,7 +74,7 @@ int main(void){
     def test_hid_teardown_keeps_context_until_worker_has_exited(self):
         source = (ROOT / 'kernel/drivers/hid/i2c-hid.c').read_text()
         strip = lambda text: re.sub(r'^#include.*\n', '', text, flags=re.M)
-        generated = (ROOT / 'tools/tests/i2c_hid_lifecycle_host.c').read_text()
+        generated = (ROOT / 'tests/tools/tests/i2c_hid_lifecycle_host.c').read_text()
         for marker, name in [('HEADER', 'kernel/include/drivers/i2c/i2c.h'),
                              ('REGISTRY', 'kernel/drivers/i2c/i2c-core.c')]:
             generated = generated.replace('/* ' + marker + ' */', strip((ROOT / name).read_text()))

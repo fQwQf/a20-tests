@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
 """Production runtime core/syscalls; hosted task/capability/usercopy/table adapters."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import hashlib
 import json
 from pathlib import Path
 import subprocess
-root = Path(__file__).resolve().parent.parent.parent
+root = Path(__file__).resolve().parent.parent.parent.parent
 out = root / '.kernel-build/cluster/native-runtime-unit'
 out.mkdir(parents=True, exist_ok=True)
 report = out / 'report.json'
 report.write_text(json.dumps(dict(passed=False))+'\n')
 sources = ['kernel/core/runtime.c', 'kernel/abi/native/sys_runtime.c',
-           'tools/tests/test_native_runtime.c']
-shim = 'tools/tests/native_runtime_shim.h'
+           'tests/tools/tests/test_native_runtime.c']
+shim = 'tests/tools/tests/native_runtime_shim.h'
 cases=[]
 for arch, cc, runner, extra in [('x86_64','gcc',[],[]),
     ('aarch64','aarch64-linux-gnu-gcc',['qemu-aarch64'],[]),
@@ -31,4 +36,4 @@ for arch, cc, runner, extra in [('x86_64','gcc',[],[]),
     print('PASS Native runtime:',arch,flush=True)
 report.write_text(json.dumps(dict(passed=True,cases=cases,
     evidence='production runtime core and syscall bodies; hosted task/capability/table/usercopy/hardware adapters',
-    sources={s:hashlib.sha256((root/s).read_bytes()).hexdigest() for s in sources+[shim,'tools/tests/native_task_object_shim.h','kernel/include/uapi/a20/runtime.h','kernel/include/core/runtime.h']}),indent=2)+'\n')
+    sources={s:hashlib.sha256((root/s).read_bytes()).hexdigest() for s in sources+[shim,'tests/tools/tests/native_task_object_shim.h','kernel/include/uapi/a20/runtime.h','kernel/include/core/runtime.h']}),indent=2)+'\n')

@@ -1,4 +1,9 @@
 """Block production IRQ handlers/EOI while synchronizing and unregistering."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
@@ -9,7 +14,7 @@ if __package__:
 else:
     from test_driver_workqueue import LOCK_STUB
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class DriverIrqSync(unittest.TestCase):
@@ -62,7 +67,7 @@ void *pfn_to_virt(pfn_t); uint64_t pfn_to_phys(pfn_t); pfn_t virt_to_pfn(const v
                 "-ffunction-sections", "-fdata-sections", "-Wl,--gc-sections",
                 "-I" + str(work), "-I" + str(ROOT / "kernel/include"),
                 "-I" + str(ROOT / "kernel"),
-                str(ROOT / "tools/tests/driver_irq_sync_host.c"), "-o", str(binary),
+                str(ROOT / "tests/tools/tests/driver_irq_sync_host.c"), "-o", str(binary),
             ], check=True)
             subprocess.run([str(binary)], check=True, timeout=15)
 

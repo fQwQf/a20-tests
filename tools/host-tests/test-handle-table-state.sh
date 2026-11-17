@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
 tmp_root=${HANDLE_TABLE_STATE_TEST_DIR:-${TMPDIR:-/tmp}}
 build_dir=$(mktemp -d "${tmp_root%/}/a20-handle-table-state.XXXXXX")
 trap 'rm -rf "$build_dir"' EXIT

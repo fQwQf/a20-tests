@@ -1,4 +1,9 @@
 """Offline -> quiesce -> drain -> remove -> devres using production C."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import os
 import subprocess
@@ -29,7 +34,7 @@ class DriverQuiesce(unittest.TestCase):
                 "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
                 "-DCONFIG_NR_CPUS=2", "-DCONFIG_DRIVER_LIFECYCLE_TEST", "-I" + str(work),
                 "-I" + str(ROOT / "kernel/include"), "-I" + str(ROOT / "kernel"),
-                str(ROOT / "tools/tests/driver_quiesce_host.c"),
+                str(ROOT / "tests/tools/tests/driver_quiesce_host.c"),
                 str(ROOT / "kernel/drivers/core/driver_core.c"),
                 str(ROOT / "kernel/drivers/core/driver_class.c"), str(ROOT / "kernel/drivers/core/driver_protocol.c"), "-o", str(binary),
                 str(ROOT / "kernel/firmware/node.c"),

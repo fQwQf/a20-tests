@@ -1,10 +1,15 @@
 """The lifecycle gate requires real program lines, SMP and clean shutdown."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import importlib.util
 from pathlib import Path
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("ext4_orphan_lifecycle_gate", ROOT / "tools/fs/ext4_orphan_lifecycle_gate.py")
+ROOT = Path(__file__).resolve().parents[3]
+spec = importlib.util.spec_from_file_location("ext4_orphan_lifecycle_gate", ROOT / "tests/tools/fs/ext4_orphan_lifecycle_gate.py")
 probe = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(probe)
 

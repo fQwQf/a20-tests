@@ -6,8 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 #define CONFIG_CLUSTER_PROFILE 1
-#include "../../kernel/cluster/transaction.h"
-#include "../../kernel/include/uapi/a20/cluster_snapshot.h"
+#include "../../../kernel/cluster/transaction.h"
+#include "../../../kernel/include/uapi/a20/cluster_snapshot.h"
 #define _CLX_INTERNAL_H
 #define A20_CLX_PROFILE_SERVER 3
 #define A20_CLX_PROFILE_MCU 1
@@ -96,8 +96,8 @@ static void a20_clx_fragment_retire(uint32_t hash, uint32_t seq,
     (void)seq;
     assert(!g_clx_lock && source == 22 && destination == 11);
 }
-#include "../../kernel/cluster/frame.c"
-#include "../../kernel/cluster/reliable.c"
+#include "../../../kernel/cluster/frame.c"
+#include "../../../kernel/cluster/reliable.c"
 static a20_node_id_t caller = {{0}};
 static uint32_t receive_kind(uint32_t txid, uint32_t slot,
                              uint64_t caller_epoch, int oneway) {

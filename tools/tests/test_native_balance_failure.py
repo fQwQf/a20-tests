@@ -4,12 +4,20 @@
 Hosted syscall adapters inject a file error; this is application synchronization
 coverage, not an OS boot or a file-backend acceptance test.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
-from test_pt_mcs_preempt_window import extract_function
+if __package__:
+    from .test_pt_mcs_preempt_window import extract_function
+else:
+    from test_pt_mcs_preempt_window import extract_function
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 PRELUDE = r'''
 #include <stdint.h>
 #include <assert.h>

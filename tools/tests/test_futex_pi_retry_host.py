@@ -3,6 +3,11 @@
 The tested futex_pi_acquire body is extracted verbatim from kernel/ipc/futex.c;
 only its kernel interactions are replaced with small stateful mocks.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import pathlib
 import shutil
 import subprocess
@@ -10,7 +15,7 @@ import tempfile
 import unittest
 
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 SOURCE = ROOT / "kernel/ipc/futex.c"
 
 

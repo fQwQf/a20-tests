@@ -1,4 +1,9 @@
 """Validate snapshot analysis against archived guest diagnostics and bad inputs."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import gzip
 import importlib.util
 import json
@@ -7,7 +12,7 @@ import subprocess
 import sys
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = ROOT / 'tools/bench/a20-perf-diff.py'
 spec = importlib.util.spec_from_file_location('perf_diff', SCRIPT)
 perf = importlib.util.module_from_spec(spec)
@@ -16,7 +21,7 @@ spec.loader.exec_module(perf)
 
 class PerfDiff(unittest.TestCase):
     def test_archived_fileio_windows(self):
-        archive_path = ROOT / 'docs/status/measurements/fileio-2026-10-22-data.json.gz'
+        archive_path = ROOT / 'docs/zh/status/measurements/fileio-2026-10-22-data.json.gz'
         if not archive_path.exists():
             self.skipTest("archived measurement data is not present in this checkout")
         with gzip.open(archive_path, 'rt') as stream:

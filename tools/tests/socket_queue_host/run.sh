@@ -63,7 +63,7 @@ inc=( -Ikernel/arch/x86_64/include -Ikernel/include -Ikernel \
 df -h / > "$out/disk.leased.txt" 2>&1
 
 gcc -std=gnu11 "${inc[@]}" -MM -MT socket_queue_harness \
-  kernel/net/socket/socket_queue.c tools/tests/socket_queue_host/harness.c \
+  kernel/net/socket/socket_queue.c tests/tools/tests/socket_queue_host/harness.c \
   > "$out/dependencies.mk" 2> "$out/dependencies.log"
 status=$?
 record_exit dependency-scan "$status"
@@ -73,7 +73,7 @@ awk '{ gsub(/\\/, ""); for (i = 1; i <= NF; i++) if ($i != "socket_queue_harness
 status=$?
 record_exit dependency-hashes "$status"
 if [[ $status -ne 0 ]]; then exit "$status"; fi
-sha256sum kernel/net/socket/socket_queue.rs tools/tests/socket_queue_host/run.sh \
+sha256sum kernel/net/socket/socket_queue.rs tests/tools/tests/socket_queue_host/run.sh \
   >> "$out/inputs.before.sha256"
 
 for sel in c rust; do
@@ -96,7 +96,7 @@ for sel in c rust; do
 
   run_stage "$sel-harness-compile" gcc -std=gnu11 -Wall -Wextra \
     -Wno-builtin-declaration-mismatch -ffunction-sections -fdata-sections \
-    "${inc[@]}" -c tools/tests/socket_queue_host/harness.c \
+    "${inc[@]}" -c tests/tools/tests/socket_queue_host/harness.c \
     -o "$out/harness_$sel.o"
   status=$?
   if [[ $status -ne 0 ]]; then exit "$status"; fi
@@ -117,10 +117,10 @@ run_stage compare cmp "$out/c-run.log" "$out/rust-run.log"
 status=$?
 df -h / > "$out/disk.after.txt" 2>&1
 sha256sum kernel/net/socket/socket_queue.c kernel/net/socket/socket_queue.rs \
-  tools/tests/socket_queue_host/harness.c tools/tests/socket_queue_host/run.sh \
+  tests/tools/tests/socket_queue_host/harness.c tests/tools/tests/socket_queue_host/run.sh \
   > "$out/owned-sources.after.sha256"
 gcc -std=gnu11 "${inc[@]}" -MM -MT socket_queue_harness \
-  kernel/net/socket/socket_queue.c tools/tests/socket_queue_host/harness.c \
+  kernel/net/socket/socket_queue.c tests/tools/tests/socket_queue_host/harness.c \
   > "$out/dependencies.after.mk" 2> "$out/dependencies.after.log"
 after_status=$?
 record_exit dependency-scan-after "$after_status"
@@ -130,7 +130,7 @@ awk '{ gsub(/\\/, ""); for (i = 1; i <= NF; i++) if ($i != "socket_queue_harness
 after_status=$?
 record_exit dependency-hashes-after "$after_status"
 if [[ $after_status -ne 0 ]]; then exit "$after_status"; fi
-sha256sum kernel/net/socket/socket_queue.rs tools/tests/socket_queue_host/run.sh \
+sha256sum kernel/net/socket/socket_queue.rs tests/tools/tests/socket_queue_host/run.sh \
   >> "$out/inputs.after.sha256"
 cmp "$out/inputs.before.sha256" "$out/inputs.after.sha256" \
   > "$out/input-stability.log" 2>&1

@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 # Evidence must land in a path the caller can keep; the default is the
 # gitignored build tree so a bare run works on any host.
 build_root=${FDTABLE_HOST_EVIDENCE_ROOT:-"$repo/.kernel-build/host-evidence/fdtable-state"}
@@ -9,11 +9,7 @@ run_dir="$build_root/fdtable-state/$(date -u +%Y%m%dT%H%M%SZ)-$$"
 BUILD_DIR="$run_dir/build"
 USER_BUILD_DIR="$run_dir/user"
 mkdir -p "$BUILD_DIR" "$USER_BUILD_DIR"
-common=$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)
-exec 9>"$common/parallel-rewrite/activity.lock"
-flock -s 9
-exec 8>"$common/parallel-rewrite/build-2.lock"
-flock -n 8 || exit 75
+# Each run has private output paths; no checkout-private coordinator is needed.
 
 mkdir -p "$run_dir/tmp"
 export TMPDIR="$run_dir/tmp"

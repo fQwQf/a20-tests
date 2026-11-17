@@ -1,5 +1,5 @@
 # Most smoke-* targets here are thin wrappers over `tools/a20 test
-# instances/*.toml` or `tools/smoke.py <case>`; both of those gate host
+# instances/*.toml` or `tests/tools/smoke.py <case>`; both of those gate host
 # resources through tools/cli/a20_resource.py before booting QEMU, so a full host
 # never turns into an OOM-kill lottery.  (A20_WAIT_TIMEOUT defaults to waiting
 # forever there; CI passes a bounded value.)  tools/mk/stm32.mk's
@@ -26,28 +26,28 @@ smoke-quickstart:
 	tools/a20 test smoke-quickstart
 
 smoke-ext4-truncate-rust:
-	$(PYTHON) tools/smoke.py smoke-ext4-truncate-rust
+	$(PYTHON) tests/tools/smoke.py smoke-ext4-truncate-rust
 
 smoke-ext4-truncate-rollback-rust:
-	$(PYTHON) tools/smoke.py smoke-ext4-truncate-rollback-rust
+	$(PYTHON) tests/tools/smoke.py smoke-ext4-truncate-rollback-rust
 
 smoke-keyring-rust:
-	$(PYTHON) tools/smoke.py smoke-keyring-rust
+	$(PYTHON) tests/tools/smoke.py smoke-keyring-rust
 
 smoke-keyring-c:
-	$(PYTHON) tools/smoke.py smoke-keyring-c
+	$(PYTHON) tests/tools/smoke.py smoke-keyring-c
 
 # Optional timing-only experiment; unlike smoke-keyring-*, this is not a
 # correctness gate and requires explicit C/Rust kernel and shared FAT paths.
 bench-keyring-selector:
-	tools/bench/keyring_selector_bench.sh
+	tests/tools/bench/keyring_selector_bench.sh
 
 # Optional timing-only experiment for mapping creation.  Boots the retained
 # C-reference kernel and the Rust kernel under the perf lease (activity
 # exclusive + qemu-1 exclusive) in the interleaved order C, R, R, C; not a
 # correctness gate and requires both build directories to exist.
 bench-mmap-selector:
-	$(PYTHON) tools/bench/bench-mmap-selector.py
+	$(PYTHON) tests/tools/bench/bench-mmap-selector.py
 
 check-a20-idl: user/svc/a20_services_idl.h
 	@$(PYTHON) tools/gensync.py a20-idl \
@@ -62,10 +62,10 @@ smoke-iommu-discovery:
 	tools/a20 test smoke-iommu-discovery
 
 smoke-iommu-udriver-isolation:
-	$(PYTHON) tools/smoke.py smoke-iommu-udriver-isolation
+	$(PYTHON) tests/tools/smoke.py smoke-iommu-udriver-isolation
 
 smoke-iommu-multidevice:
-	$(PYTHON) tools/smoke.py smoke-iommu-multidevice
+	$(PYTHON) tests/tools/smoke.py smoke-iommu-multidevice
 
 # Thin wrapper: the smoke definition lives in instances/smoke-loongarch64.toml.
 smoke-loongarch64:
@@ -85,7 +85,7 @@ smoke-uefi-x86_64:
 	  DRIVER_DEPLOYMENT=embedded smoke-uefi-x86_64-impl
 
 smoke-uefi-x86_64-impl: $(VBOX_X86_64_EFI)
-	$(PYTHON) tools/qemu/check_uefi_boot.py --efi $(VBOX_X86_64_EFI)
+	$(PYTHON) tests/tools/qemu/check_uefi_boot.py --efi $(VBOX_X86_64_EFI)
 
 # Port gate for the UEFI-only laptop / no-COM1 shape: GOP text console, PS/2
 # console input, embedded RAM shell and NVMe (the image is booted as an NVMe
@@ -93,7 +93,7 @@ smoke-uefi-x86_64-impl: $(VBOX_X86_64_EFI)
 .PHONY: smoke-laptop-shell
 smoke-laptop-shell:
 	tools/a20 package x86_64-laptop-shell -- -j$(shell nproc)
-	$(PYTHON) tools/qemu/check_laptop_uefi.py \
+	$(PYTHON) tests/tools/qemu/check_laptop_uefi.py \
 		--image build/x86_64-pc/a20os-laptop-shell.img
 
 # Prove the internal-ESP log fallback survives a power cut.  The copy has the
@@ -102,7 +102,7 @@ smoke-laptop-shell:
 .PHONY: smoke-laptop-esp-log
 smoke-laptop-esp-log:
 	tools/a20 package x86_64-laptop-shell -- -j$(shell nproc)
-	$(PYTHON) tools/qemu/check_laptop_esp_log.py \
+	$(PYTHON) tests/tools/qemu/check_laptop_esp_log.py \
 		--image build/x86_64-pc/a20os-laptop-shell.img
 
 # Default bare-metal gate: XFCE Wayland desktop on the retained GOP scanout,
@@ -112,16 +112,16 @@ smoke-laptop-esp-log:
 .PHONY: smoke-laptop-gui
 smoke-laptop-gui:
 	tools/a20 package x86_64-laptop-uefi -- -j$(shell nproc) PREBUILT_WORLD=1
-	$(PYTHON) tools/qemu/check_laptop_gui.py \
+	$(PYTHON) tests/tools/qemu/check_laptop_gui.py \
 		--image build/x86_64-pc/a20os-laptop-uefi.img
 
 smoke-x86-fp-preserve:
-	$(PYTHON) tools/smoke.py smoke-x86-fp-preserve
+	$(PYTHON) tests/tools/smoke.py smoke-x86-fp-preserve
 
 # Behavioral SMP gate: boot a NR_CPUS=2 BRINGUP kernel and require it to
 # complete bring-up and power off, exercising SMP init on real secondaries.
 smoke-smp-bringup:
-	$(PYTHON) tools/smoke.py smoke-smp-bringup
+	$(PYTHON) tests/tools/smoke.py smoke-smp-bringup
 
 # Thin wrapper: the smoke definition lives in instances/smoke-arm32.toml.
 smoke-arm32:
@@ -132,7 +132,7 @@ smoke-riscv32:
 	tools/a20 test smoke-riscv32
 
 smoke-arch-mmu-matrix:
-	@$(PYTHON) tools/smoke.py arch-mmu-matrix \
+	@$(PYTHON) tests/tools/smoke.py arch-mmu-matrix \
 		--input-delay "$(SMOKE_INPUT_DELAY)" \
 		--timeout "$(SMOKE_TIMEOUT)"
 # Thin wrapper: the smoke definition lives in instances/smoke-abi-linux.toml.
@@ -144,25 +144,25 @@ smoke-net-iface:
 
 .PHONY: smoke-security-release
 smoke-security-release:
-	$(PYTHON) tools/smoke.py smoke-security-release
+	$(PYTHON) tests/tools/smoke.py smoke-security-release
 
 smoke-envelope:
-	$(PYTHON) tools/smoke.py smoke-envelope
+	$(PYTHON) tests/tools/smoke.py smoke-envelope
 
 smoke-envelope-pilot:
-	$(PYTHON) tools/smoke.py smoke-envelope-pilot
+	$(PYTHON) tests/tools/smoke.py smoke-envelope-pilot
 
 smoke-envelope-bench:
-	$(PYTHON) tools/smoke.py smoke-envelope-bench
+	$(PYTHON) tests/tools/smoke.py smoke-envelope-bench
 
 smoke-envelope-corpus:
-	$(PYTHON) tools/smoke.py smoke-envelope-corpus
+	$(PYTHON) tests/tools/smoke.py smoke-envelope-corpus
 
 smoke-a20-channel:
-	$(PYTHON) tools/smoke.py smoke-a20-channel
+	$(PYTHON) tests/tools/smoke.py smoke-a20-channel
 
 smoke-ptrace:
-	$(PYTHON) tools/smoke.py smoke-ptrace
+	$(PYTHON) tests/tools/smoke.py smoke-ptrace
 
 smoke-netfilter:
 	$(MAKE) ARCH=riscv64 ABI=linux BRINGUP=0 dev-build
@@ -446,199 +446,199 @@ smoke-ct-capacity:
 	fi
 
 smoke-network-suite:
-	$(PYTHON) tools/smoke.py smoke-network-suite
+	$(PYTHON) tests/tools/smoke.py smoke-network-suite
 
 # The same suite on two CPUs.  It is still a loopback suite; the real-netif
 # coverage is smoke-net-tcp-lanes / smoke-net-lanes-hostfwd and the NAT gates.
 # This variant exists so the socket, timer and bottom-half paths execute with
 # concurrent CPUs and the SMP marker is asserted, not assumed.
 smoke-network-suite-smp2:
-	$(PYTHON) tools/smoke.py smoke-network-suite-smp2
+	$(PYTHON) tests/tools/smoke.py smoke-network-suite-smp2
 
 # Exercises TCP options on a real lwIP LISTEN pcb (fast mode uses a different
 # socket implementation and cannot validate the listener's compact layout).
 smoke-netopt-lwip:
-	$(PYTHON) tools/smoke.py smoke-netopt-lwip
+	$(PYTHON) tests/tools/smoke.py smoke-netopt-lwip
 
 # netctl only inspects local kernel state; it never accepts an inbound
 # connection, so it must not depend on a free host port 5555.  That is now
-# baked into the case argv in tools/smoke_cases.py (no hostfwd token), so the
+# baked into the case argv in tests/tools/smoke_cases.py (no hostfwd token), so the
 # old `NET_HOSTFWD=` target-specific override has nothing left to do.
 smoke-netctl:
-	$(PYTHON) tools/smoke.py smoke-netctl
+	$(PYTHON) tests/tools/smoke.py smoke-netctl
 smoke-network-suite-aarch64:
-	$(PYTHON) tools/smoke.py smoke-network-suite-aarch64
+	$(PYTHON) tests/tools/smoke.py smoke-network-suite-aarch64
 
 smoke-proc-a20:
-	$(PYTHON) tools/smoke.py smoke-proc-a20
+	$(PYTHON) tests/tools/smoke.py smoke-proc-a20
 
 smoke-proc-stress:
-	$(PYTHON) tools/smoke.py smoke-proc-stress
+	$(PYTHON) tests/tools/smoke.py smoke-proc-stress
 
 # Same workload as smoke-proc-stress on two CPUs, with its own log.  Process
 # exit, wait and thread-group teardown take cross-CPU paths that NR_CPUS=1
 # never reaches; the single-CPU target above keeps its own semantics.
 smoke-proc-stress-smp2:
-	$(PYTHON) tools/smoke.py smoke-proc-stress-smp2
+	$(PYTHON) tests/tools/smoke.py smoke-proc-stress-smp2
 
 smoke-procfs-stress:
-	$(PYTHON) tools/smoke.py smoke-procfs-stress
+	$(PYTHON) tests/tools/smoke.py smoke-procfs-stress
 
 smoke-mm-stress:
-	$(PYTHON) tools/smoke.py smoke-mm-stress
+	$(PYTHON) tests/tools/smoke.py smoke-mm-stress
 
 smoke-mm-vma-region-rust:
-	$(PYTHON) tools/smoke.py smoke-mm-vma-region-rust
+	$(PYTHON) tests/tools/smoke.py smoke-mm-vma-region-rust
 
 smoke-mm-vma-region-split-fail-rust:
-	$(PYTHON) tools/smoke.py smoke-mm-vma-region-split-fail-rust
+	$(PYTHON) tests/tools/smoke.py smoke-mm-vma-region-split-fail-rust
 
 # Compare C and Rust usercopy ownership with identical partial-copy, pathname,
 # and exec-argument string boundary checks.
 smoke-mm-usercopy-contract-c:
-	$(PYTHON) tools/smoke.py smoke-mm-usercopy-contract-c
+	$(PYTHON) tests/tools/smoke.py smoke-mm-usercopy-contract-c
 
 smoke-mm-usercopy-contract-rust:
-	$(PYTHON) tools/smoke.py smoke-mm-usercopy-contract-rust
+	$(PYTHON) tests/tools/smoke.py smoke-mm-usercopy-contract-rust
 
 smoke-mm-process-vm-exec-cow-rust:
-	$(PYTHON) tools/smoke.py smoke-mm-process-vm-exec-cow-rust
+	$(PYTHON) tests/tools/smoke.py smoke-mm-process-vm-exec-cow-rust
 
 # ELF loader/exec gates under the Rust decision core: dynamic exec, nested
 # shell exec, auxv audit, and the W^X-deny workload.
 smoke-elf-exec-rust:
-	$(PYTHON) tools/smoke.py smoke-elf-exec-rust
+	$(PYTHON) tests/tools/smoke.py smoke-elf-exec-rust
 
 smoke-nommu-exec:
-	$(PYTHON) tools/smoke.py smoke-nommu-exec
+	$(PYTHON) tests/tools/smoke.py smoke-nommu-exec
 
 # The AArch64 half of the same gate.  The case has been in the table all along;
 # without this target check-smoke-cases reported it as unreachable, so nothing
 # ran it and the AArch64 exec path had no gate at all.
 smoke-elf-exec-aarch64:
-	$(PYTHON) tools/smoke.py smoke-elf-exec-aarch64
+	$(PYTHON) tests/tools/smoke.py smoke-elf-exec-aarch64
 
 smoke-elf-exec-wx-rust:
-	$(PYTHON) tools/smoke.py smoke-elf-exec-wx-rust
+	$(PYTHON) tests/tools/smoke.py smoke-elf-exec-wx-rust
 
 # kexec_load staging/validation on the real guest call path.
 smoke-elf-kexec-rust:
-	$(PYTHON) tools/smoke.py smoke-elf-kexec-rust
+	$(PYTHON) tests/tools/smoke.py smoke-elf-kexec-rust
 
 smoke-kexec-handoff:
-	$(PYTHON) tools/smoke.py smoke-kexec-handoff
+	$(PYTHON) tests/tools/smoke.py smoke-kexec-handoff
 
 smoke-kexec-handoff-native-smp2:
-	$(PYTHON) tools/smoke.py smoke-kexec-handoff-native-smp2
+	$(PYTHON) tests/tools/smoke.py smoke-kexec-handoff-native-smp2
 
 smoke-kexec-handoff-x86_64:
-	$(PYTHON) tools/smoke.py smoke-kexec-handoff-x86_64
+	$(PYTHON) tests/tools/smoke.py smoke-kexec-handoff-x86_64
 
 smoke-kexec-handoff-aarch64:
-	$(PYTHON) tools/smoke.py smoke-kexec-handoff-aarch64
+	$(PYTHON) tests/tools/smoke.py smoke-kexec-handoff-aarch64
 
 smoke-kexec-handoff-loongarch64:
-	$(PYTHON) tools/smoke.py smoke-kexec-handoff-loongarch64
+	$(PYTHON) tests/tools/smoke.py smoke-kexec-handoff-loongarch64
 
 smoke-kexec-handoff-riscv32:
-	$(PYTHON) tools/smoke.py smoke-kexec-handoff-riscv32
+	$(PYTHON) tests/tools/smoke.py smoke-kexec-handoff-riscv32
 
 smoke-kexec-handoff-arm32:
-	$(PYTHON) tools/smoke.py smoke-kexec-handoff-arm32
+	$(PYTHON) tests/tools/smoke.py smoke-kexec-handoff-arm32
 
 smoke-kexec-svc-checkpoint:
-	$(PYTHON) tools/smoke.py smoke-kexec-svc-checkpoint
+	$(PYTHON) tests/tools/smoke.py smoke-kexec-svc-checkpoint
 
 # Per-phase exec-replacement rollback (test profile with fault injection).
 smoke-elf-exec-fault:
-	$(PYTHON) tools/smoke.py smoke-elf-exec-fault
+	$(PYTHON) tests/tools/smoke.py smoke-elf-exec-fault
 
 # Focused real page-table/fault/accounting contract for MREMAP_DONTUNMAP.
 smoke-mm-dontunmap:
-	$(PYTHON) tools/smoke.py smoke-mm-dontunmap
+	$(PYTHON) tests/tools/smoke.py smoke-mm-dontunmap
 
 # Focused DONTUNMAP source-refault contract on AArch64 Linux and Native.
 smoke-mm-dontunmap-aarch64-both-focused:
-	$(PYTHON) tools/smoke.py smoke-mm-dontunmap-aarch64-both-focused
+	$(PYTHON) tests/tools/smoke.py smoke-mm-dontunmap-aarch64-both-focused
 
 # Aggregate AArch64 acceptance: focused DONTUNMAP plus the full existing
 # file-backed/MM suite. Keep huge-fork-child and all other existing checks.
 smoke-mm-dontunmap-aarch64-both:
-	$(PYTHON) tools/smoke.py smoke-mm-dontunmap-aarch64-both
+	$(PYTHON) tests/tools/smoke.py smoke-mm-dontunmap-aarch64-both
 
 # Deterministic partial destination-map failure and rollback probe; this image
 # alone enables CONFIG_MM_DONTUNMAP_TEST_FAIL_AFTER_FIRST_MAP.
 smoke-mm-dontunmap-rollback-leaf1:
-	$(PYTHON) tools/smoke.py smoke-mm-dontunmap-rollback-leaf1
+	$(PYTHON) tests/tools/smoke.py smoke-mm-dontunmap-rollback-leaf1
 
 smoke-mm-dontunmap-rollback-leaf2:
-	$(PYTHON) tools/smoke.py smoke-mm-dontunmap-rollback-leaf2
+	$(PYTHON) tests/tools/smoke.py smoke-mm-dontunmap-rollback-leaf2
 
 # Same injected failure over a MAP_SHARED file mapping, where rollback also
 # has to return the destination's page-cache references.
 smoke-mm-dontunmap-shared-rollback:
-	$(PYTHON) tools/smoke.py smoke-mm-dontunmap-shared-rollback
+	$(PYTHON) tests/tools/smoke.py smoke-mm-dontunmap-shared-rollback
 
 # MM-02: concurrent readers racing munmap of the very pages they touch, on an
 # 8-CPU guest, so the TLB teardown and the frame release are actually contended.
 smoke-mm-tlb-teardown:
-	$(PYTHON) tools/smoke.py smoke-mm-tlb-teardown
+	$(PYTHON) tests/tools/smoke.py smoke-mm-tlb-teardown
 
 # MM-01: the DONTUNMAP transaction racing readers that hold live translations
 # on the range it is moving.
 smoke-mm-dontunmap-race:
-	$(PYTHON) tools/smoke.py smoke-mm-dontunmap-race
+	$(PYTHON) tests/tools/smoke.py smoke-mm-dontunmap-race
 
 # Rust ownership/drop path after a destination leaf has been copied.
 smoke-mm-dontunmap-rollback-leaf1-rust:
-	$(PYTHON) tools/smoke.py smoke-mm-dontunmap-rollback-leaf1-rust
+	$(PYTHON) tests/tools/smoke.py smoke-mm-dontunmap-rollback-leaf1-rust
 
 smoke-mm-dontunmap-split-fail-1:
-	$(PYTHON) tools/smoke.py smoke-mm-dontunmap-split-fail-1
+	$(PYTHON) tests/tools/smoke.py smoke-mm-dontunmap-split-fail-1
 
 smoke-mm-dontunmap-split-fail-2:
-	$(PYTHON) tools/smoke.py smoke-mm-dontunmap-split-fail-2
+	$(PYTHON) tests/tools/smoke.py smoke-mm-dontunmap-split-fail-2
 
 smoke-mm-dontunmap-split-noop-3:
-	$(PYTHON) tools/smoke.py smoke-mm-dontunmap-split-noop-3
+	$(PYTHON) tests/tools/smoke.py smoke-mm-dontunmap-split-noop-3
 
 smoke-mm-dontunmap-split-noop-4:
-	$(PYTHON) tools/smoke.py smoke-mm-dontunmap-split-noop-4
+	$(PYTHON) tests/tools/smoke.py smoke-mm-dontunmap-split-noop-4
 
 smoke-mm-dontunmap-split-fail-5:
-	$(PYTHON) tools/smoke.py smoke-mm-dontunmap-split-fail-5
+	$(PYTHON) tests/tools/smoke.py smoke-mm-dontunmap-split-fail-5
 
 smoke-mm-dontunmap-split-fail-6:
-	$(PYTHON) tools/smoke.py smoke-mm-dontunmap-split-fail-6
+	$(PYTHON) tests/tools/smoke.py smoke-mm-dontunmap-split-fail-6
 
 # Preserve RV64 caller-saved t0 across a real supervisor timer trap.
 smoke-rv64-trap-t0:
-	$(PYTHON) tools/smoke.py smoke-rv64-trap-t0
+	$(PYTHON) tests/tools/smoke.py smoke-rv64-trap-t0
 
 smoke-rv64-sched-park-yield:
-	$(PYTHON) tools/smoke.py smoke-rv64-sched-park-yield
+	$(PYTHON) tests/tools/smoke.py smoke-rv64-sched-park-yield
 
 # Drives an address space past MM_SEG_INDEX_CAPACITY so mm_seg_find()'s
-# list-walk fallback executes.  See the case in tools/smoke_cases.py for why
+# list-walk fallback executes.  See the case in tests/tools/smoke_cases.py for why
 # this needed its own gate rather than a phase of smoke-mm-stress.
 smoke-mm-seg-index-overflow:
-	$(PYTHON) tools/smoke.py smoke-mm-seg-index-overflow
+	$(PYTHON) tests/tools/smoke.py smoke-mm-seg-index-overflow
 
 # Regression gate for the V8/Node.js hint-fallback fix: mmap with a
 # hint above USER_VA_LIMIT must fall back, not fail with ENOMEM.
 smoke-hyp-selftest:
-	$(PYTHON) tools/smoke.py smoke-hyp-selftest
+	$(PYTHON) tests/tools/smoke.py smoke-hyp-selftest
 
 # The FDT must reject a QEMU CPU with H disabled before any H CSR/opcode runs.
 smoke-hyp-no-h:
-	$(PYTHON) tools/smoke.py smoke-hyp-no-h
+	$(PYTHON) tests/tools/smoke.py smoke-hyp-no-h
 
 # End-to-end vcpu slice gate: a user program creates a VM, loads a
 # hand-encoded guest into it, runs it, and the guest must exit through the SBI
 # shutdown call with its console output visible.  Needs -cpu rv64,h=true, which
 # the case argv carries.
 smoke-hyp-vcpu:
-	$(PYTHON) tools/smoke.py smoke-hyp-vcpu
+	$(PYTHON) tests/tools/smoke.py smoke-hyp-vcpu
 
 # Host keystrokes -> guest UART -> host console: `hyp_test echo` runs a guest
 # that polls the modelled 16550's LSR, pops RBR and writes the byte back out
@@ -646,14 +646,14 @@ smoke-hyp-vcpu:
 # sendline_seq rather than sendline, because each step's input depends on the
 # previous step having reached a particular point.
 smoke-hyp-console-p0:
-	$(PYTHON) tools/smoke.py smoke-hyp-console-p0
+	$(PYTHON) tests/tools/smoke.py smoke-hyp-console-p0
 
 # A20OS as a guest: /hyp_boot boots the kernel carried on the image as
 # /boot/guest-kernel.elf and the gate passes when the guest's own banner was
 # seen on the guest console.  Needs -cpu rv64,h=true, which the case argv
 # carries, and 300s, because every guest access traps through the host.
 smoke-hyp-a20os:
-	$(PYTHON) tools/smoke.py smoke-hyp-a20os
+	$(PYTHON) tests/tools/smoke.py smoke-hyp-a20os
 
 # /hypvm is that boot with its parameters on the command line.  Two gates,
 # one QEMU boot each: smoke-hyp-vm runs it on hyp_boot's defaults,
@@ -662,19 +662,19 @@ smoke-hyp-a20os:
 # other than 128 MiB is where a fixed DTB GPA lands inside the guest image.
 # They are two boots rather than two shell lines in one because a second guest
 # boot in the same host session does not come back (see the case comment in
-# tools/smoke_cases.py).  Both need -cpu rv64,h=true (carried by the case argv)
+# tests/tools/smoke_cases.py).  Both need -cpu rv64,h=true (carried by the case argv)
 # and 300s each, for smoke-hyp-a20os's reason.
 smoke-hyp-vm:
-	$(PYTHON) tools/smoke.py smoke-hyp-vm
+	$(PYTHON) tests/tools/smoke.py smoke-hyp-vm
 
 smoke-hyp-vm-96:
-	$(PYTHON) tools/smoke.py smoke-hyp-vm-96
+	$(PYTHON) tests/tools/smoke.py smoke-hyp-vm-96
 
 # The console round trip end to end: the RAMFS_USER=1 guest kernel, booted with
 # no block device behind the stage-2, plus a non-zero rx_bytes on the trailing
 # HYPVM line.  300s like the other two hypvm gates.
 smoke-hyp-console:
-	$(PYTHON) tools/smoke.py smoke-hyp-console
+	$(PYTHON) tests/tools/smoke.py smoke-hyp-console
 
 # The acceptance gate for "the guest reaches a shell you can type into": the
 # RAMFS_USER=1 guest must reach its mksh prompt, execute `echo AAAABBBBCCCC`
@@ -687,38 +687,38 @@ smoke-hyp-console:
 # sendline_seq, not sendline: each line's input depends on the previous step
 # having reached a particular point.  300s like the other hypvm gates.
 smoke-hyp-shell:
-	$(PYTHON) tools/smoke.py smoke-hyp-shell
+	$(PYTHON) tests/tools/smoke.py smoke-hyp-shell
 
 smoke-mmprobe:
-	$(PYTHON) tools/smoke.py smoke-mmprobe
+	$(PYTHON) tests/tools/smoke.py smoke-mmprobe
 
 smoke-oom-stress:
-	$(PYTHON) tools/smoke.py smoke-oom-stress
+	$(PYTHON) tests/tools/smoke.py smoke-oom-stress
 
 # Swap runtime gate: swap_test binds a ramfs-backed loop device, then runs
 # mkswap -> swapon -> duplicate-swapon(EBUSY) -> swapoff, asserting
 # /proc/swaps and sysinfo totalswap transitions along the way.
 smoke-swap:
-	$(PYTHON) tools/smoke.py smoke-swap
+	$(PYTHON) tests/tools/smoke.py smoke-swap
 
 .PHONY: smoke-swap-aarch64 smoke-swap-smp4 smoke-swap-aarch64-smp4
 smoke-swap-aarch64:
-	$(PYTHON) tools/smoke.py smoke-swap-aarch64
+	$(PYTHON) tests/tools/smoke.py smoke-swap-aarch64
 
 smoke-swap-smp4:
-	$(PYTHON) tools/smoke.py smoke-swap-smp4
+	$(PYTHON) tests/tools/smoke.py smoke-swap-smp4
 
 smoke-swap-aarch64-smp4:
-	$(PYTHON) tools/smoke.py smoke-swap-aarch64-smp4
+	$(PYTHON) tests/tools/smoke.py smoke-swap-aarch64-smp4
 
 smoke-mm-fork-exec-race:
-	$(PYTHON) tools/smoke.py smoke-mm-fork-exec-race
+	$(PYTHON) tests/tools/smoke.py smoke-mm-fork-exec-race
 
 # Page-table cursor race/audit gate.  Boots with a20.anonprov so wide cursors
 # actually get created; see the case comment in smoke_cases.py for what a PASS
 # does and does not prove.
 smoke-mm-pt-race:
-	$(PYTHON) tools/smoke.py smoke-mm-pt-race
+	$(PYTHON) tests/tools/smoke.py smoke-mm-pt-race
 
 # Real-software gate: boots the mmtest distro world and runs git, vim, gcc,
 # python and nodejs inside it, then requires the shutdown-time [MM-ASM] audit
@@ -730,12 +730,12 @@ smoke-mm-pt-race:
 # diverged while they ran) are both properties a syscall-level smoke test is
 # blind to by construction.  It is slow -- a full image build plus a ~3 min
 # boot -- so it is its own target rather than part of the default check set;
-# see docs/testing-gates.md for why that trade is deliberate.
+# see docs/zh/testing-gates.md for why that trade is deliberate.
 smoke-mm-software:
-	$(PYTHON) tools/mm/mmtest_gate.py
+	$(PYTHON) tests/tools/mm/mmtest_gate.py
 
 smoke-vfs-stress:
-	$(PYTHON) tools/smoke.py smoke-vfs-stress
+	$(PYTHON) tests/tools/smoke.py smoke-vfs-stress
 	@# The guest creates, unlinks and rmdirs on this ext4 image, which has no
 	@# journal: nothing replays for it, so the driver's own reclamation is all
 	@# there is.  A rmdir whose directory inode is never freed leaves an
@@ -745,16 +745,16 @@ smoke-vfs-stress:
 		e2fsck -fn $(RV64_LINUX_DEV_DIR)/ext4.img; exit 1; }
 
 smoke-lfs:
-	$(PYTHON) tools/smoke.py smoke-lfs
+	$(PYTHON) tests/tools/smoke.py smoke-lfs
 
 smoke-pivot-root:
-	$(PYTHON) tools/smoke.py smoke-pivot-root
+	$(PYTHON) tests/tools/smoke.py smoke-pivot-root
 
 smoke-vfs-stress-smp2:
-	$(PYTHON) tools/smoke.py smoke-vfs-stress-smp2
+	$(PYTHON) tests/tools/smoke.py smoke-vfs-stress-smp2
 
 smoke-vfs-stress-smp8:
-	$(PYTHON) tools/smoke.py smoke-vfs-stress-smp8
+	$(PYTHON) tests/tools/smoke.py smoke-vfs-stress-smp8
 
 # Legacy (v1/v2) JBD2 journal: a clean image may be mounted read-only through
 # the explicit downgrade, a writable mount must be refused, and writes through
@@ -762,7 +762,7 @@ smoke-vfs-stress-smp8:
 smoke-ext4-legacy-journal:
 	$(MAKE) ARCH=riscv64 ABI=linux BRINGUP=0 dev-build $(RV64_LINUX_DEV_DIR)/ext4-journal-legacy.img
 	@mkdir -p $(SMOKE_LOG_DIR)
-	$(PYTHON) tools/fs/ext4_legacy_journal_gate.py \
+	$(PYTHON) tests/tools/fs/ext4_legacy_journal_gate.py \
 		--build-dir "$(RV64_LINUX_DEV_DIR)" --log-dir "$(SMOKE_LOG_DIR)" \
 		--delay $(SMOKE_INPUT_DELAY_EXT4) --timeout $(SMOKE_TIMEOUT_EXT4)
 
@@ -772,7 +772,7 @@ smoke-ext4-xattr:
 	$(MAKE) ARCH=riscv64 ABI=linux BRINGUP=0 dev-build
 	$(MAKE) -s ARCH=riscv64 ABI=linux BRINGUP=0 $(RV64_LINUX_DEV_DIR)/ext4.img
 	@mkdir -p $(SMOKE_LOG_DIR)
-	$(PYTHON) tools/fs/ext4_xattr_gate.py \
+	$(PYTHON) tests/tools/fs/ext4_xattr_gate.py \
 		--build-dir "$(RV64_LINUX_DEV_DIR)" --log-dir "$(SMOKE_LOG_DIR)" \
 		--delay $(SMOKE_INPUT_DELAY_EXT4) --timeout $(SMOKE_TIMEOUT_EXT4)
 
@@ -783,7 +783,7 @@ smoke-ext4-recovery:
 	$(MAKE) ARCH=riscv64 ABI=linux BRINGUP=0 dev-build
 	$(MAKE) -s ARCH=riscv64 ABI=linux BRINGUP=0 $(RV64_LINUX_DEV_DIR)/ext4.img
 	@mkdir -p $(SMOKE_LOG_DIR)
-	$(PYTHON) tools/fs/ext4_unjournaled_recovery_gate.py \
+	$(PYTHON) tests/tools/fs/ext4_unjournaled_recovery_gate.py \
 		--build-dir "$(RV64_LINUX_DEV_DIR)" --log-dir "$(SMOKE_LOG_DIR)" \
 		--delay $(SMOKE_INPUT_DELAY_EXT4) --timeout $(SMOKE_TIMEOUT_EXT4)
 
@@ -901,10 +901,8 @@ smoke-fsync-durability:
 # registered handler nothing may take the fallback, so a non-zero value would
 # mean the two paths disagree about which one is live.
 #
-# The counters are read AFTER the test, because /proc/a20/perf is dormant until
-# its first read (a20_perf_format() enables collection on entry), and the
-# first cat only arms it.  The pre-test cat is what makes the second read a
-# real measurement rather than a snapshot of a counter nobody was counting.
+# Explicit start precedes the workload; stop freezes the final snapshot.
+# Reading /proc/a20/perf does not arm collection.
 #
 # Honest scope: this is one controller, one port, one command slot, under TCG.
 # It says the completion interrupt is delivered and consumed on QEMU's model
@@ -919,9 +917,9 @@ smoke-fsync-durability:
 # the comment on print-build-dir in the Makefile).
 X86_64_DEV_BUILD_DIR = $(shell $(MAKE) --no-print-directory ARCH=x86_64 print-build-dir)
 AHCI_X86_64_BUILD_DIR = $(X86_64_DEV_BUILD_DIR)
-# The explicit a20_resource.py call is HOST_RESOURCE_GATE_CONTRACT (docs/testing-gates.md):
+# The explicit a20_resource.py call is HOST_RESOURCE_GATE_CONTRACT (docs/zh/testing-gates.md):
 # this target launches QEMU itself rather than going through tools/a20 test or
-# tools/smoke.py, so it has to ask for the gate itself.  -m/-c must match the
+# tests/tools/smoke.py, so it has to ask for the gate itself.  -m/-c must match the
 # -m/-smp below, or the preflight is protecting a different launch.
 smoke-ahci-ich9: NET_HOSTFWD=
 smoke-ahci-ich9:
@@ -932,9 +930,9 @@ smoke-ahci-ich9:
 	log="$(SMOKE_LOG_DIR)/ahci-ich9-x86_64.log"; \
 	status=0; \
 	{ sleep $(SMOKE_INPUT_DELAY_AHCI); \
-	  printf 'cat /proc/a20/perf\n'; \
+	  printf 'echo stop > /proc/a20/perf\necho start > /proc/a20/perf\ncat /proc/a20/perf\n'; \
 	  printf 'fsync_durability_test\n'; \
-	  printf 'cat /proc/a20/perf\n'; \
+	  printf 'echo stop > /proc/a20/perf\ncat /proc/a20/perf\n'; \
 	  printf 'poweroff\n'; } | \
 	$(TIMEOUT) $(SMOKE_TIMEOUT_AHCI) qemu-system-x86_64 \
 		-machine q35 -m 1G -nographic -smp 1 -no-reboot \
@@ -1001,51 +999,51 @@ smoke-sysv-ipc-abi:
 	fi
 
 smoke-vfs-edge:
-	$(PYTHON) tools/smoke.py smoke-vfs-edge
+	$(PYTHON) tests/tools/smoke.py smoke-vfs-edge
 
 smoke-io-event:
-	$(PYTHON) tools/smoke.py smoke-io-event
+	$(PYTHON) tests/tools/smoke.py smoke-io-event
 
 smoke-syscall-ext:
-	$(PYTHON) tools/smoke.py smoke-syscall-ext
+	$(PYTHON) tests/tools/smoke.py smoke-syscall-ext
 
 smoke-syscall-ext-smp2:
-	$(PYTHON) tools/smoke.py smoke-syscall-ext-smp2
+	$(PYTHON) tests/tools/smoke.py smoke-syscall-ext-smp2
 
 smoke-sched-stress:
-	$(PYTHON) tools/smoke.py smoke-sched-stress
+	$(PYTHON) tests/tools/smoke.py smoke-sched-stress
 
 # Trap-storm diagnostic: the TRAP_STORM_TEST build injects a repaired-but-
 # re-trapping page fault so the detector must record it and SIGKILL the task
 # without disturbing an unrelated worker or ordinary demand/COW traffic.
 smoke-trap-storm:
-	$(PYTHON) tools/smoke.py smoke-trap-storm
+	$(PYTHON) tests/tools/smoke.py smoke-trap-storm
 
 # Task identity and lifecycle on two CPUs: fork/vfork, clone/settid and
 # thread-group exit, wait/stop, partial clone-publication rollback, and PID
 # reuse/reclaim, all with their own log.
 smoke-proc-lifecycle-smp2:
-	$(PYTHON) tools/smoke.py smoke-proc-lifecycle-smp2
+	$(PYTHON) tests/tools/smoke.py smoke-proc-lifecycle-smp2
 
 # Concurrent VFS workload on four CPUs: same-directory create/write/rename/
 # unlink plus a private ramfs mount cycle per worker, with a seeded schedule
 # the parent replays to check the workers' reported counts.
 smoke-vfs-concurrency-smp4:
-	$(PYTHON) tools/smoke.py smoke-vfs-concurrency-smp4
+	$(PYTHON) tests/tools/smoke.py smoke-vfs-concurrency-smp4
 
 # Futex word COW window: the test build skips one COW resolution so the locked
 # re-validation must reject and retry; the guest checks the write stayed out of
 # the frame a forked child shares.
 smoke-futex-cow-window:
-	$(PYTHON) tools/smoke.py smoke-futex-cow-window
+	$(PYTHON) tests/tools/smoke.py smoke-futex-cow-window
 
 # Ordinary-task bounded progress: a 256 MiB page-cache read as the long kernel
 # path, a 10 kHz interval timer as the interrupt storm, and a normal-priority
 # task whose wakeup lateness is asserted and printed as a distribution.
 smoke-bounded-progress:
-	$(PYTHON) tools/smoke.py smoke-bounded-progress
+	$(PYTHON) tests/tools/smoke.py smoke-bounded-progress
 smoke-bounded-progress-smp2:
-	$(PYTHON) tools/smoke.py smoke-bounded-progress-smp2
+	$(PYTHON) tests/tools/smoke.py smoke-bounded-progress-smp2
 
 # Read real IRQ/poll counters through QMP while no task reads the terminal.
 # The image is snapshotted by the checker; private user outputs keep these
@@ -1059,7 +1057,7 @@ _smoke-uart-ctrl-c:
 	$(MAKE) ARCH=riscv64 ABI=linux BRINGUP=0 \
 		USER_BUILD_DIR=$(abspath build/uart-ctrl-c-user) dev-build
 	@bdir=$$($(MAKE) --no-print-directory ARCH=riscv64 ABI=linux BRINGUP=0 print-build-dir); \
-	$(PYTHON) tools/qemu/check_uart_ctrl_c.py --kernel "$$bdir/kernel.elf" \
+	$(PYTHON) tests/tools/qemu/check_uart_ctrl_c.py --kernel "$$bdir/kernel.elf" \
 		--image "$$bdir/fat32.img" --smp $(NR_CPUS) \
 		--output build/uart-ctrl-c-smp$(NR_CPUS)
 
@@ -1067,123 +1065,123 @@ _smoke-uart-ctrl-c:
 # placement, migration and cross-CPU wakeups only run with more than one CPU;
 # the single-CPU target above keeps its own semantics.
 smoke-sched-stress-smp2:
-	$(PYTHON) tools/smoke.py smoke-sched-stress-smp2
+	$(PYTHON) tests/tools/smoke.py smoke-sched-stress-smp2
 
 smoke-futex-stress:
-	$(PYTHON) tools/smoke.py smoke-futex-stress
+	$(PYTHON) tests/tools/smoke.py smoke-futex-stress
 
 smoke-futex-stress-aarch64:
-	$(PYTHON) tools/smoke.py smoke-futex-stress-aarch64
+	$(PYTHON) tests/tools/smoke.py smoke-futex-stress-aarch64
 
 .PHONY: smoke-futex-stress-smp4 smoke-futex-stress-aarch64-smp4
 smoke-futex-stress-smp4:
-	$(PYTHON) tools/smoke.py smoke-futex-stress-smp4
+	$(PYTHON) tests/tools/smoke.py smoke-futex-stress-smp4
 
 smoke-futex-stress-aarch64-smp4:
-	$(PYTHON) tools/smoke.py smoke-futex-stress-aarch64-smp4
+	$(PYTHON) tests/tools/smoke.py smoke-futex-stress-aarch64-smp4
 
 .PHONY: smoke-symlink-mount smoke-drm-sysfs smoke-drm-prime smoke-gpu-access-x86_64
 smoke-symlink-mount:
-	$(PYTHON) tools/smoke.py smoke-symlink-mount
+	$(PYTHON) tests/tools/smoke.py smoke-symlink-mount
 
 smoke-gpu-access-x86_64:
-	$(PYTHON) tools/smoke.py smoke-gpu-access-x86_64
+	$(PYTHON) tests/tools/smoke.py smoke-gpu-access-x86_64
 
 smoke-drm-sysfs:
-	$(PYTHON) tools/smoke.py smoke-drm-sysfs
+	$(PYTHON) tests/tools/smoke.py smoke-drm-sysfs
 
 smoke-drm-prime:
-	$(PYTHON) tools/smoke.py smoke-drm-prime
+	$(PYTHON) tests/tools/smoke.py smoke-drm-prime
 
 .PHONY: smoke-cpuinfo
 smoke-cpuinfo:
-	$(PYTHON) tools/smoke.py smoke-cpuinfo
+	$(PYTHON) tests/tools/smoke.py smoke-cpuinfo
 
 .PHONY: smoke-sigchld-group
 smoke-sigchld-group:
-	$(PYTHON) tools/smoke.py smoke-sigchld-group
+	$(PYTHON) tests/tools/smoke.py smoke-sigchld-group
 
 .PHONY: smoke-sigstop-group-smp2
 smoke-sigstop-group-smp2:
-	$(PYTHON) tools/smoke.py smoke-sigstop-group-smp2
+	$(PYTHON) tests/tools/smoke.py smoke-sigstop-group-smp2
 
 smoke-child-exit-matrix:
-	$(PYTHON) tools/smoke.py smoke-child-exit-matrix
+	$(PYTHON) tests/tools/smoke.py smoke-child-exit-matrix
 
 smoke-scm-stress:
-	$(PYTHON) tools/smoke.py smoke-scm-stress
+	$(PYTHON) tests/tools/smoke.py smoke-scm-stress
 
 smoke-evdev-stress:
-	$(PYTHON) tools/smoke.py smoke-evdev-stress
+	$(PYTHON) tests/tools/smoke.py smoke-evdev-stress
 
 smoke-signalfd-stress:
-	$(PYTHON) tools/smoke.py smoke-signalfd-stress
+	$(PYTHON) tests/tools/smoke.py smoke-signalfd-stress
 
 smoke-pty-stress:
-	$(PYTHON) tools/smoke.py smoke-pty-stress
+	$(PYTHON) tests/tools/smoke.py smoke-pty-stress
 
 .PHONY: smoke-pty-stress-aarch64 smoke-timeout-test-aarch64
 smoke-pty-stress-aarch64:
-	$(PYTHON) tools/smoke.py smoke-pty-stress-aarch64
+	$(PYTHON) tests/tools/smoke.py smoke-pty-stress-aarch64
 
 smoke-timeout-test:
-	$(PYTHON) tools/smoke.py smoke-timeout-test
+	$(PYTHON) tests/tools/smoke.py smoke-timeout-test
 
 smoke-timeout-test-aarch64:
-	$(PYTHON) tools/smoke.py smoke-timeout-test-aarch64
+	$(PYTHON) tests/tools/smoke.py smoke-timeout-test-aarch64
 
 # ================================================================
 # Coredump smoke (fatal-signal ELF core dump generation)
 # ================================================================
 smoke-coredump:
-	$(PYTHON) tools/smoke.py smoke-coredump
+	$(PYTHON) tests/tools/smoke.py smoke-coredump
 
 # ================================================================
 # Poll/timer edge-semantics smokes (Linux ABI poll + timer areas)
 # ================================================================
 smoke-poll-edge:
-	$(PYTHON) tools/smoke.py smoke-poll-edge
+	$(PYTHON) tests/tools/smoke.py smoke-poll-edge
 
 smoke-timer-edge:
-	$(PYTHON) tools/smoke.py smoke-timer-edge
+	$(PYTHON) tests/tools/smoke.py smoke-timer-edge
 
 # ================================================================
 # Mount namespace smoke (unshare/setns CLONE_NEWNS + /proc/<pid>/ns/mnt)
 # ================================================================
 smoke-mntns:
-	$(PYTHON) tools/smoke.py smoke-mntns
+	$(PYTHON) tests/tools/smoke.py smoke-mntns
 
 smoke-mtcorrupt:
-	$(PYTHON) tools/smoke.py smoke-mtcorrupt
+	$(PYTHON) tests/tools/smoke.py smoke-mtcorrupt
 
 smoke-pidns:
-	$(PYTHON) tools/smoke.py smoke-pidns
+	$(PYTHON) tests/tools/smoke.py smoke-pidns
 
 # ================================================================
 # User namespace smoke (unshare/setns CLONE_NEWUSER + /proc/<pid>/uid_map)
 # ================================================================
 smoke-userns:
-	$(PYTHON) tools/smoke.py smoke-userns
+	$(PYTHON) tests/tools/smoke.py smoke-userns
 
 # ================================================================
 # USB hub smoke
 # ================================================================
 # Exercise enumeration of a hub and its downstream keyboard and mouse.
 smoke-usb-bulk-x86_64:
-	$(PYTHON) tools/smoke.py smoke-usb-bulk-x86_64
+	$(PYTHON) tests/tools/smoke.py smoke-usb-bulk-x86_64
 
 smoke-usb-hub-x86_64:
-	$(PYTHON) tools/smoke.py smoke-usb-hub-x86_64
+	$(PYTHON) tests/tools/smoke.py smoke-usb-hub-x86_64
 
 # ================================================================
 # MSI-X smoke (x86_64)
 # ================================================================
 # The only board with a message-signalled interrupt path at all, so the only
 # place the arch-independent MSI-X code and the x86 LAPIC programming meet.
-# See the case comment in tools/smoke_cases.py for what the pass/fail line
+# See the case comment in tests/tools/smoke_cases.py for what the pass/fail line
 # actually proves -- the delivery line is printed from the interrupt handler.
 smoke-msix-x86_64:
-	$(PYTHON) tools/smoke.py smoke-msix-x86_64
+	$(PYTHON) tests/tools/smoke.py smoke-msix-x86_64
 
 # ================================================================
 # virtio-scsi completion smoke (x86_64)
@@ -1202,9 +1200,9 @@ smoke-msix-x86_64:
 # trip itself, so the counter is a second opinion on a transfer that already
 # had to be correct.
 #
-# See the case comment in tools/smoke_cases.py for the assertion list.
+# See the case comment in tests/tools/smoke_cases.py for the assertion list.
 smoke-virtio-scsi-irq:
-	$(PYTHON) tools/smoke.py smoke-virtio-scsi-irq
+	$(PYTHON) tests/tools/smoke.py smoke-virtio-scsi-irq
 
 # ================================================================
 # PCI bridge traversal smoke
@@ -1220,7 +1218,7 @@ smoke-virtio-scsi-irq:
 # behaviour on boards that report a narrow range -- qemu-virt-riscv64 passes
 # (0, 1) and virtualbox-aarch64 passes firmware-allocated ranges -- and this
 # QEMU build cannot exercise either, so the coverage gap is deliberate and
-# recorded in docs/status/current/server-readiness.md rather than papered over.
+# recorded in docs/zh/status/current/server-readiness.md rather than papered over.
 smoke-pci-bridge: NET_HOSTFWD=
 smoke-pci-bridge:
 	$(MAKE) ARCH=x86_64 dev-build
@@ -1377,7 +1375,7 @@ smoke-virtio-console:
 # Scope: the err==0 assertion is real, and it is the signal that would catch a
 # pool sized too small for a given workload.  It does NOT justify the current
 # pool size: peak max on a loopback-backed suite is tiny, so this gate says
-# nothing about high-BDP sizing.  See docs/status/current/server-readiness.md.
+# nothing about high-BDP sizing.  See docs/zh/status/current/server-readiness.md.
 NET_MEMP_BUILD_DIR = $(shell $(MAKE) --no-print-directory ARCH=riscv64 ABI=linux BRINGUP=0 print-build-dir)
 smoke-lwip-memp: NET_HOSTFWD=
 smoke-lwip-memp:
@@ -1443,7 +1441,7 @@ smoke-smp-lock-contention:
 	@set -e; \
 	log="$(SMOKE_LOG_DIR)/smp-lock-contention-riscv64.log"; \
 	status=0; \
-	{ sleep $(SMOKE_INPUT_DELAY); printf 'cat /proc/a20/lock_contention\ncat /proc/a20/perf\nnet_stress_test\ncat /proc/a20/perf\ncat /proc/a20/lock_contention\npoweroff\n'; } | \
+	{ sleep $(SMOKE_INPUT_DELAY); printf 'cat /proc/a20/lock_contention\necho stop > /proc/a20/perf\necho start > /proc/a20/perf\necho stop > /proc/a20/perf\ncat /proc/a20/perf\nnet_stress_test\ncat /proc/a20/perf\ncat /proc/a20/lock_contention\npoweroff\n'; } | \
 	$(TIMEOUT) $(SMOKE_TIMEOUT_SMP) qemu-system-riscv64 \
 		-machine virt -m 1G -nographic -smp 4 -bios default \
 		-global virtio-mmio.force-legacy=false \
@@ -1494,13 +1492,13 @@ smoke-smp-lock-contention:
 # ================================================================
 # Halts the machine at each point in the JBD2 commit sequence, reboots the same
 # image, and checks both what survived and what the host's e2fsck makes of the
-# result.  The gate lives in tools/fs/ext4_journal_gate.py because it is eight
+# result.  The gate lives in tests/tools/fs/ext4_journal_gate.py because it is eight
 # boots plus four host-side fsck runs; inline shell here would be unreadable.
 #
 # ARCH selects the build directory as well as the QEMU machine, so this gate
 # exercises each architecture listed by tools/fs/ext4_journal_gate.py.
 smoke-ext4-journal: dev-build $(EXT4_JOURNAL_IMG)
-	$(PYTHON) tools/fs/ext4_journal_gate.py --arch "$(ARCH)" \
+	$(PYTHON) tests/tools/fs/ext4_journal_gate.py --arch "$(ARCH)" \
 		--build-dir "$(BUILD_DIR)" \
 		--log-dir "$(SMOKE_LOG_DIR)" \
 		--delay $(SMOKE_INPUT_DELAY_EXT4) --timeout $(SMOKE_TIMEOUT_EXT4)
@@ -1513,13 +1511,13 @@ smoke-ext4-journal: dev-build $(EXT4_JOURNAL_IMG)
 # cold-boots the same ext4 image and compares every byte.  The guest never
 # msyncs: the shutdown path's sync() is the flush under test, so a dirty state
 # dropped by the mapping operation shows up as stale or zero bytes here.  The
-# gate lives in tools/mm/mm-shared-write-gate.py because it is four boots plus two
+# gate lives in tests/tools/mm/mm-shared-write-gate.py because it is four boots plus two
 # host-side fsck runs.
 #
 # ARCH selects the build directory as well as the QEMU machine, so this gate
-# exercises each architecture listed by tools/mm/mm-shared-write-gate.py.
+# exercises each architecture listed by tests/tools/mm/mm-shared-write-gate.py.
 smoke-mm-shared-write-coldboot: dev-build $(EXT4_IMG)
-	$(PYTHON) tools/mm/mm-shared-write-gate.py --arch "$(ARCH)" \
+	$(PYTHON) tests/tools/mm/mm-shared-write-gate.py --arch "$(ARCH)" \
 		--build-dir "$(BUILD_DIR)" \
 		--log-dir "$(SMOKE_LOG_DIR)" \
 		--delay $(SMOKE_INPUT_DELAY_EXT4) --timeout $(SMOKE_TIMEOUT_EXT4)
@@ -1532,10 +1530,10 @@ smoke-mm-shared-write-coldboot: dev-build $(EXT4_IMG)
 # reaches that stage and asserts the operation reports the failure and gives
 # every frame, page-table page and swap slot back.  The gate owns the build
 # (the stage is a compile-time macro, so each stage is its own image) and the
-# boot; it lives in tools/mm/mm-alloc-fail-gate.py.  The build directory is
+# boot; it lives in tests/tools/mm/mm-alloc-fail-gate.py.  The build directory is
 # discovered from the Makefile because EXTRA_CFLAGS is not part of BUILD_DIR.
 smoke-mm-alloc-fail:
-	$(PYTHON) tools/mm/mm-alloc-fail-gate.py --arch "$(ARCH)" \
+	$(PYTHON) tests/tools/mm/mm-alloc-fail-gate.py --arch "$(ARCH)" \
 		--log-dir "$(SMOKE_LOG_DIR)" \
 		--delay $(SMOKE_INPUT_DELAY_EXT4) --timeout $(SMOKE_TIMEOUT_EXT4)
 # Network-lane observability smoke (stage A)
@@ -1553,8 +1551,8 @@ smoke-mm-alloc-fail:
 #
 # Deliberately NOT asserted: any throughput, spin count or timing number.
 # Under QEMU TCG the same workload's lwip spin count has spanned 0..920024
-# across runs (docs/status/current/server-readiness.md), so a magnitude threshold would be
-# flaky.  See docs/net/net-lanes.md.
+# across runs (docs/zh/status/current/server-readiness.md), so a magnitude threshold would be
+# flaky.  See docs/zh/net/net-lanes.md.
 #
 # The leading newline matters: QEMU's serial input can lose the first byte if it
 # arrives before the shell is ready, and the loss lands harmlessly on an empty
@@ -1587,7 +1585,7 @@ smoke-net-lanes:
 	sock_n=$$(printf '%s\n' "$$lanes_line" | awk '{for(i=1;i<=NF;i++) if($$i ~ /^sockets=/){sub(/^sockets=/,"",$$i); print $$i+0}}'); \
 	if grep -q 'NET_STRESS_TEST: PASS' "$$log" && \
 	   [ "$$status" -eq 0 ] && \
-	   $(PYTHON) tools/net/check_net_lane_report.py "$$log" --lanes 4 && \
+	   $(PYTHON) tests/tools/net/check_net_lane_report.py "$$log" --lanes 4 && \
 	   [ -n "$$lanes_line" ] && \
 	   [ "$$occ_n" -eq 4 ] && \
 	   [ "$$occ_sum" -eq "$$sock_n" ] && \
@@ -1658,8 +1656,8 @@ smoke-net-lanes-n1:
 	printf '%s\n' "$$stress1" > "$$stress1_file"; \
 	printf '%s\n' "$$stress4" > "$$stress4_file"; \
 	if [ "$$s1" -eq 0 ] && [ "$$s4" -eq 0 ] && \
-	   $(PYTHON) tools/net/check_net_lane_report.py "$$log1" --lanes 1 && \
-	   $(PYTHON) tools/net/check_net_lane_report.py "$$log4" --lanes 4 && \
+	   $(PYTHON) tests/tools/net/check_net_lane_report.py "$$log1" --lanes 1 && \
+	   $(PYTHON) tests/tools/net/check_net_lane_report.py "$$log4" --lanes 4 && \
 	   grep -q 'NET_STRESS_TEST: PASS' "$$log1" && \
 	   grep -q 'NET_STRESS_TEST: PASS' "$$log4" && \
 	   [ "$$n1" -eq 1 ] && [ "$$n4" -eq 1 ] && \
@@ -1724,7 +1722,7 @@ smoke-net-accept:
 	@set -e; \
 	log="$(SMOKE_LOG_DIR)/net-accept-riscv64.log"; \
 	status=0; \
-	{ sleep $(SMOKE_INPUT_DELAY); printf '\ncat /proc/net/status\ncat /proc/a20/perf\ntcp_accept_test 12346\necho tcpmode fast > /proc/net/config\ntcp_accept_test 12347\ncat /proc/a20/perf\npoweroff\n'; } | \
+	{ sleep $(SMOKE_INPUT_DELAY); printf '\ncat /proc/net/status\necho stop > /proc/a20/perf\necho start > /proc/a20/perf\necho stop > /proc/a20/perf\ncat /proc/a20/perf\ntcp_accept_test 12346\necho tcpmode fast > /proc/net/config\ntcp_accept_test 12347\ncat /proc/a20/perf\npoweroff\n'; } | \
 	$(TIMEOUT) $(SMOKE_TIMEOUT_SMP) qemu-system-riscv64 \
 		-machine virt -m 1G -nographic -smp 4 -bios default \
 		-global virtio-mmio.force-legacy=false \
@@ -1816,7 +1814,7 @@ smoke-net-lanes-hostfwd:
 	   cmp -s "$$children1_file" "$$children4_file" && \
 	   grep -q '^NET_LANE_HOST_PROBE: PASS connections=4 lanes=0,0,0,0 ' "$$log1" && \
 	   grep -q '^NET_LANE_HOST_PROBE: PASS connections=4 lanes=2,3,0,1 ' "$$log4" && \
-	   $(PYTHON) tools/net/check_net_lane_parallel_report.py "$$log4" && \
+	   $(PYTHON) tests/tools/net/check_net_lane_parallel_report.py "$$log4" && \
 	   ! grep -qiE 'panic|assertion failed|page fault|NET_LANE_HOSTFWD_CHILD: FAIL' "$$log1" "$$log4"; then \
 		echo "smoke-net-lanes-hostfwd: PASS (four external TCP streams validated; owner-lane overlap observed; N1/N4 guest byte verdicts match)"; \
 		echo "  N1: $$verdict1"; echo "  N4: $$verdict4"; \
@@ -1921,7 +1919,7 @@ smoke-net-ipv6:
 	@set -e; \
 	log="$(SMOKE_LOG_DIR)/net-ipv6-riscv64.log"; \
 	status=0; \
-	{ sleep $(SMOKE_INPUT_DELAY); printf '\nipv6_loopback_test 13001\nipv6_loopback_test 13002\necho tcpmode fast > /proc/net/config\nipv6_loopback_test 13003\nipv6_loopback_test 13004\ncat /proc/a20/perf\npoweroff\n'; } | \
+	{ sleep $(SMOKE_INPUT_DELAY); printf '\nipv6_loopback_test 13001\nipv6_loopback_test 13002\necho tcpmode fast > /proc/net/config\nipv6_loopback_test 13003\nipv6_loopback_test 13004\necho stop > /proc/a20/perf\necho start > /proc/a20/perf\ncat /proc/a20/perf\npoweroff\n'; } | \
 	$(TIMEOUT) $(SMOKE_TIMEOUT_SMP) qemu-system-riscv64 \
 		-machine virt -m 1G -nographic -smp 4 -bios default \
 		-global virtio-mmio.force-legacy=false \
@@ -1996,11 +1994,7 @@ smoke-net-ipv6:
 #   4. e1000_rx_drained > 0 -- the driver retired receive descriptors, i.e. the
 #      ring was actually walked rather than the stack finding nothing.
 #
-# Counters are read AFTER the test from /proc/a20/perf.  Collection there is
-# dormant until the file is first read (a20_perf_format() enables it on entry),
-# so that single post-test cat is itself the first read and therefore the first
-# real measurement.  No pre-test cat is issued, unlike smoke-ahci-ich9, on
-# purpose: these are not a snapshot of a counter nobody was counting.
+# Explicit start precedes the workload and stop freezes the final counters.
 #
 # Honest scope: one 82540EM behind QEMU's user-mode network, one port, under
 # TCG, single core, MSI-X if the part offers it and INTx otherwise.  It does not
@@ -2013,8 +2007,8 @@ smoke-net-ipv6:
 # own behaviour is therefore NOT verified by this gate.
 E1000_X86_64_BUILD_DIR = $(X86_64_DEV_BUILD_DIR)
 # This target launches QEMU itself rather than going through tools/a20 test or
-# tools/smoke.py, so it asks for the gate itself (HOST_RESOURCE_GATE_CONTRACT in
-# docs/testing-gates.md).  -m/-c match the launch below.
+# tests/tools/smoke.py, so it asks for the gate itself (HOST_RESOURCE_GATE_CONTRACT in
+# docs/zh/testing-gates.md).  -m/-c match the launch below.
 smoke-net-e1000-irq: NET_HOSTFWD=
 smoke-net-e1000-irq:
 	$(MAKE) ARCH=x86_64 dev-build
@@ -2025,11 +2019,11 @@ smoke-net-e1000-irq:
 	status=0; probe=0; \
 	rm -f "$$log"; \
 	{ sleep $(SMOKE_INPUT_DELAY_E1000); \
-	  printf '\ncat /proc/a20/perf\n'; \
+	  printf '\necho stop > /proc/a20/perf\necho start > /proc/a20/perf\ncat /proc/a20/perf\n'; \
 	  printf 'echo tcpmode lwip > /proc/net/config\n'; \
 	  printf 'cat /proc/net/config\n'; \
 	  printf 'tcp_accept_test 18091 10.0.2.15\n'; \
-	  printf 'cat /proc/a20/perf\n'; \
+	  printf 'echo stop > /proc/a20/perf\ncat /proc/a20/perf\n'; \
 	  printf 'poweroff\n'; } | \
 	$(TIMEOUT) $(SMOKE_TIMEOUT_E1000) qemu-system-x86_64 \
 		-machine q35 -m 1G -nographic -smp 1 -no-reboot \
@@ -2120,10 +2114,10 @@ smoke-net-e1000e-msix:
 	status=0; probe=0; \
 	rm -f "$$log"; \
 	{ sleep $(SMOKE_INPUT_DELAY_E1000); \
-	  printf '\ncat /proc/a20/perf\n'; \
+	  printf '\necho stop > /proc/a20/perf\necho start > /proc/a20/perf\ncat /proc/a20/perf\n'; \
 	  printf 'echo tcpmode lwip > /proc/net/config\n'; \
 	  printf 'tcp_accept_test 18093 10.0.2.15\n'; \
-	  printf 'cat /proc/a20/perf\n'; \
+	  printf 'echo stop > /proc/a20/perf\ncat /proc/a20/perf\n'; \
 	  printf 'poweroff\n'; } | \
 	$(TIMEOUT) $(SMOKE_TIMEOUT_E1000) qemu-system-x86_64 \
 		-machine q35 -m 1G -nographic -smp 1 -no-reboot \
@@ -2200,10 +2194,10 @@ smoke-net-e1000-i440fx-intx:
 	status=0; probe=0; \
 	rm -f "$$log"; \
 	{ sleep $(SMOKE_INPUT_DELAY_E1000); \
-	  printf '\ncat /proc/a20/perf\n'; \
+	  printf '\necho stop > /proc/a20/perf\necho start > /proc/a20/perf\ncat /proc/a20/perf\n'; \
 	  printf 'echo tcpmode lwip > /proc/net/config\n'; \
 	  printf 'tcp_accept_test 18100 10.0.2.15\n'; \
-	  printf 'cat /proc/a20/perf\n'; \
+	  printf 'echo stop > /proc/a20/perf\ncat /proc/a20/perf\n'; \
 	  printf 'poweroff\n'; } | \
 	$(TIMEOUT) $(SMOKE_TIMEOUT_E1000) qemu-system-x86_64 \
 		-machine pc -m 1G -nographic -smp 1 -no-reboot \
@@ -2297,10 +2291,7 @@ smoke-net-e1000-i440fx-intx:
 #   5. no panic / assertion failure / page fault anywhere in the log.
 #
 # Counters are read AFTER the test from /proc/a20/perf, on the same reasoning as
-# smoke-net-e1000-irq: a20_perf_format() enables collection on the first read, so
-# that single post-test cat is itself the first real measurement.  No pre-test cat
-# is issued, because these would not be a snapshot of a counter nobody was
-# counting.
+# Explicit start/stop brackets the traffic, as in smoke-net-e1000-irq.
 #
 # Honest scope: one RTL8139 behind QEMU's user-mode network, one port, under TCG,
 # single core, INTx (this part has no MSI-X).  It does not cover real silicon, the
@@ -2327,11 +2318,11 @@ smoke-net-rtl8139:
 	status=0; probe=0; \
 	rm -f "$$log"; \
 	{ sleep $(SMOKE_INPUT_DELAY_RTL8139); \
-	  printf '\ncat /proc/a20/perf\n'; \
+	  printf '\necho stop > /proc/a20/perf\necho start > /proc/a20/perf\ncat /proc/a20/perf\n'; \
 	  printf 'echo tcpmode lwip > /proc/net/config\n'; \
 	  printf 'cat /proc/net/config\n'; \
 	  printf 'tcp_accept_test 18093 10.0.2.15\n'; \
-	  printf 'cat /proc/a20/perf\n'; \
+	  printf 'echo stop > /proc/a20/perf\ncat /proc/a20/perf\n'; \
 	  printf 'poweroff\n'; } | \
 	$(TIMEOUT) $(SMOKE_TIMEOUT_RTL8139) qemu-system-x86_64 \
 		-machine q35 -m 1G -nographic -smp 1 -no-reboot \
@@ -2407,7 +2398,7 @@ smoke-net-rtl8139:
 # ================================================================
 # Serial RX fidelity gate: 300 commands must round-trip byte-exact
 # ================================================================
-# docs/net/net-lanes.md recorded ~3 of 800 console commands arriving at the
+# docs/zh/net/net-lanes.md recorded ~3 of 800 console commands arriving at the
 # guest with an adjacent character transposed or dropped.  That number was
 # read off a console log, which cannot separate a real UART receive fault from
 # a kernel print landing inside the echoed line -- and `grep -c PASS` then
@@ -2471,18 +2462,18 @@ smoke-serial-fidelity:
 
 # Copyout after COW, adjacent first faults, and signal-stack ABI.
 smoke-vm-fault-x86_64:
-	$(PYTHON) tools/smoke.py smoke-vm-fault-x86_64
+	$(PYTHON) tests/tools/smoke.py smoke-vm-fault-x86_64
 
 # UTS/IPC/network/cgroup membership, isolation and namespace lifetime.
 smoke-resource-ns-x86_64:
-	$(PYTHON) tools/smoke.py smoke-resource-ns-x86_64
+	$(PYTHON) tests/tools/smoke.py smoke-resource-ns-x86_64
 
 smoke-resource-ns:
-	$(PYTHON) tools/smoke.py smoke-resource-ns
+	$(PYTHON) tests/tools/smoke.py smoke-resource-ns
 
 # Four-CPU dispatch ownership and scheduling-key update races.
 smoke-sched-stress-x86_64:
-	$(PYTHON) tools/smoke.py smoke-sched-stress-x86_64
+	$(PYTHON) tests/tools/smoke.py smoke-sched-stress-x86_64
 
 smoke-sandbox:
-	$(PYTHON) tools/smoke.py smoke-sandbox
+	$(PYTHON) tests/tools/smoke.py smoke-sandbox

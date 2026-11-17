@@ -5,8 +5,9 @@
 #include <stdint.h>
 #define a20_perf_count(...) ((void)0)
 #define a20_perf_add(k,v) ((void)(v))
-static unsigned g_a20_perf_enabled;
-static uint64_t timer_get_ticks(void) { return 0; }
+typedef struct { uint64_t generation, ticks; } a20_perf_token_t;
+static a20_perf_token_t a20_perf_begin(void) { return (a20_perf_token_t){0}; }
+#define a20_perf_finish(calls,ticks,token) ((void)(token))
 #include <stdio.h>
 #include <string.h>
 #define PAGE_SIZE 4096UL

@@ -1,10 +1,15 @@
 """Production queues with real host threads and deadline-backed Park/Wake."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 LOCK_STUB = '''#pragma once
 #include <assert.h>
 #include <pthread.h>
@@ -47,7 +52,7 @@ void proc_yield(void);
                 "-pthread", "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
                 "-I" + str(work), "-I" + str(ROOT / "kernel/include"),
                 "-I" + str(ROOT / "kernel"),
-                str(ROOT / "tools/tests/driver_workqueue_host.c"),
+                str(ROOT / "tests/tools/tests/driver_workqueue_host.c"),
                 str(ROOT / "kernel/drivers/core/workqueue.c"), "-o", str(binary),
             ], check=True)
             subprocess.run([str(binary)], check=True, timeout=20)

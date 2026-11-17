@@ -24,6 +24,11 @@ Usage: tools/bench-mmap-selector.py [--runs-per-order 1] [--out DIR]
 
 from __future__ import annotations
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import argparse
 import fcntl
 import hashlib
@@ -34,7 +39,7 @@ import sys
 import time
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent.parent
+REPO = Path(__file__).resolve().parent.parent.parent.parent
 LOCKDIR = Path(subprocess.run(
     ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
     cwd=REPO, capture_output=True, text=True, check=True).stdout.strip()

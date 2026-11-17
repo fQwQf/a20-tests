@@ -1,7 +1,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
-#include "../../kernel/include/uapi/a20/cluster_apps.h"
+#include "../../../kernel/include/uapi/a20/cluster_apps.h"
 static unsigned starts, stops, releases;
 static int poll_state, start_result;
 static a20_object_id_t root;

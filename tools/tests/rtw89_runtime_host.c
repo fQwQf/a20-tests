@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: BSD-3-Clause */
-#include "../../user/wifi/runtime.c"
+#include "../../../user/wifi/runtime.c"
 #include <assert.h>
 
 struct check {

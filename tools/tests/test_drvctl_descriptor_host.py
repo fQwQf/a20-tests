@@ -4,6 +4,11 @@ The C parser is extracted from user/cmds/core/drvctl.c.  Fixture fields come
 from the kernel descriptor header, and the test first checks that drvctl's
 mirrored constants remain synchronized with that header.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import pathlib
 import re
 import shutil
@@ -12,7 +17,7 @@ import tempfile
 import unittest
 
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 DRVCTL = ROOT / "user/cmds/core/drvctl.c"
 KERNEL_HEADER = ROOT / "kernel/include/drivers/driver_descriptor.h"
 

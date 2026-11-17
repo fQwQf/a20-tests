@@ -20,7 +20,7 @@ uint64_t timer_get_ticks(void) {
     return (uint64_t)t.tv_sec * 1000 + t.tv_nsec / 1000000;
 }
 #define printf a20_test_kernel_printf
-#include "../../kernel/mcu/leaf.c"
+#include "../../../kernel/mcu/leaf.c"
 #undef printf
 void uart_putc(char c) {
     (void)c;

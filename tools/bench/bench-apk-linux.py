@@ -6,6 +6,11 @@ measurement report for the protocol and interpretation limits.
 """
 from __future__ import annotations
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import argparse
 import csv
 import hashlib
@@ -19,7 +24,7 @@ import statistics
 import subprocess
 import time
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 
 
 def cases(seconds):
@@ -128,7 +133,7 @@ COUNTERS_OFF = "echo 0 > /proc/a20/perf || exit 1"
 
 def counter_audit_script(token):
     # Outside the workload's timing window. The first header records state
-    # before the read arms diagnostics; old kernels have no such header.
+    # without changing collection; old kernels have no such header.
     return [f"echo APK_COUNTER_STATE_{token}",
             "/bin/busybox head -n 1 /proc/a20/perf || exit 1", COUNTERS_OFF,
             f"echo APK_COUNTER_STATE_END_{token}"]

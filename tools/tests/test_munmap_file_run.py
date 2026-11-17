@@ -1,8 +1,16 @@
 """Exercise the production file-run teardown, including every hold failure."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess, tempfile
-from test_pt_cache_owner import extract
-root=Path(__file__).resolve().parents[2]
+if __package__:
+    from .test_pt_cache_owner import extract
+else:
+    from test_pt_cache_owner import extract
+root=Path(__file__).resolve().parents[3]
 source=extract((root/'kernel/mm/munmap.c').read_text(),'int a20_munmap_file_run(')
 fixture=r'''
 #include <stdint.h>

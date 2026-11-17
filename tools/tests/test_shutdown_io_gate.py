@@ -1,10 +1,15 @@
 """Production read/write admission: blocked IPC must not prevent shutdown."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from tools.tests.test_usb_hid_readiness import function
-ROOT=Path(__file__).resolve().parents[2]
+from tests.tools.tests.test_usb_hid_readiness import function
+ROOT=Path(__file__).resolve().parents[3]
 MODEL=r'''
 #include <assert.h>
 #include <errno.h>
@@ -12,6 +17,9 @@ MODEL=r'''
 #include <stdint.h>
 #include <sys/stat.h>
 #include <stddef.h>
+typedef struct {int unused;} a20_trace_token_t;
+#define a20_trace_begin(...) ((a20_trace_token_t){0})
+#define a20_trace_end(token, ...) ((void)sizeof(token))
 typedef struct {unsigned mode;} vnode_t;
 typedef struct {vnode_t *vnode;} vfile_t;
 static pthread_mutex_t lock=PTHREAD_MUTEX_INITIALIZER;
@@ -41,7 +49,7 @@ int main(void){
   node.mode=modes[i];file.vnode=i?&node:NULL;entered=release_io=inflight=shutdown_active=0;
   pthread_t thread;assert(!pthread_create(&thread,NULL,worker,NULL));
   pthread_mutex_lock(&lock);while(!entered)pthread_cond_wait(&cv,&lock);
-  int persistent=i>=2;assert(inflight==persistent);
+  int persistent=i>=3;assert(inflight==persistent);
   if(!persistent)shutdown_active=1;
   release_io=1;pthread_cond_broadcast(&cv);pthread_mutex_unlock(&lock);pthread_join(thread,NULL);
   assert(inflight==0);
@@ -52,7 +60,7 @@ int main(void){
 class ShutdownIOGate(unittest.TestCase):
  def test_real_wrappers_with_sleeping_operations_and_negative_control(self):
   text=(ROOT/'kernel/fs/vfs/file.c').read_text()
-  source=''.join(function(text,n) for n in ('vfs_rw_needs_mount_gate','vfs_read_file','vfs_write_file'))
+  source=''.join(function(text,n) for n in ('vfs_rw_needs_mount_gate','vfs_read_file_gated','vfs_write_file_gated','vfs_read_file','vfs_write_file'))
   with tempfile.TemporaryDirectory() as temp:
    def run(code,name):
     path=Path(temp)/(name+'.c');binary=path.with_suffix('');path.write_text(MODEL+code+MAIN)

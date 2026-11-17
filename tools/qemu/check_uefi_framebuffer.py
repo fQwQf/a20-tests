@@ -4,6 +4,11 @@
 Requires an x86 embedded RAMFS_USER=1 RAMFS_MEDIA=1 EFI image. Samples actual
 QEMU display pixels via QMP screendump; serial markers alone cannot pass.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import json
 import os
@@ -20,9 +25,9 @@ import time
 import wave
 from array import array
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cli"))
+sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "cli"))
 from a20_resource import Policy, Requirement, gate
 
 

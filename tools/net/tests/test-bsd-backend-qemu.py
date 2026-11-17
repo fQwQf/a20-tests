@@ -4,6 +4,11 @@
 Build with NET_STACK=bsd RAMFS_USER=1 RAMFS_NET_TESTS=1. This uses QEMU user-net
 bound only to host loopback; no TAP, host routes or firewall changes are needed.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[2]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import concurrent.futures
 import hashlib
@@ -18,7 +23,7 @@ import subprocess
 import sys
 import time
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 spec = importlib.util.spec_from_file_location('tcp_probe', ROOT/'tools/probes/lwip_lane_host_probe.py')
 tcp_probe = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tcp_probe)

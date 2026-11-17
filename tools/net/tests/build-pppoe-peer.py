@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Pack a local Linux pppoe-server and pppd into an isolated test initramfs."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[2]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import gzip
 import hashlib
@@ -11,7 +16,7 @@ import shutil
 import subprocess
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 
 
 def build(args, root):
@@ -116,7 +121,7 @@ exec /usr/sbin/kea-dhcp6 -c /run/kea-pd.json
         path.write_text('a20-client a20-peer a20-test-secret *\n')
         path.chmod(0o600)
 
-    echo = ROOT/'tools/bench/net-microbench.c'
+    echo = ROOT/'tests/tools/bench/net-microbench.c'
     remember(echo)
     subprocess.run([args.cc, '-static', '-O2', '-pthread', '-o',
                     str(root/'bin/net-microbench'), str(echo)], check=True)

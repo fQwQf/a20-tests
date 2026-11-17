@@ -1,4 +1,9 @@
 """Real buffer allocation owners, core and page mappings across failed invalidation."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import platform
 import subprocess
@@ -18,17 +23,17 @@ class DriverBufferMapping(unittest.TestCase):
         work = Path(cls.temp.name)
         source = native_buffer_source()
         (work / 'mm').mkdir()
-        (work / 'mm/vmo.h').write_text((ROOT / 'tools/tests/vmo_api_only_host.h').read_text())
+        (work / 'mm/vmo.h').write_text((ROOT / 'tests/tools/tests/vmo_api_only_host.h').read_text())
         # Keep the weak readiness definition after both production users.
         marker = 'int arch_device_dma_ready(void) {return dma_ready;}'
         source = source.replace(marker, '#include "drivers/core/dma_policy.c"\n'
                                 '#include "drivers/core/dma_mapping.c"\n'
-                                '#include "tools/tests/vmo_unused_host.c"\n'+marker)
-        model = (ROOT / 'tools/tests/driver_buffer_mapping_host.c').read_text()
+                                '#include "tests/tools/tests/vmo_unused_host.c"\n'+marker)
+        model = (ROOT / 'tests/tools/tests/driver_buffer_mapping_host.c').read_text()
         source = source.replace('int main(int argc,char **argv) {', model+'\nint main(int argc,char **argv) {')
         source = source.replace('if(!strncmp(argv[1],"buffer-",7))',
                                 'if(!strncmp(argv[1],"map-",4))buffer_mapping_case(argv[1]+4);\n else if(!strncmp(argv[1],"buffer-",7))')
-        source = source.replace('#include "tools/tests/vmo_unused_host.c"', (ROOT / 'tools/tests/vmo_unused_host.c').read_text())
+        source = source.replace('#include "tests/tools/tests/vmo_unused_host.c"', (ROOT / 'tests/tools/tests/vmo_unused_host.c').read_text())
         fixture = work / 'fixture.c';fixture.write_text(source);cls.binary = work / 'test'
         subprocess.run(['cc', '-std=gnu11', '-pthread', '-Wall', '-Wextra', '-Werror', '-ffreestanding',
                         '-fno-builtin', '-ffunction-sections', '-fdata-sections', '-Wl,--gc-sections',

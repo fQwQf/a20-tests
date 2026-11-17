@@ -2,8 +2,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../../kernel/include/uapi/a20/cluster_memory.h"
-#include "../../user/liba20rt/a20_cluster_client.h"
+#include "../../../kernel/include/uapi/a20/cluster_memory.h"
+#include "../../../user/liba20rt/a20_cluster_client.h"
 static a20_status_t fixture_close(a20_handle_t h);
 static uint64_t fixture_clock(void *ctx);
 static a20_status_t fixture_exchange(a20_handle_t ep, const void *q, uint32_t n,
@@ -12,7 +12,7 @@ static a20_status_t fixture_exchange(a20_handle_t ep, const void *q, uint32_t n,
 #define a20_hdl_close fixture_close
 #define a20_agent_clock_ms fixture_clock
 #define a20_cluster_exchange fixture_exchange
-#include "../../user/liba20rt/a20_cluster_memory.h"
+#include "../../../user/liba20rt/a20_cluster_memory.h"
 #undef a20_hdl_close
 #undef a20_agent_clock_ms
 #undef a20_cluster_exchange

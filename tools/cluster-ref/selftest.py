@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Self-test for the tools/cluster-ref wire-format reference (WB1).
+"""Self-test for the tests/tools/cluster-ref wire-format reference (WB1).
 
 Four layers, all host side, no kernel code involved:
 
@@ -21,11 +21,16 @@ Four layers, all host side, no kernel code involved:
                    clean; the single deliberately corrupted one must fail the
                    02-1 CRC), and the appendix SLIP streams must roundtrip.
 
-Run:  python3 tools/cluster-ref/selftest.py
+Run:  python3 tests/tools/cluster-ref/selftest.py
 Exit 0 when everything is green, 1 with a failure list otherwise.
 """
 
 from __future__ import annotations
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 
 import json
 import os

@@ -1,4 +1,9 @@
 """Exercise lifecycle topology coordination with real pthread contention."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import platform
 import subprocess
@@ -50,7 +55,7 @@ class UsbConcurrency(unittest.TestCase):
         source = source.replace('struct task_t *proc_current(void) {return NULL;}',
                                 'extern _Thread_local char task_identity;\nextern _Thread_local int boot_context;\nstruct task_t *proc_current(void) {return boot_context ? NULL : (void *)&task_identity;}')
         marker = 'int main(int argc,char **argv) {'
-        model = (ROOT / 'tools/tests/usb_concurrency_host.c').read_text().replace('static _Thread_local', '_Thread_local')
+        model = (ROOT / 'tests/tools/tests/usb_concurrency_host.c').read_text().replace('static _Thread_local', '_Thread_local')
         source = source.replace(marker, model + '\n' + marker)
         source = source.replace('if(!strcmp(argv[1],"pci-retired"))',
                                 'if(!strncmp(argv[1],"concurrent-",11))concurrency_case(argv[1]+11);\n else if(!strcmp(argv[1],"pci-retired"))')

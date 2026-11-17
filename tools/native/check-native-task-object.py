@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
 """Production Native identity/PID/object lifetime; hosted task/table adapters."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import hashlib
 import json
 import argparse
 from pathlib import Path
 import subprocess
 import shutil
-root = Path(__file__).resolve().parent.parent.parent
+root = Path(__file__).resolve().parent.parent.parent.parent
 out = root / '.kernel-build/cluster/native-task-object'
 out.mkdir(parents=True, exist_ok=True)
 report = out / 'report.json'
 report.write_text(json.dumps(dict(passed=False))+'\n')
 sources = ['kernel/proc/task_object.c', 'kernel/proc/pid.c', 'kernel/ipc/a20_object.c',
-           'tools/tests/test_native_task_object.c']
-shim = 'tools/tests/native_task_object_shim.h'
+           'tests/tools/tests/test_native_task_object.c']
+shim = 'tests/tools/tests/native_task_object_shim.h'
 cases=[]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--implementations', nargs='+', choices=['c', 'rust'],

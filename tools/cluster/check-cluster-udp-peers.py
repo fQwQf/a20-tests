@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Exercise production UDP peer mutations and heartbeat polling with sparse tables."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import os
 from pathlib import Path
@@ -10,7 +15,7 @@ import tempfile
 
 
 def main():
-    root = Path(__file__).resolve().parent.parent.parent
+    root = Path(__file__).resolve().parent.parent.parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=root / "kernel/cluster/udp.c")
     parser.add_argument("--limit", type=int, action="append")
@@ -19,7 +24,7 @@ def main():
     if any(limit < 4 or limit > 4096 for limit in limits):
         parser.error("limits must be in [4, 4096]")
     source = args.source.read_text()
-    fixture = (root / "tools/tests/clx_udp_peers_fixture.c.in").read_text()
+    fixture = (root / "tests/tools/tests/clx_udp_peers_fixture.c.in").read_text()
     struct = re.search(r"typedef struct clx_udp_peer \{.*?} clx_udp_peer_t;", source, re.S)
     if not struct:
         raise RuntimeError("missing production peer type")

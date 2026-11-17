@@ -13,11 +13,13 @@
 #define _IPC_IPC_H
 #define _TRAP_H
 #define _ABI_NATIVE_TYPES_H
-#include "../../user/liba20rt/a20_types.h"
+#include "../../../user/liba20rt/a20_types.h"
 typedef struct task_t {
     int pid;
     unsigned a20_joinable;
 } task_t;
+typedef struct { uint32_t fields; int policy, priority; } proc_sched_config_t;
+int proc_sched_set(task_t *task, const proc_sched_config_t *config);
 typedef struct trap_context {
     unsigned unused;
 } trap_context_t;

@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Compile the exact SCM send-acquisition production helper against a host fd seam."""
 from __future__ import annotations
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[2]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import datetime
 import hashlib
 import os
@@ -9,9 +14,9 @@ import shlex
 import subprocess
 import sys
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 source = ROOT / "kernel/abi/linux/sys_socket_msg.c"
-template = ROOT / "tools/tests/scm_send_host/harness.c.in"
+template = ROOT / "tests/tools/tests/scm_send_host/harness.c.in"
 
 def extract_function(text: str, signature: str) -> str:
     start = text.index(signature)
@@ -45,8 +50,8 @@ version = subprocess.run([cc, "--version"], text=True, stdout=subprocess.PIPE,
 (base / "toolchain.exit").write_text(f"{version.returncode}\n")
 (base / "inputs.sha256").write_text(
     f"{sha(source)}  kernel/abi/linux/sys_socket_msg.c\n"
-    f"{sha(template)}  tools/tests/scm_send_host/harness.c.in\n"
-    f"{sha(Path(__file__))}  tools/tests/scm_send_host/run.py\n")
+    f"{sha(template)}  tests/tools/tests/scm_send_host/harness.c.in\n"
+    f"{sha(Path(__file__))}  tests/tools/tests/scm_send_host/run.py\n")
 (base / "compile.argv").write_text(shlex.join(argv) + "\n")
 cp = subprocess.run(argv, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 (base / "compile.log").write_text(cp.stdout)

@@ -1,7 +1,7 @@
 /*
  * wait4 host differential harness (WAIT4_IMPL).
  *
- * Compiled twice by tools/tests/test_wait4_host.py from this same source:
+ * Compiled twice by tests/tools/tests/test_wait4_host.py from this same source:
  *
  *   - variant "c":    engine include = the retained C reference engine
  *                     extracted from kernel/proc/wait.c (WAIT4_COMMON +

@@ -22,10 +22,15 @@ The stages are:
   stage 3  the swap slot get_swap_page_owned() hands out during swap-out;
            MADV_PAGEOUT must leave every page resident and consume no slot.
 
-The gate lives here rather than in tools/smoke_cases.py because each stage is
+The gate lives here rather than in tests/tools/smoke_cases.py because each stage is
 a separate kernel build plus boot; the make target invokes it like
 smoke-ext4-journal does.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 
 import argparse
 import os

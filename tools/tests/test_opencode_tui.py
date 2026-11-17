@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """Small safety checks for the ordinary-TUI PTY wrapper."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import importlib.util
 import pathlib
 import unittest
 
 
-SCRIPT = pathlib.Path(__file__).parents[1] / "agents" / "opencode_tui.py"
+SCRIPT = (_a20_suite_tools.parent.parent / "tools") / "agents" / "opencode_tui.py"
 SPEC = importlib.util.spec_from_file_location("opencode_tui", SCRIPT)
 opencode_tui = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(opencode_tui)

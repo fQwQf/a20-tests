@@ -2,7 +2,7 @@
 # Host differential harness for kernel/mm/mseal_policy.rs.  Guest coverage is
 # separate: mm_stress's mseal phases run the real syscall.
 set -eu
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 tmp_root=${TMPDIR:-/tmp}
 tmp=$(mktemp -d "$tmp_root/a20-mseal.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM

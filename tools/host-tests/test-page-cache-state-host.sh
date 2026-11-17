@@ -1,13 +1,13 @@
 #!/bin/sh
 # Page cache state engine: Rust unit tests + C/Rust differential harness.
 set -eu
-root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 out=${EVIDENCE_DIR:?set EVIDENCE_DIR to a persistent, private output directory}
 RUST_RV32_TARGET=${RUST_RV32_TARGET:-$root/tools/riscv32imafdc-a20.json}
 mkdir -p "$out"
 cd "$root"
 sha256sum kernel/fs/page_cache_state.rs kernel/include/fs/page_cache.h \
-    tools/tests/page_cache_state_host.c tools/host-tests/test-page-cache-state-host.sh \
+    tests/tools/tests/page_cache_state_host.c tests/tools/host-tests/test-page-cache-state-host.sh \
     > "$out/source.sha256"
 
 rustc --edition=2021 --test kernel/fs/page_cache_state.rs \
@@ -38,7 +38,7 @@ for target in ${RUST_TEST_TARGETS:-riscv64imac-unknown-none-elf riscv32imafc-unk
 done
 
 cc -std=gnu11 -O2 -Wall -Wextra -Werror \
-    tools/tests/page_cache_state_host.c "$out/host-stub.c" \
+    tests/tools/tests/page_cache_state_host.c "$out/host-stub.c" \
     "$out/liba20_page_cache_state.a" -o "$out/page-cache-state-c-rust"
 "$out/page-cache-state-c-rust" 200000 > "$out/differential.log" 2>&1 || {
     cat "$out/differential.log" >&2

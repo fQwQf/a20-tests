@@ -8,6 +8,11 @@ Set A20OS_SIGNAL_RUNNER_LOCK_DIR to use a different shared lock directory.
 """
 from __future__ import annotations
 
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[0]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+
 import argparse
 import fcntl
 import os
@@ -18,7 +23,7 @@ import sys
 import time
 
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_LOCK_DIR = str(ROOT / ".git/parallel-rewrite")
 SHUTDOWN_MARKER = "System is going down for power-off NOW"
 

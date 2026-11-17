@@ -1,19 +1,19 @@
 #!/bin/sh
 # Host unit tests for the NAT rewrite half of netfilter.
 #
-# Compiles tools/host-tests/test-nat-rewrite-host.c together with the real
+# Compiles tests/tools/host-tests/test-nat-rewrite-host.c together with the real
 # kernel/net/filter/netfilter_rewrite.c, so a passing run exercises the shipped source
 # rather than a copy of it.  The test supplies its own net_backend_interface_ipv4(),
 # which is the only kernel symbol that file needs; everything else in it is
 # pure.
 #
 # Kept out of `make dev-build` on purpose, exactly like
-# tools/host-tests/test-tcp-cubic-host.sh: it needs a host cc, and the kernel build must
+# tests/tools/host-tests/test-tcp-cubic-host.sh: it needs a host cc, and the kernel build must
 # not depend on one. Run it directly, or via `make test-nat-rewrite`. Pass
 # `rust` to build and exercise the Rust implementation through the same C ABI.
 set -e
 
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 impl=${1:-c}
 case "$impl" in
     c|rust) ;;
@@ -53,7 +53,7 @@ fi
 ${CC:-cc} -std=gnu99 -O1 -g -Wall -Wextra -Wno-unused-parameter \
     $cppflags -Ikernel/include \
     -o "$OUT/test-nat-rewrite" \
-    tools/host-tests/test-nat-rewrite-host.c \
+    tests/tools/host-tests/test-nat-rewrite-host.c \
     kernel/net/filter/netfilter_rewrite.c $objects
 
 echo "NAT_REWRITE_HOST: impl=$impl"

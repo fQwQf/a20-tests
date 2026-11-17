@@ -4,7 +4,7 @@
 # child inheritance, the register-before-push order and the rollback paths.  The
 # primitives are stubbed inside the test module, so no kernel state is needed.
 set -eu
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT HUP INT TERM

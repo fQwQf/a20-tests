@@ -4,6 +4,11 @@
 This executes real A20OS kernels and SDK syscalls in QEMU. It does not claim
 physical-board coverage. MCU SVC/fabric coverage is check-mcu-program[-rtl].
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import argparse
 import hashlib
 import json
@@ -15,7 +20,7 @@ import shutil
 import subprocess
 import time
 
-ROOT = Path(__file__).resolve().parent.parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent.parent
 
 
 def sha(path):

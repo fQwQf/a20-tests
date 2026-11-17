@@ -4,7 +4,7 @@
 # value in force, the buffer application, the option application and the IP
 # option snapshot/reapply.  The primitives are stubbed inside the test module.
 set -eu
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT HUP INT TERM

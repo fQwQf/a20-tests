@@ -1,11 +1,11 @@
 #!/bin/sh
 # Host differential/failure-injection harness for kernel/mm/mmap_policy.rs.
 # Compiles the production Rust module for the host and links it against the
-# stub mm in tools/tests/test_mmap_policy.c.  Guest coverage is separate; this
+# stub mm in tests/tools/tests/test_mmap_policy.c.  Guest coverage is separate; this
 # exercises the failure and rollback paths a guest cannot reach on demand.
 set -eu
 
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 tmp_root=${TMPDIR:-/tmp}
 tmp=$(mktemp -d "$tmp_root/a20-mmap-policy.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM

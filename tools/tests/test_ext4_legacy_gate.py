@@ -1,12 +1,17 @@
 """Legacy-journal tests discover slots and keep dirty/clean devices distinct."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import importlib.util
 from pathlib import Path
 import sys
 import unittest
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/'tools/fs'))
 try:
- spec=importlib.util.spec_from_file_location('ext4_legacy_gate',ROOT/'tools/fs/ext4_legacy_journal_gate.py')
+ spec=importlib.util.spec_from_file_location('ext4_legacy_gate',ROOT/'tests/tools/fs/ext4_legacy_journal_gate.py')
  gate=importlib.util.module_from_spec(spec);spec.loader.exec_module(gate)
 finally:sys.path.pop(0)
 class LegacyDevices(unittest.TestCase):

@@ -13,7 +13,7 @@
 # entry points and the state machine under test are the same code the kernel
 # links.
 set -eu
-repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 tmp_root=${TMPDIR:-/tmp}
 tmp=$(mktemp -d "$tmp_root/a20-shared-write-gate.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM

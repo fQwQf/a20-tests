@@ -1,10 +1,15 @@
 """Exercise the real per-PTE cache-owner metadata helpers."""
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def extract(source: str, signature: str) -> str:
@@ -40,7 +45,7 @@ class PtCacheOwner(unittest.TestCase):
             "int mm_pt_sync_status_meta(",
             "void mm_pt_meta_set_stale(",
         ])
-        fixture = (ROOT / "tools/tests/pt_cache_owner_host.c").read_text()
+        fixture = (ROOT / "tests/tools/tests/pt_cache_owner_host.c").read_text()
         fixture = fixture.replace("/* REAL_CACHE_HELPERS */", helpers)
         with tempfile.TemporaryDirectory(prefix="a20-pt-cache-owner-") as tmp:
             cfile = Path(tmp) / "owner.c"

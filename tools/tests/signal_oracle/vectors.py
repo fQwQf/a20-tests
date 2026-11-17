@@ -23,6 +23,11 @@ Ops (data only; see model_py.py for the executing model):
   restart
   np SCOPE SIG / ncheck MODE SELECTED / nmask MASK / nblock MASK / ntake / nstate
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[2]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 NSIG = 64
 DFL, IGN, H = 0, 1, 2
 SA_RESTART = 0x10000000

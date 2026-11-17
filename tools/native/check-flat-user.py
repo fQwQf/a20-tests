@@ -4,16 +4,21 @@
 No physical board or kernel-boot claim. Native SVC/futex integration is covered
 by check-mcu-program and check-mcu-program-rtl.
 """
+
+import sys as _a20_sys
+from pathlib import Path as _A20Path
+_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
+_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 import hashlib
 import json
 from pathlib import Path
 import subprocess
 
-root = Path(__file__).resolve().parent.parent.parent
+root = Path(__file__).resolve().parent.parent.parent.parent
 out = root / '.kernel-build/cluster/flat-user'
 out.mkdir(parents=True, exist_ok=True)
-sources = ['kernel/mm/flat_user.c', 'tools/tests/test_flat_user.c']
-shim = 'tools/tests/flat_user_shim.h'
+sources = ['kernel/mm/flat_user.c', 'tests/tools/tests/test_flat_user.c']
+shim = 'tests/tools/tests/flat_user_shim.h'
 results = []
 for arch, compiler, runner in [('x86_64', 'gcc', []),
                                ('aarch64', 'aarch64-linux-gnu-gcc', ['qemu-aarch64']),

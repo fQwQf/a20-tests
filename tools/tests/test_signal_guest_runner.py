@@ -17,7 +17,7 @@ import sys
 import tempfile
 import unittest
 
-TOOLS = (_a20_suite_tools.parent.parent / "tools")
+TOOLS = _a20_suite_tools
 sys.path.insert(0, str(TOOLS))
 from signal_guest_runner import validate_bench_output  # noqa: E402
 from signal_perf_bind import check_log_identity, dirty_diff_sha256, perf_bind  # noqa: E402

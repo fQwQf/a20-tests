@@ -1208,6 +1208,8 @@
     "docs/archive/mm",
     "docs/roadmap/single-level-mm-model.md",
     "user/external/mksh-cvs2git",
-    "user/external/tlse"
+    "user/external/tlse",
+    "docs/archive",
+    "docs/zh/archive"
   ]
 }

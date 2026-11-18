@@ -1210,6 +1210,10 @@
     "user/external/mksh-cvs2git",
     "user/external/tlse",
     "docs/archive",
-    "docs/zh/archive"
+    "docs/zh/archive",
+    "docs/status/current/known-issues.md",
+    "docs/distro/known-issues.md",
+    "docs/server-readiness.md",
+    "PERF_WORKLOG.md"
   ]
 }

@@ -1185,6 +1185,15 @@
     "tools/mk/targets-build.mk"
   ],
   "historical_remove_paths": [
-    "tools/mk/targets-native-smoke.mk"
+    "tools/mk/targets-native-smoke.mk",
+    "tools/archive",
+    "tools/agents",
+    "tools/corpus",
+    "tools/shared-device-test",
+    "tools/shared-fabric-test",
+    "tools/shared-jvm-test",
+    "tools/shared-minecraft-test",
+    "user/ports",
+    "user/archive"
   ]
 }

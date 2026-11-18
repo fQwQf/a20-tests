@@ -300,7 +300,7 @@ check-a20-tests: user/svc/a20_services_idl.h
 # mistake cannot land again.  Skips where no UAPI headers are installed.
 .PHONY: check-drm-abi
 check-drm-abi:
-	@tools/check-drm-abi.sh
+	@tools/check/check_drm_abi.sh
 
 full-host-tests: check-pt-mcs-preempt-window check-proc-wait-window \
             check-wait4-controller check-tg-leader-lifetime check-fdt-view \

@@ -12,7 +12,7 @@ Order of operations per case mirrors what the make recipe did:
      smoke-test define)
   3. recursive build
   4. QEMU under tools/run_with_timeout.py, log to file
-  5. post commands (optional; e.g. tools/check_wav_pcm.py re-asserts the PCM
+  5. post commands (optional; e.g. tools/check/check_wav_pcm.py re-asserts the PCM
      content of an audio run's wav output -- a check the host can make but the
      guest log cannot)
   6. every pass pattern must appear in the log, else dump the tail and fail

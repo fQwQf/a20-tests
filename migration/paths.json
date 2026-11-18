@@ -1189,11 +1189,16 @@
     "tools/archive",
     "tools/agents",
     "tools/corpus",
+    "tools/virgl-probe",
     "tools/shared-device-test",
     "tools/shared-fabric-test",
     "tools/shared-jvm-test",
     "tools/shared-minecraft-test",
     "user/ports",
-    "user/archive"
+    "user/archive",
+    "user/tests/java",
+    "user/tests/test_jamvm_execution.c",
+    "user/tests/test_jamvm_jni.c",
+    "user/tests/test_upstream_mksh.sh"
   ]
 }

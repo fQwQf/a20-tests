@@ -48,6 +48,15 @@ int main(void) {
     strcpy(capability.path,"/outside/cap");
     check("/extra","/","child",1,NULL,-EACCES);
     check("/extra","/","child",99,NULL,-EBADF);
+
+    char short_path[8];
+    strcpy(current.fs.root_path,"/");
+    strcpy(current.fs.cwd,"/work");
+    assert(syscall_path_at(99,"/ufs",short_path,sizeof(short_path))==0);
+    assert(!strcmp(short_path,"/ufs"));
+    assert(syscall_path_at(AT_FDCWD,"sub",short_path,sizeof(short_path))==-ENAMETOOLONG);
+    assert(syscall_path_at(3,"sub",short_path,sizeof(short_path))==-ENAMETOOLONG);
+    assert(syscall_path_at(99,"sub",short_path,sizeof(short_path))==-EBADF);
     return 0;
 }
 void rust_eh_personality(void) {}

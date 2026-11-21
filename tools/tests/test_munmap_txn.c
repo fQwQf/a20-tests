@@ -76,7 +76,7 @@ static struct stub_vma g_vmas[8];
 static struct stub_leaf g_leaves[16];
 static int g_nvma, g_nleaf;
 
-static int idx_clear_calls, drop_whole_calls, cut_head_calls, cut_tail_calls;
+static int drop_whole_calls, cut_head_calls, cut_tail_calls;
 static int cut_middle_calls, account_calls, demote_calls, retire_calls;
 static int hold_calls, unmap_calls, release_calls, page_put_calls;
 static int harvest_calls, harvest_shared_file;
@@ -97,7 +97,7 @@ static void reset(void)
     memset(g_leaves, 0, sizeof(g_leaves));
     g_mm.has_pgdir = 1;
     g_nvma = g_nleaf = 0;
-    idx_clear_calls = drop_whole_calls = cut_head_calls = cut_tail_calls = 0;
+    drop_whole_calls = cut_head_calls = cut_tail_calls = 0;
     batch_result = batch_calls = 0;
     cut_middle_calls = account_calls = demote_calls = retire_calls = 0;
     hold_calls = unmap_calls = release_calls = page_put_calls = 0;
@@ -191,9 +191,6 @@ struct a20_munmap_leaf {
     uint32_t pfn;
     int32_t level, present, swap;
 };
-
-void mm_seg_index_invalidate(void *mm) { (void)mm; }
-void mm_seg_index_clear(void *mm) { (void)mm; idx_clear_calls++; }
 
 int a20_munmap_has_pgdir(const void *mm) { return ((const struct stub_mm *)mm)->has_pgdir; }
 uintptr_t a20_munmap_user_va_limit(void) { return USER_VA_LIMIT; }
@@ -405,7 +402,6 @@ static void whole_record(void)
     check(last_locked_bytes == 0, "whole: an unlocked record charges no locked bytes");
     check(leaf_release_frames == 4, "whole: four frames released");
     check(leaf_release_rss == 4, "whole: rss drops by four pages");
-    check(idx_clear_calls == 1, "whole: the lookup index is cleared once");
     check(g_mm.mmap == NULL, "whole: the list is empty");
 }
 
@@ -540,7 +536,6 @@ static void failure_paths(void)
     check(leaf_release_frames == 2, "cut failure: the clip was already released");
     check(account_calls == 1, "cut failure: the clip was already accounted");
     check(g_vmas[0].end == 0x9000, "cut failure: the record was not split");
-    check(idx_clear_calls == 0, "cut failure: the index is left for the next lookup");
 
     /* A failed TLB hold stops the transaction after the earlier leaves. */
     reset();
@@ -554,7 +549,6 @@ static void failure_paths(void)
     check(leaf_release_frames == 1, "hold failure: only the earlier leaf was released");
     check(drop_whole_calls == 0 && cut_head_calls == 0,
           "hold failure: no record surgery happened");
-    check(idx_clear_calls == 0, "hold failure: the index is not cleared");
 }
 
 static void multi_record(void)

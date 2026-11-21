@@ -23,6 +23,7 @@
 #define VM_READ (1UL << 0)
 #define VM_WRITE (1UL << 1)
 #define VM_SHARED (1UL << 3)
+#define VM_ANON (1UL << 4)
 #define VM_FILE (1UL << 13)
 #define VM_VMO (1UL << 14)
 #define VM_LOCKED (1UL << 15)
@@ -31,6 +32,7 @@
 #define VM_SEALED (1UL << 18)
 
 static int batch_result, batch_calls;
+static int anon_result, anon_calls;
 static int failures;
 static int checks;
 
@@ -99,6 +101,7 @@ static void reset(void)
     g_nvma = g_nleaf = 0;
     drop_whole_calls = cut_head_calls = cut_tail_calls = 0;
     batch_result = batch_calls = 0;
+    anon_result = anon_calls = 0;
     cut_middle_calls = account_calls = demote_calls = retire_calls = 0;
     hold_calls = unmap_calls = release_calls = page_put_calls = 0;
     harvest_calls = harvest_shared_file = 0;
@@ -300,6 +303,9 @@ void a20_munmap_release_flat(void *mm, void *vma, uintptr_t s, uintptr_t e)
 
 int a20_munmap_file_run(void *mm, uintptr_t va, uintptr_t end)
 { (void)mm; (void)va; (void)end; batch_calls++; return batch_result; }
+
+int a20_munmap_anon_run(void *mm, uintptr_t va, uintptr_t end)
+{ (void)mm; (void)va; (void)end; anon_calls++; return anon_result; }
 
 void a20_munmap_leaf_probe(void *mm, uintptr_t va, struct a20_munmap_leaf *out)
 {
@@ -631,9 +637,29 @@ static void file_batch_decisions(void)
           "shared files keep dirty-harvesting scalar policy");
 }
 
+static void anon_batch_decisions(void)
+{
+    reset();
+    add_vma(0x1000, 0x4000, VM_READ | VM_WRITE | VM_ANON);
+    add_leaf(0x1000, 1, 0, 0, 0x1000, PAGE_SIZE, 0x1000);
+    add_leaf(0x2000, 1, 0, 0, 0x2000, PAGE_SIZE, 0x2000);
+    add_leaf(0x3000, 1, 0, 0, 0x3000, PAGE_SIZE, 0x3000);
+    anon_result = 2;
+    check(a20_munmap_rust(&g_mm, 0x1000, 0x3000) == 0, "anon batch success");
+    check(anon_calls == 1 && unmap_calls == 1 && hold_calls == 1,
+          "anon batch advances to the scalar tail");
+
+    reset();
+    add_vma(0x1000, 0x3000, VM_READ | VM_ANON | VM_VMO);
+    add_leaf(0x1000, 1, 0, 0, 0x1000, PAGE_SIZE, 0x1000);
+    check(a20_munmap_rust(&g_mm, 0x1000, 0x2000) == 0 && !anon_calls,
+          "direct owners remain on the scalar path");
+}
+
 int main(void)
 {
     file_batch_decisions();
+    anon_batch_decisions();
     run_release_mixed();
     whole_record();
     partial_cuts();

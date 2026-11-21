@@ -390,17 +390,19 @@ static void anon_len_rounds_and_rejects(void)
 
 static void anon_fixed_contracts(void)
 {
-    /* MAP_FIXED_NOREPLACE on a free range upgrades to MAP_FIXED. */
+    /* A free MAP_FIXED_NOREPLACE range needs no teardown. */
     reset_state();
     unsigned long r = a20_mmap_anon_rust(&g_mm, 0x20000000, PAGE_SIZE, PROT_READ,
                                          MAP_PRIVATE | MAP_ANONYMOUS |
                                              MAP_FIXED_NOREPLACE, -1);
     check(r == 0x20000000, "fixed-noreplace: free range is honoured");
-    /* Promotion to MAP_FIXED means the free range is still passed through the
-     * ordinary unmap transaction, exactly as the C reference did; it is a
-     * no-op there, not a skipped step. */
-    check(munmap_count == 1,
-          "fixed-noreplace: a free range is promoted through the ordinary unmap");
+    check(munmap_count == 0, "fixed-noreplace: a free range skips unmap");
+
+    reset_state();
+    r = a20_mmap_anon_rust(&g_mm, USER_VA_LIMIT, PAGE_SIZE, PROT_READ,
+                           MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1);
+    check(result_is_error(r) && result_errno(r) == -EINVAL && !munmap_count,
+          "fixed-noreplace: an out-of-range address fails before teardown");
 
     /* Occupied range answers EEXIST and never reaches munmap. */
     reset_state();

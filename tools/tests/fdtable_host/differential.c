@@ -86,9 +86,6 @@ void env_kind_unregister(int fd) { (void)fd; }
 int eventpoll_file_has_watch(vfile_t *vf) { return vf != NULL; }
 void eventpoll_file_final_slot_closed(vfile_t *vf)
 {
-    /* Re-enter the global slot scan to assert the hook is never called with
-     * tasklist/park/files locks held. */
-    (void)fdtable_file_has_open_slot(vf);
     final_slot_hook_calls++;
     if (vf != close_race_vfile)
         return;
@@ -108,11 +105,11 @@ void fdtable_host_after_clone_before_publish(task_t *dst, const task_t *src,
     files_struct_t *source_files = (files_struct_t *)src->files;
     check(private_files && private_files != source_files &&
               private_files->fd[0] == clone_race_file,
-          "clone hook sees populated private registered table");
+          "clone hook sees populated private table");
     check(fdtable_close_files(source_files, 0, src->pid) == 0,
           "source last slot closes before child publication");
     check(fdtable_file_has_open_slot(clone_race_file),
-          "registry scan finds unlisted private clone slot");
+          "private clone holds an open slot before publication");
     clone_race_source = NULL;
 }
 void fdtable_host_after_share_acquire(task_t *src, files_struct_t *files)
@@ -124,7 +121,7 @@ void fdtable_host_after_share_acquire(task_t *src, files_struct_t *files)
          * the new owner and publishing it in the destination task. */
         fdtable_release_files(src);
         check(files->fd[0] && fdtable_file_has_open_slot(files->fd[0]),
-              "registry scan sees acquired share owner before publication");
+              "acquired table retains its slot before publication");
     }
 }
 int env_active(task_t *task) { (void)task; return 0; }
@@ -162,6 +159,7 @@ void vfs_put_file(vfile_t *vf)
 
 int vfs_finalize_closed_vfile(vfile_t *vf)
 {
+    check(!fdtable_file_has_open_slot(vf), "finalization with an open slot");
     if (vf)
         __atomic_add_fetch(&finalized_files, 1, __ATOMIC_RELAXED);
     return finalizer_error;
@@ -178,6 +176,7 @@ static void check(bool ok, const char *what)
 static void init_vfile(vfile_t *vf, uint64_t identity)
 {
     vf->identity = identity;
+    vf->fd_slots = 0;
     refcount_set(&vf->ref_count, 1);
 }
 
@@ -500,7 +499,7 @@ static void test_share_owner_survives_source_teardown(void)
     puts("FDTABLE_DIFF: share owner survives source teardown/self-share PASS");
 }
 
-static void test_unlisted_clone_and_registry_teardown(void)
+static void test_unpublished_clone_slot_lifetime(void)
 {
     task_t src, dst;
     vfile_t vf;
@@ -526,7 +525,7 @@ static void test_unlisted_clone_and_registry_teardown(void)
               final_slot_hook_calls == final_before,
           "unpublished destination ref prevents premature final-slot pruning");
     check(fdtable_file_has_open_slot(&vf),
-          "published destination remains visible in registry");
+          "published destination retains its open slot");
     close_all_slots(&dst);
     check(vf.ref_count.value == 0 &&
               final_slot_hook_calls == final_before + 1 &&
@@ -534,7 +533,7 @@ static void test_unlisted_clone_and_registry_teardown(void)
           "final close is notified and unlinked table is absent from scan");
     fdtable_release_files(&dst);
     fdtable_release_files(&src);
-    puts("FDTABLE_DIFF: registered unpublished clone close race/teardown PASS");
+    puts("FDTABLE_DIFF: unpublished clone close race/teardown PASS");
 }
 
 static void test_open_slot_membership_aliases_and_fd_limit(void)
@@ -628,7 +627,7 @@ static void test_stdio_slot_ownership(void)
               stdio_vfiles[0].ref_count.value == baseline[0] + 1 &&
               stdio_vfiles[1].ref_count.value == baseline[1] + 1 &&
               stdio_vfiles[2].ref_count.value == baseline[2] + 1,
-          "boot table participates in registry without task publication");
+          "boot table owns slots without task publication");
     current_task = &task;
     stdio_stub_enabled = 0;
     puts("FDTABLE_DIFF: task and boot stdio fixed-slot ownership PASS");
@@ -987,7 +986,7 @@ int main(void)
     test_checked_copy_failure_atomicity();
     test_unshare_allocation_failure_preserves_shared_table();
     test_share_owner_survives_source_teardown();
-    test_unlisted_clone_and_registry_teardown();
+    test_unpublished_clone_slot_lifetime();
     test_open_slot_membership_aliases_and_fd_limit();
     test_stdio_slot_ownership();
     test_fdtable_init_replaces_registered_tables();

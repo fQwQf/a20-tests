@@ -15,7 +15,8 @@ root=${FDTABLE_HOST_EVIDENCE_ROOT:-"$repo/.kernel-build/host-evidence/fdtable-di
 run="$root/fdtable-differential/$(date -u +%Y%m%dT%H%M%SZ)-$$"
 BUILD_DIR="$run/build"
 USER_BUILD_DIR="$run/user"
-shims="$repo/tools/tests/fdtable_host/include"
+fixture=$(CDPATH= cd -- "$(dirname -- "$0")/../tests/fdtable_host" && pwd)
+shims="$fixture/include"
 mkdir -p "$BUILD_DIR" "$USER_BUILD_DIR" "$run/evidence"
 ev="$run/evidence"
 
@@ -27,8 +28,8 @@ export TMPDIR="$run/tmp"
 df -Pk / "$root" >"$ev/disk.txt"
 write_inputs() {
     sha256sum "$repo/kernel/fs/fdtable.c" "$repo/kernel/include/fs/fdtable.h" \
-        "$repo/kernel/fs/fdtable_state.rs" "$repo/tools/tests/fdtable_host/differential.c"
-    find "$repo/tools/tests/fdtable_host/include" -type f -print0 |
+        "$repo/kernel/fs/fdtable_state.rs" "$fixture/differential.c"
+    find "$shims" -type f -print0 |
         LC_ALL=C sort -z | xargs -0 sha256sum
     sha256sum "$0"
 }
@@ -65,13 +66,13 @@ for mode in rust; do
         sha256sum "$rust_obj" >"$ev_mode/rust-object.sha256"
     fi
 
-    c_argv="gcc -std=gnu99 -O2 -pthread -ffunction-sections -fdata-sections -ffreestanding -fno-builtin -DFDTABLE_HOST_TEST $define -I$shims -I$repo/kernel/include -I$repo/kernel $repo/tools/tests/fdtable_host/differential.c $repo/kernel/fs/fdtable.c $rust_obj -Wl,--gc-sections -o $variant/fdtable-differential"
+    c_argv="gcc -std=gnu99 -O2 -pthread -ffunction-sections -fdata-sections -ffreestanding -fno-builtin -DFDTABLE_HOST_TEST $define -I$shims -I$repo/kernel/include -I$repo/kernel $fixture/differential.c $repo/kernel/fs/fdtable.c $rust_obj -Wl,--gc-sections -o $variant/fdtable-differential"
     printf '%s\n' "$c_argv" >"$ev_mode/argv.txt"
     set +e
     gcc -std=gnu99 -O2 -pthread -ffunction-sections -fdata-sections \
         -ffreestanding -fno-builtin -DFDTABLE_HOST_TEST $define -I"$shims" \
         -I"$repo/kernel/include" -I"$repo/kernel" \
-        "$repo/tools/tests/fdtable_host/differential.c" \
+        "$fixture/differential.c" \
         "$repo/kernel/fs/fdtable.c" $rust_obj -Wl,--gc-sections \
         -o "$variant/fdtable-differential" >"$ev_mode/compile.log" 2>&1
     status=$?

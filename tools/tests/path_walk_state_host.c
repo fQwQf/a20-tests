@@ -54,13 +54,9 @@ struct vfs_walk_ops {
     uint32_t (*vn_link_flags)(const void *vn);
     void *(*vn_parent)(const void *vn);
     void *(*vn_mnt)(const void *vn);
-    int (*has_lookup)(const void *dir);
-    int (*lookup)(void *dir, const char *name, void **out);
+    int (*lookup_component)(void *dir, const char *name, int cached_only, void **out);
     int (*has_readlink)(const void *vn);
     int (*readlink)(void *vn, char *buf, size_t sz);
-    int (*permission)(void *vn, int mask);
-    void *(*dcache_lookup)(void *dir, const char *name);
-    void (*dcache_insert)(void *dir, const char *name, void *vn);
     void *(*find_mount)(const char *path);
     void *(*mount_parent)(void *mnt);
     const char *(*strip_mount_prefix)(const char *path, const void *mnt);
@@ -643,13 +639,26 @@ static uint64_t r_ino(const void *vn) { return sim_ino(vn); }
 static uint32_t r_link(const void *vn) { return sim_link_flags(vn); }
 static void *r_parent(const void *vn) { return sim_parent(vn); }
 static void *r_mnt(const void *vn) { return sim_mnt_of(vn); }
-static int r_has_lookup(const void *d) { return sim_has_lookup(d); }
-static int r_lookup(void *d, const char *n, void **o) { return sim_lookup(d, n, o); }
+static int r_component(void *d, const char *n, int cached_only, void **out)
+{
+    if (sim_type(d) != VFS_FT_DIR || !sim_has_lookup(d))
+        return -ENOTDIR;
+    if (sim_permission(d, X_OK) < 0)
+        return -EACCES;
+    void *vn = sim_dcache_lookup(d, n);
+    if (!vn) {
+        if (cached_only)
+            return -EAGAIN;
+        int err = sim_lookup(d, n, &vn);
+        if (err < 0 || !vn)
+            return err < 0 ? err : -ENOENT;
+        sim_dcache_insert(d, n, vn);
+    }
+    *out = vn;
+    return 0;
+}
 static int r_has_readlink(const void *v) { return sim_has_readlink(v); }
 static int r_readlink(void *v, char *b, size_t s) { return sim_readlink(v, b, s); }
-static int r_perm(void *v, int m) { return sim_permission(v, m); }
-static void *r_dcl(void *d, const char *n) { return sim_dcache_lookup(d, n); }
-static void r_dci(void *d, const char *n, void *v) { sim_dcache_insert(d, n, v); }
 static void *r_fm(const char *p) { return sim_find_mount(p); }
 static void *r_mp(void *m) { return sim_mount_parent(m); }
 static const char *r_smp(const char *p, const void *m) { return sim_strip_mount_prefix(p, m); }
@@ -663,9 +672,8 @@ static int r_beneath(const char *s, const char *r) { return sim_beneath(s, r); }
 static const struct vfs_walk_ops g_ops = {
     .vnode_get = r_get, .vnode_put = r_put, .vn_type = r_type, .vn_ino = r_ino,
     .vn_link_flags = r_link, .vn_parent = r_parent, .vn_mnt = r_mnt,
-    .has_lookup = r_has_lookup, .lookup = r_lookup,
+    .lookup_component = r_component,
     .has_readlink = r_has_readlink, .readlink = r_readlink,
-    .permission = r_perm, .dcache_lookup = r_dcl, .dcache_insert = r_dci,
     .find_mount = r_fm, .mount_parent = r_mp, .strip_mount_prefix = r_smp,
     .mnt_root = r_mr, .mnt_path = r_mpath, .lookup_path = r_lp, .lookup_errno = r_errno,
     .normalize_with_root = r_norm, .is_beneath = r_beneath,

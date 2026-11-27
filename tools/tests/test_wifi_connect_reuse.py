@@ -19,56 +19,53 @@ MODEL = r'''
 #include <unistd.h>
 #include <arpa/inet.h>
 #include "user/wifi/control.h"
-#define RTW89_GLUE_LINK_DOWN 0
-#define RTW89_GLUE_LINK_CONNECTED 3
-struct rtw89_glue_link { int state, authorized, last_error; };
-static struct rtw89_glue_link current;
-static uint8_t joined_ssid[32];static uint32_t joined_ssid_length;
-static unsigned scans,joins,leaves,starts,stops,lease;
-static int stopping;static char interface[]="en3";
-static void IOLog(const char *format,...){(void)format;}
-static void rtw89_glue_link(struct rtw89_glue_link *out){*out=current;}
-static int access_stub(const char *p,int mode){(void)p;(void)mode;return lease?0:-1;}
-#define access access_stub
-static int address_text(char *out,size_t n){strncpy(out,"10.1.2.3",n);return lease;}
-static void stop_dhcp(void){stops++;lease=0;}
-static int start_dhcp(void){starts++;lease=1;return 0;}
-static void rtw89_glue_leave(void){leaves++;current=(struct rtw89_glue_link){0};}
-static void publish_link(void){}
-static int rtw89_glue_scan_for(const uint8_t *s,size_t n){(void)s;(void)n;scans++;return 0;}
-static int wait_scan(void){return 0;}
-static int rtw89_glue_join(const uint8_t*s,size_t n,const char*p,size_t pn){
- (void)s;(void)n;(void)p;(void)pn;joins++;
- if(current.state==RTW89_GLUE_LINK_CONNECTED)return -EBUSY;
- current=(struct rtw89_glue_link){.state=RTW89_GLUE_LINK_CONNECTED,.authorized=1};return 0;
+#include "user/wifi/station_network.h"
+static struct wifi_link_state current = {.idle = true};
+static unsigned scans, joins, leaves, starts, stops, lease;
+static void IOLog(const char *format, ...){(void)format;}
+static struct wifi_link_state link_state(void){return current;}
+static bool stopping(void){return false;}
+bool wifi_dhcp_running(struct wifi_network *net){(void)net; return lease;}
+bool wifi_lease_address(struct wifi_network *net, char ip[INET_ADDRSTRLEN]){(void)net; (void)ip; return lease;}
+void wifi_stop_dhcp(struct wifi_network *net){(void)net; stops++; lease=0;}
+static int wifi_start_dhcp(struct wifi_network *net){(void)net; starts++; lease=1; return 0;}
+static void leave(void){leaves++; current=(struct wifi_link_state){.idle=true};}
+static void publish(void){}
+static int scan(const struct wifi_command *cmd){(void)cmd; scans++; return 0;}
+static int join(const struct wifi_command *cmd){
+ (void)cmd; joins++;
+ if(current.connected)return -EBUSY;
+ current=(struct wifi_link_state){.connected=true,.authorized=true};return 0;
 }
-static uint64_t monotonic_ms(void){return 0;}
-static int usleep_stub(unsigned n){(void)n;return 0;}
-#define usleep usleep_stub
+uint64_t wifi_monotonic_ms(void){return 0;}
+static const struct wifi_radio_ops ops = {
+ .link=link_state, .stopping=stopping, .scan=scan, .join=join, .leave=leave, .publish=publish,
+};
+static struct wifi_network network = {.radio=&ops, .interface="en3"};
 '''
 MAIN = r'''
 int main(void){
  struct wifi_command cmd={.ssid_length=8};memcpy(cmd.ssid,"WHU-WLAN",8);
- assert(!connect_network(&cmd));assert(scans==1&&joins==1&&starts==1&&lease);
+ assert(!wifi_connect_network(&network, &cmd));assert(scans==1&&joins==1&&starts==1&&lease);
  unsigned stopped=stops;
- assert(!connect_network(&cmd));assert(scans==1&&joins==1&&starts==1&&lease&&stops==stopped);
- lease=0;assert(!connect_network(&cmd));assert(scans==1&&joins==1&&starts==2&&lease);
+ assert(!wifi_connect_network(&network, &cmd));assert(scans==1&&joins==1&&starts==1&&lease&&stops==stopped);
+ lease=0;assert(!wifi_connect_network(&network, &cmd));assert(scans==1&&joins==1&&starts==2&&lease);
  /* SSIDs are exact bytes, including embedded NULs. */
  cmd.ssid_length=4;memcpy(cmd.ssid,"a\0bc",4);
- assert(!connect_network(&cmd));assert(scans==2&&joins==2&&leaves==1);
- assert(!connect_network(&cmd));assert(scans==2&&joins==2&&leaves==1);
- cmd.ssid[3]='d';assert(!connect_network(&cmd));assert(scans==3&&joins==3&&leaves==2);
+ assert(!wifi_connect_network(&network, &cmd));assert(scans==2&&joins==2&&leaves==1);
+ assert(!wifi_connect_network(&network, &cmd));assert(scans==2&&joins==2&&leaves==1);
+ cmd.ssid[3]='d';assert(!wifi_connect_network(&network, &cmd));assert(scans==3&&joins==3&&leaves==2);
  return 0;
 }
 '''
 
 class WifiConnectReuse(unittest.TestCase):
     def test_production_connect_preserves_lease_and_retries_dhcp(self):
-        code = function((ROOT / 'user/wifi/rtw89d.c').read_text(), 'connect_network')
+        code = function((ROOT / 'user/wifi/station_network.c').read_text(), 'wifi_connect_network')
         with tempfile.TemporaryDirectory() as temp:
             source, binary = Path(temp) / 'test.c', Path(temp) / 'test'
             source.write_text(MODEL + code + MAIN)
-            subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
+            subprocess.run(['cc', '-std=gnu11', '-Wall', '-Wextra', '-Werror',
                             '-Wno-unused-function', '-fsanitize=undefined', '-I', str(ROOT),
                             str(source), '-o', str(binary)], check=True, capture_output=True)
             subprocess.run([str(binary)], check=True, capture_output=True)

@@ -11,13 +11,16 @@ import tempfile
 import unittest
 if __package__:
     from .test_firmware_model import ROOT, STUBS
+    from .test_drv_dma_phys_host import extract_function
 else:
     from test_firmware_model import ROOT, STUBS
+    from test_drv_dma_phys_host import extract_function
 
 HARNESS = r'''
 #include "core/types.h"
 #include "drivers/core/driver_core.h"
 #include "drivers/core/driver_class.h"
+#include "fs/devnum.h"
 #include "fs/mount_setup.h"
 #include "core/errno.h"
 #include <assert.h>
@@ -26,10 +29,17 @@ HARNESS = r'''
 #include <stdio.h>
 #include <pthread.h>
 #include <sched.h>
+#define DRM_MAJOR 226
+/* SYSFS_DEVICE_NUMBERS */
 unsigned host_cpu;
 int host_trylock_blocked;
 struct task_t *proc_current(void) { return NULL; }
 static int fail_next,released,removed,uevents,sends,polls;
+static uint64_t removed_devt;
+static int waiting_for_calls;
+void host_class_completion_waiting(void) {
+ __atomic_store_n(&waiting_for_calls,1,__ATOMIC_RELEASE);
+}
 void *kmalloc(size_t n) { if(fail_next){fail_next=0;return NULL;}return malloc(n); }
 void *kcalloc(size_t n,size_t z) { void*p=kmalloc(n*z);if(p)memset(p,0,n*z);return p; }
 void *krealloc(void *p,size_t n) { return realloc(p,n); }
@@ -40,7 +50,8 @@ int firmware_device_prepare(device_t *d) { (void)d;return 0; }
 void *arch_device_map_mmio(uint64_t p,size_t n,uint32_t f) { (void)p;(void)n;(void)f;return NULL; }
 void arch_device_unmap_mmio(void *p,size_t n) { (void)p;(void)n; }
 void netlink_uevent_emit(const char *a,const char*s,const char*n,uint64_t d) {
- (void)s;(void)n;(void)d;if(!strcmp(a,"change"))uevents++;
+ (void)s;(void)n;if(!strcmp(a,"change"))uevents++;
+ if(!strcmp(a,"remove"))removed_devt=d;
 }
 __asm__(".global __driver_init_start\n.global __driver_init_end\n__driver_init_start:\n__driver_init_end:\n");
 static void dev_release(device_t*d) { released++;free(d); }
@@ -78,8 +89,12 @@ int main(void) {
  block_dev_t *disk=mount_setup_block_device(0);assert(disk&&disk==mount_setup_block_device(0));
  unsigned char data[512];assert(disk->read_sector(disk,0,data,1)==0&&data[511]==0x5a);
  const void *table;assert(class_device_ops_begin(open,DEV_CLASS_BLOCK,&table)==0);
+ assert(!class_device_call_begin(open));
  pthread_t thread;assert(!pthread_create(&thread,NULL,unregister_thread,drv));
- while(__atomic_load_n(&open->online,__ATOMIC_ACQUIRE))sched_yield();
+ while(!__atomic_load_n(&waiting_for_calls,__ATOMIC_ACQUIRE))sched_yield();
+ assert(!__atomic_load_n(&open->online,__ATOMIC_ACQUIRE));
+ assert(__atomic_load_n(&removed,__ATOMIC_ACQUIRE)==0);
+ class_device_call_end(open);
  assert(__atomic_load_n(&removed,__ATOMIC_ACQUIRE)==0);
  class_device_call_end(open);assert(!pthread_join(thread,NULL));assert(removed==1);
  free(ops);free(drv);dev->drv=(void *)1;
@@ -103,7 +118,8 @@ int main(void) {
  assert(class_net_recv(open,data,7)==-ENODEV&&class_net_copy_mac(open,mac)==-ENODEV);
  class_net_poll(open);assert(polls==1);dev->drv=NULL;device_unregister(dev);device_put(dev);
  assert(released==1);class_device_put(open);assert(released==2);
- /* Block indices are a lifetime budget, including offline publications. */
+ /* Retire low disk IDs and keep the old mount blocked. Higher IDs work
+  * without aliasing earlier device numbers or exhausting a class array. */
  driver_t budget_drv={.class_type=DEV_CLASS_BLOCK,.class_ops=&(block_dev_ops_t){.read=read_disk,
   .write=write_disk,.capacity=capacity,.sector_size=sector_size}};
  for(unsigned i=1;i<256;i++) {
@@ -113,9 +129,40 @@ int main(void) {
   assert(!class_device_get_by_index(DEV_CLASS_BLOCK,0));
   class_device_unpublish(&d);device_put(&d);
  }
- device_t exhausted={.name="exhausted",.drv=&budget_drv,.references=1};
- assert(class_device_publish(&exhausted)==-ENOSPC && !exhausted.class_dev && exhausted.references==1);
+ device_t high={.name="high",.drv=&budget_drv,.references=1};
+ assert(!class_device_publish(&high)&&high.class_dev->index==256);
+ block_dev_t *wide_disk=mount_setup_block_device(256);assert(wide_disk&&wide_disk!=disk);
+ assert(!wide_disk->read_sector(wide_disk,0,data,1)&&data[0]==0x5a);
+ assert(class_device_get_by_index(DEV_CLASS_BLOCK,0)==NULL);
+ class_device_t *wide_class=class_device_get_from_index(DEV_CLASS_BLOCK,0);
+ assert(wide_class==high.class_dev&&wide_class->devt==devnum_make(8,256));
+ class_device_put(wide_class);
+ class_device_unpublish(&high);device_put(&high);
+ assert(removed_devt==devnum_make(8,256)&&!mount_setup_block_device(256));
+ assert(wide_disk->read_sector(wide_disk,0,data,1)==-ENODEV);
  assert(!mount_setup_block_device(0));assert(disk->read_sector(disk,0,data,1)==-ENODEV);
+
+ driver_t input_drv={.class_type=DEV_CLASS_INPUT,.class_ops=&(input_dev_ops_t){0}};
+ device_t inputs[260]={0};
+ for(unsigned i=0;i<260;i++) {
+  device_t *d=&inputs[i];d->name="input";d->drv=&input_drv;d->references=1;
+  assert(!class_device_publish(d)&&d->class_dev->index==i);
+ }
+ uint32_t input_number=0;
+ assert(devnum_parse("29:257",&input_number));
+ assert(devnum_major(input_number)==29&&devnum_minor(input_number)==257);
+ assert(!devnum_parse("29:1048576",&input_number));
+ assert(!devnum_parse("4294967325:1",&input_number));
+ assert(!devnum_parse("29:",&input_number));
+ class_device_t *by_number=class_device_get_by_devt(input_number);
+ assert(by_number==inputs[256].class_dev&&!strcmp(by_number->name,"event256"));
+ class_device_put(by_number);
+ char sysname[64];const char *subsystem=NULL;
+ assert(!sysfs_devchar_name(input_number,sysname,sizeof(sysname),&subsystem));
+ assert(!strcmp(sysname,"input/event256")&&!strcmp(subsystem,"input"));
+ assert(!sysfs_devchar_entry_at(2+256,sysname,sizeof(sysname))&&!strcmp(sysname,"29:257"));
+ uevents=0;class_device_emit_uevents("change");assert(uevents==260);
+ for(unsigned i=0;i<260;i++) {class_device_unpublish(&inputs[i]);device_put(&inputs[i]);}
  puts("class binding lifetime: PASS");return 0;
 }
 '''
@@ -131,7 +178,11 @@ class ClassBindingTest(unittest.TestCase):
             work=Path(name)
             for path, text in stubs.items():
                 p=work/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
-            (work/'test.c').write_text(HARNESS)
+            sysfs = (ROOT/'kernel/fs/sysfs.c').read_text()
+            helpers = '\n'.join(extract_function(sysfs, name) for name in (
+                'static int sysfs_devchar_resolve(', 'static int sysfs_devchar_name(',
+                'static int sysfs_devchar_entry_at('))
+            (work/'test.c').write_text(HARNESS.replace('/* SYSFS_DEVICE_NUMBERS */', helpers))
             executable=work/'test'
             sources=['kernel/drivers/core/driver_core.c','kernel/drivers/core/driver_class.c', 'kernel/drivers/core/driver_protocol.c',
                      'kernel/firmware/node.c','kernel/fs/mount_setup.c']

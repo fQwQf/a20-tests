@@ -13,6 +13,12 @@ import subprocess
 import tempfile
 import unittest
 ROOT = Path(__file__).resolve().parents[3]
+CLASS_COMPLETION_HEADER = ROOT / 'tests/tools/tests/class_completion_host.h'
+CLASS_COMPLETION_STUB = (
+    '\ntypedef struct { unsigned done; } completion_t;\n'
+    '#define CLASS_COMPLETION_LINKAGE static inline\n'
+    f'#include "{CLASS_COMPLETION_HEADER}"\n'
+)
 STUBS = {
     'core/defs.h': '#include "core/types.h"\n#define ARRAY_SIZE(a) (sizeof(a)/sizeof((a)[0]))\n',
     'core/lock.h': '''#pragma once
@@ -32,7 +38,7 @@ static inline void mutex_init(mutex_t *m) { m->depth=0; }
 static inline void mutex_lock(mutex_t *m) { if(m->depth)__builtin_trap();m->depth=1; }
 static inline int mutex_trylock(mutex_t *m) { if(m->depth||host_trylock_blocked)return 0; m->depth=1;return 1; }
 static inline void mutex_unlock(mutex_t *m) { if(!m->depth)__builtin_trap();m->depth--; }
-''',
+''' + CLASS_COMPLETION_STUB,
     'core/cpu.h': '''#pragma once
 #define CONFIG_NR_CPUS 2
 extern unsigned host_cpu;

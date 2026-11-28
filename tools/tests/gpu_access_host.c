@@ -2,6 +2,7 @@
 #include "drivers/gpu/gpu_core.h"
 #include "drivers/core/driver_class.h"
 #include "drivers/gpu/framebuffer.h"
+#include "fs/devnum.h"
 #include "core/errno.h"
 #include "core/consts.h"
 #define ROUND_UP(value, alignment) (((value) + (alignment) - 1) & ~((alignment) - 1))
@@ -125,14 +126,23 @@ static uint8_t pci_cfg_read8(device_t *d,uint32_t reg){return pci_cfg_read16(d,r
 static uint32_t pci_cfg_read32(device_t *d,uint32_t reg){return pci_cfg_read16(d,reg);}
 static int copy_to_user(void *out,const void *in,size_t n){if(!out)return -1;memcpy(out,in,n);return 0;}
 static int copy_from_user(void *out,const void *in,size_t n){if(!in)return -1;memcpy(out,in,n);return 0;}
-static void fb_autoflush_kick(void){}
-typedef void vfile_t;
+static void fb_autoflush_kick(struct gpu_device_access *access)
+{class_device_enable_display_refresh(access->publication);}
+typedef struct vfile vfile_t;
+typedef struct {
+ int (*read)(vfile_t *,char *,size_t);
+ int (*write)(vfile_t *,const char *,size_t);
+ int (*ioctl)(vfile_t *,unsigned long,void *);
+ int64_t (*mmap)(vfile_t *,uint64_t,size_t,int,int,uint64_t);
+} vfile_ops_t;
+struct vfile {vfile_ops_t *ops;void *priv;};
 typedef struct {unsigned loopback_up,loopback_mtu;} resource_namespace_t;
 static int sysfs_devchar_name(uint64_t d,char *name,size_t n,const char **sub){(void)d;(void)name;(void)n;(void)sub;assert(0);return -1;}
 /* PRODUCTION_CONSUMERS */
 static sysfs_priv_t *snapshot;
-static void *read_metadata(void *arg){(void)arg;snapshot=sysfs_priv_create(NULL,SF_DRM_MODALIAS,0,0,0,0);return NULL;}
-static void *refresh(void *arg){(void)arg;fb_autoflush_once();return NULL;}
+static void *read_metadata(void *arg){(void)arg;snapshot=sysfs_priv_create(NULL,SF_DRM_MODALIAS,0,0,0,0,NULL);return NULL;}
+static void *refresh(void *arg)
+{class_device_t *c=gpu_device_default_get();(void)arg;fb_autoflush_once(c);class_device_put(c);return NULL;}
 static void wait_enter(void) {assert(!pthread_mutex_lock(&rendezvous));while(!entered)assert(!pthread_cond_wait(&changed,&rendezvous));assert(!pthread_mutex_unlock(&rendezvous));}
 static void resume_call(void) {assert(!pthread_mutex_lock(&rendezvous));proceed=1;assert(!pthread_cond_broadcast(&changed));assert(!pthread_mutex_unlock(&rendezvous));}
 
@@ -215,22 +225,38 @@ int main(int argc,char **argv) {
   pause_info=pause_identity=0;dispose(b);dispose(a);
  } else if(!strcmp(name,"fb")) {
   struct sample *s=create(1,0);class_device_t *c=gpu_device_default_get();struct fb_var_screeninfo var;
-  assert(!fb_ioctl(NULL,FBIOGET_VSCREENINFO,&var)&&var.xres==641&&!c->active_calls);
-  assert(fb_ioctl(NULL,FBIOGET_VSCREENINFO,NULL)==-EFAULT&&!c->active_calls);
-  s->info_error=-EIO;assert(fb_ioctl(NULL,FBIO_FLUSH,NULL)==-EIO&&!c->active_calls);s->info_error=0;
-  s->ops->flush=NULL;assert(fb_ioctl(NULL,FBIO_FLUSH,NULL)==-EOPNOTSUPP&&!c->active_calls);s->ops->flush=flush;
-  s->fb_error=-EIO;assert(fbdev_linux_mmap(0,4096,0,0,0)==-EIO&&!c->active_calls);s->fb_error=0;
-  assert(fbdev_linux_mmap(0,4096,0,0,1)==-EINVAL&&!c->active_calls);
-  assert(fbdev_linux_mmap(0,0,0,0,0)==-EINVAL&&!c->active_calls);
-  assert(fbdev_linux_mmap(0,4096,0,0,0)==0x110000&&!c->active_calls);
-  class_device_put(c);dispose(s);
+  vfile_t file={0},other={0};assert(!fb_file_open(&file,c));
+  struct sample *peer=create(2,1);class_device_t *peer_c=gpu_device_default_get();
+  assert(peer_c!=c&&!fb_file_open(&other,peer_c));
+  assert(!file.ops->ioctl(&file,FBIOGET_VSCREENINFO,&var)&&var.xres==641&&!c->active_calls);
+  assert(!other.ops->ioctl(&other,FBIOGET_VSCREENINFO,&var)&&var.xres==642&&!peer_c->active_calls);
+  sysfs_priv_t *attr=sysfs_priv_create(NULL,SF_FB_VSIZE,0,0,0,c->devt,c);
+  assert(attr&&!strcmp(attr->content,"641,481\n")&&!c->active_calls);free(attr);
+  attr=sysfs_priv_create(NULL,SF_FB_MODE,0,0,0,peer_c->devt,peer_c);
+  assert(attr&&!strcmp(attr->content,"U:642x482-0\n")&&!peer_c->active_calls);free(attr);
+  assert(file.ops->ioctl(&file,FBIOGET_VSCREENINFO,NULL)==-EFAULT&&!c->active_calls);
+  s->info_error=-EIO;assert(file.ops->ioctl(&file,FBIO_FLUSH,NULL)==-EIO&&!c->active_calls);s->info_error=0;
+  s->ops->flush=NULL;assert(file.ops->ioctl(&file,FBIO_FLUSH,NULL)==-EOPNOTSUPP&&!c->active_calls);s->ops->flush=flush;
+  s->fb_error=-EIO;assert(file.ops->mmap(&file,0,4096,0,0,0)==-EIO&&!c->active_calls);s->fb_error=0;
+  assert(file.ops->mmap(&file,0,4096,0,0,1)==-EINVAL&&!c->active_calls);
+  assert(file.ops->mmap(&file,0,0,0,0,0)==-EINVAL&&!c->active_calls);
+  assert(!class_device_next_display_refresh(0));
+  assert(file.ops->mmap(&file,0,4096,0,0,0)==0x110000&&!c->active_calls);
+  class_device_t *refresh_c=class_device_next_display_refresh(0);
+  assert(refresh_c==c&&!class_device_next_display_refresh(c->index+1));
+  class_device_put(refresh_c);
+  dispose(s);
+  assert(!class_device_next_display_refresh(0));
+  assert(file.ops->ioctl(&file,FBIOGET_VSCREENINFO,&var)==-ENODEV);
+  assert(file.ops->mmap(&file,0,4096,0,0,0)==-ENODEV);
+  class_device_put(c);class_device_put(peer_c);dispose(peer);
  } else if(!strcmp(name,"sysfs")) {
   struct sample *s=create(1,0);class_device_t *c=gpu_device_default_get();
   sf_type_t types[]={SF_DRM_MODALIAS,SF_DEV_CHAR_DEVICE_ATTR,SF_DEV_CHAR_DEVICE_CONFIG,SF_DEV_CHAR_DEVICE_UEVENT,SF_FB_BPP,SF_FB_STRIDE,SF_FB_VSIZE};
   for(unsigned i=0;i<sizeof(types)/sizeof(types[0]);i++) {
-   sysfs_priv_t *p=sysfs_priv_create(NULL,types[i],0,0,0,0);assert(p&&!c->active_calls&&p->content_len);free(p);
+   sysfs_priv_t *p=sysfs_priv_create(NULL,types[i],0,0,0,0,c);assert(p&&!c->active_calls&&p->content_len);free(p);
   }
-  s->platform=1;sysfs_priv_t *p=sysfs_priv_create(NULL,SF_DEV_CHAR_DEVICE_CONFIG,0,0,0,0);assert(p&&!p->content_len&&!c->active_calls);free(p);
+  s->platform=1;sysfs_priv_t *p=sysfs_priv_create(NULL,SF_DEV_CHAR_DEVICE_CONFIG,0,0,0,0,NULL);assert(p&&!p->content_len&&!c->active_calls);free(p);
   char root[32],node[64];assert(!sysfs_gpu_names(root,sizeof(root),node,sizeof(node))&&!strcmp(root,"platform")&&!c->active_calls);
   uint32_t w,h;sysfs_display_size(&w,&h);assert(w==641&&h==481&&!c->active_calls);
   class_device_put(c);dispose(s);

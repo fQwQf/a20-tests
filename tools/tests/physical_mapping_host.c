@@ -22,6 +22,7 @@
 #define PTE_X 128UL
 #define PTE_MAT1 256UL
 #define PTE_DEVICE 512UL
+#define PTE_MEMORY_FLAGS (PTE_MAT1 | PTE_DEVICE)
 #define PTE_G 1024UL
 #define PTE_COW 2048UL
 #define VM_READ 1UL
@@ -132,7 +133,8 @@ static void gpu_scanout_put(struct gpu_scanout *s){(void)s;assert(0);}
 static vaddr_t mm_mmap_vmo_cap(mm_struct_t *mm,vaddr_t addr,size_t len,int prot,int flags,struct vmo *vmo,uint64_t off,uint32_t cap){(void)mm;(void)addr;(void)len;(void)prot;(void)flags;(void)vmo;(void)off;(void)cap;assert(0);return (vaddr_t)-EINVAL;}
 typedef struct {mm_struct_t *mm;} task_t;static task_t task;
 static task_t *proc_current(void){return &task;}
-static void fb_autoflush_kick(void){}
+struct gpu_device_access;
+static void fb_autoflush_kick(struct gpu_device_access *access){(void)access;}
 static int boot_framebuffer_user_flags(uint64_t pa,size_t n,uintptr_t requested,uintptr_t *out){(void)pa;assert(n&&!(n&(PAGE_SIZE-1)));if(cache_error)return cache_error;*out=(requested&~(PTE_MAT1|PTE_DEVICE))|PTE_DEVICE;return 0;}
 #define FBIO_MAP_FB 1
 /* PRODUCTION_FB */

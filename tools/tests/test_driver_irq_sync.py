@@ -22,7 +22,7 @@ class DriverIrqSync(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="a20-irq-sync-") as temp:
             work = Path(temp)
             stubs = {
-                "core/lock.h": LOCK_STUB,
+                "core/lock.h": LOCK_STUB + '\nstatic inline void arch_cpu_relax(void) {}\n',
                 "core/defs.h": '''#pragma once
 #include "core/types.h"
 #define rmb() __atomic_thread_fence(__ATOMIC_ACQUIRE)
@@ -31,6 +31,8 @@ class DriverIrqSync(unittest.TestCase):
                 "drivers/core/driver_core.h": '''#pragma once
 #include "core/types.h"
 struct device { uint64_t dma_mask; };
+typedef struct device device_t;
+typedef struct bus_type bus_type_t;
 struct device *device_get(struct device *);
 void device_put(struct device *);
 bool device_is_registered(const struct device *);

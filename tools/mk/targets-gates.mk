@@ -219,6 +219,7 @@ check-pc-drivers: check-component-registry
 .PHONY: check-firmware-model
 check-firmware-model:
 	$(PYTHON) -m unittest tests.tools.tests.test_driver_queue tests.tools.tests.test_driver_protocol tests.tools.tests.test_driver_fence tests.tools.tests.test_firmware_model \
+	  tests.tools.tests.test_driver_irq_sync tests.tools.tests.test_udriver_irq_delivery tests.tools.tests.test_drvctl_descriptor_host \
 	  tests.tools.tests.test_devicetree tests.tools.tests.test_acpi_tables \
 	  tests.tools.tests.test_uacpi_namespace tests.tools.tests.test_pci_resources \
 	  tests.tools.tests.test_e1000_interrupt_setup tests.tools.tests.test_ahci_pci_policy \

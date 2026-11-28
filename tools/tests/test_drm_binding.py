@@ -8,7 +8,7 @@ from pathlib import Path
 import tempfile
 import subprocess
 import unittest
-from .test_firmware_model import ROOT, STUBS
+from .test_firmware_model import CLASS_COMPLETION_HEADER, ROOT, STUBS
 from .test_drv_dma_phys_host import extract_function
 
 class DrmBinding(unittest.TestCase):
@@ -43,7 +43,8 @@ int copy_to_user(void *,const void *,size_t);
             p=work/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(body)
         code=work/'fixture.c'
         model=(ROOT/'tests/tools/tests/drm_binding_host.c').read_text()
-        code.write_text(model.replace('/* PRODUCTION_ANONFD */',extract_function((ROOT/'kernel/fs/anonfd.c').read_text(),'int anonfd_install_vfile(')))
+        code.write_text(model.replace('/* PRODUCTION_ANONFD */',extract_function((ROOT/'kernel/fs/anonfd.c').read_text(),'int anonfd_install_vfile('))
+                        + f'\n#include "core/sync.h"\n#include "{CLASS_COMPLETION_HEADER}"\n')
         cls.binary=work/'test'
         subprocess.run(['cc','-std=gnu11','-D_GNU_SOURCE','-DCONFIG_X86_64','-DCONFIG_64BIT','-DCONFIG_NR_CPUS=2','-pthread','-O1','-g','-Wall','-Wextra','-Werror','-Wno-misleading-indentation',
           '-ffunction-sections','-fdata-sections','-Wl,--gc-sections','-fsanitize=address,undefined','-fno-sanitize-recover=all',

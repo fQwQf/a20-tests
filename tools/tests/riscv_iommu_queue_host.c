@@ -178,6 +178,42 @@ static void domain_lifetimes(void)
     }
 }
 
+static void scatter_mapping(void)
+{
+    static uint64_t contexts[512];
+    setup();
+    complete = 1;
+    memset(contexts, 0, sizeof(contexts));
+    g_iommu_ddt = (uint8_t *)contexts;
+    g_iommu_dc_stride = 32;
+    g_iommu_ready = 1;
+
+    const struct iommu_ops *provider = iommu_pci_provider(0, 8);
+    assert(provider == &riscv_iommu_pci_ops && !iommu_pci_provider(1, 8));
+    assert(!provider->attach_device(8, 42));
+    pfn_t pages[] = {110, 125};
+    refs[110] = refs[125] = 1;
+    uint64_t base = 0;
+    assert(!provider->map_pages(8, 42, pages, 2, &base) && base == IOMMU_USER_IOVA);
+    assert(refs[110] == 2 && refs[125] == 2 && !refs[111]);
+    const uint64_t *pte = g_user_domains[0].l0;
+    assert(pte[0] >> IOMMU_PTE_PPN_SHIFT == pfn_to_phys(110) >> 12);
+    assert(pte[1] >> IOMMU_PTE_PPN_SHIFT == pfn_to_phys(125) >> 12);
+    assert(!provider->unmap_pages(8, 42, base, 2));
+    assert(refs[110] == 1 && refs[125] == 1 && !pte[0] && !pte[1]);
+
+    complete = 0;
+    assert(provider->map_pages(8, 42, pages, 2, &base) == -EINPROGRESS && !base);
+    frame_put(110);
+    frame_put(125);
+    assert(refs[110] == 1 && refs[125] == 1);
+    assert(provider->detach_device(8, 42) < 0);
+    assert(refs[110] == 1 && refs[125] == 1);
+    complete = 1;
+    assert(!provider->detach_device(8, 42));
+    assert(!refs[110] && !refs[125]);
+}
+
 static void native_domains(void)
 {
     static uint64_t contexts[512];
@@ -360,6 +396,7 @@ int main(void)
     assert(!riscv_iommu_domain_unmap(8, 42, IOMMU_USER_IOVA + PAGE_SIZE*63, 1));
     assert(!l0[63] && !domain->mapped_pages && !g_iommu_stats.mapped_pages);
     domain_lifetimes();
+    scatter_mapping();
     native_domains();
     native_faults();
     puts("RISC-V IOMMU: CQ retries, bounds, data/table pins and recovery PASS");

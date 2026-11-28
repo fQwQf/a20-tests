@@ -10,6 +10,8 @@ import subprocess
 import tempfile
 import unittest
 
+from .test_drv_dma_phys_host import extract_function
+
 ROOT = Path(__file__).resolve().parents[3]
 BOARDS = {
     'rv64': 'riscv64/boards/qemu-virt-riscv64',
@@ -140,6 +142,79 @@ uint64_t physical(unsigned i) { return i<(unsigned)count ? devices[i].physical :
         lib=self.configure('rv64',[(0x101000,b'google,goldfish-rtc'),
             (0x10004000,b'virtio,mmio'),(0x10006000,b'virtio,mmio')],gui=True)
         self.assertEqual([lib.owned(i) for i in range(3)],[1,1,0])
+
+    def test_rv64_boot_override_controls_discovery_claim_and_mapping(self):
+        driver = (ROOT / 'kernel/drivers/core/udriver.c').read_text()
+        policy = '\n'.join(extract_function(driver, name) for name in (
+            'static int udriver_edu_count(',
+            'static int udriver_mmio_kernel_override(',
+            'static int udriver_mmio_allowed(', 'int udriver_mmio_user_owned(',
+            'int udriver_window_present(', 'static int udriver_window_index('))
+        with tempfile.TemporaryDirectory(prefix='a20-mmio-owner-') as name:
+            work = Path(name)
+            header = work / 'drivers/core/driver_hwapi.h'
+            header.parent.mkdir(parents=True)
+            header.write_text('uint32_t readl(const volatile void *);\n')
+            fixture = work / 'fixture.c'
+            fixture.write_text('''
+#include <assert.h>
+#include <stdint.h>
+#include <string.h>
+#define PAGE_SIZE 4096U
+#define UDRIVER_CLAIM_MAX 8
+static const char *args;
+static const char *bootargs_get(void) { return args; }
+static const uint64_t input = 0x10006000;
+static const uint64_t block = 0x10004000;
+uint32_t readl(const volatile void *addr) {
+    uintptr_t physical = (uintptr_t)addr;
+    assert(physical == input || physical == input + 8 ||
+           physical == block || physical == block + 8);
+    return (physical & 8) ? 18 : 0x74726976U;
+}
+int board_user_mmio_owned(uint64_t);
+int board_user_mmio_present(uint64_t);
+int board_user_mmio_allowed(uint64_t, uint64_t);
+int board_user_mmio_index(uint64_t);
+static struct {
+    int (*user_mmio_owned)(uint64_t);
+    int (*user_mmio_present)(uint64_t);
+    int (*user_mmio_allowed)(uint64_t, uint64_t);
+    int (*user_mmio_index)(uint64_t);
+} board = {board_user_mmio_owned, board_user_mmio_present,
+           board_user_mmio_allowed, board_user_mmio_index}, *current_board = &board;
+static int g_edu_count;
+static struct { uint64_t bar0_phys, bar0_size; } g_edu[1];
+static int udriver_device_index(uint64_t phys) { (void)phys; return -1; }
+''' + policy + '''
+static void check(uint64_t phys, int owner) {
+    assert(udriver_mmio_user_owned(phys) == owner);
+    assert(udriver_window_present(phys) == owner);
+    assert(udriver_mmio_allowed(phys, PAGE_SIZE) == owner);
+    assert((udriver_window_index(phys) >= 0) == owner);
+}
+int main(void) {
+    check(input, 1);
+    args = "foo=a20.driver.mmio.10006000=kernel a20.driver.mmio.10006000=kernelish "
+           "a20.driver.mmio.10006001=kernel a20.driver.mmio.10006000000000000=kernel";
+    check(input, 1);
+    args = "a20.dhcp=0\t a20.driver.mmio.10006000=kernel a20.log.level=debug";
+    check(input, 0);
+    check(block, 1);
+    assert(!udriver_mmio_allowed(input + 1, 1));
+    assert(!udriver_mmio_user_owned(input + PAGE_SIZE - 1));
+    args = "a20.driver.mmio.10006000=kernel a20.driver.mmio.10004000=kernel";
+    check(input, 0);
+    check(block, 0);
+}
+''')
+            binary = work / 'fixture'
+            subprocess.run(['cc', '-std=gnu99', '-Wall', '-Wextra', '-Werror',
+                            '-ffreestanding', '-DPAGE_OFFSET=0',
+                            '-I' + str(work), '-I' + str(ROOT / 'kernel/include'),
+                            str(fixture), str(ROOT / 'kernel/arch' / BOARDS['rv64'] /
+                                               'user_devices.c'), '-o', str(binary)], check=True)
+            subprocess.run([str(binary)], check=True)
 
     def test_rv64_no_firmware_uses_static_provider(self):
         lib=self.configure('rv64')

@@ -1,9 +1,5 @@
-"""Stat must not read impossible shebangs or zero-size diagnostic files."""
+"""Linux pathname and descriptor stat return the same filesystem mode."""
 
-import sys as _a20_sys
-from pathlib import Path as _A20Path
-_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
-_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
 import tempfile
@@ -12,52 +8,96 @@ import unittest
 ROOT = Path(__file__).resolve().parents[3]
 
 
-class StatShebang(unittest.TestCase):
-    def test_probe_eligibility_and_existing_exec_bits(self):
-        text = (ROOT / "kernel/abi/linux/sys_path.c").read_text()
-        start = text.index("static int path_is_shebang_script(")
-        end = text.index("int64_t sys_fstat(", start)
-        source = r'''
+class StatMetadata(unittest.TestCase):
+    def test_path_and_descriptor_report_stored_mode_without_opening_file(self):
+        source = (ROOT / "kernel/abi/linux/sys_path.c").read_text()
+        header = (ROOT / "kernel/include/fs/vfs.h").read_text()
+        kstat = header[header.index("typedef struct kstat {"):header.index("} kstat_t;") + len("} kstat_t;")]
+        mode_helper = source[source.index("static uint32_t user_visible_mode("):source.index("int64_t sys_mkdirat(")]
+        fstatat = source[source.index("int64_t sys_fstatat("):source.index("__attribute__((noinline)) int64_t sys_readlinkat(")]
+        statx = source[source.index("int64_t sys_statx("):source.index("int64_t sys_getdents64(")]
+        prelude = r'''
 #include <assert.h>
+#include <errno.h>
 #include <stdint.h>
 #include <string.h>
-#define O_RDONLY 0
-#define S_IFMT 0170000
-#define S_IFREG 0100000
-#define S_IFDIR 0040000
-#define S_IXUSR 0100
-#define S_IXGRP 0010
-#define S_IXOTH 0001
-typedef struct { unsigned st_mode; long st_size; } kstat_t;
-static int opens,reads,closes,open_fail,read_len=2;
-static char bytes[2]={'#','!'};
-static int vfs_open(const char *path,int flags,int mode) {
-    assert(path&&flags==O_RDONLY&&mode==0);opens++;return open_fail?-1:7;
+#include "core/stat.h"
+#define MAX_PATH_LEN 512
+#define AT_FDCWD -100
+#define AT_SYMLINK_NOFOLLOW 0x100
+#define AT_NO_AUTOMOUNT 0x800
+#define AT_EMPTY_PATH 0x1000
+'''
+        stubs = r'''
+static uint32_t mode;
+
+static long user_path_strncpy(char *dst, const char *src, size_t cap) {
+    size_t n = strlen(src);
+    assert(n < cap);
+    memcpy(dst, src, n + 1);
+    return (long)n;
 }
-static int vfs_read(int fd,char *buf,unsigned long size) {
-    assert(fd==7&&size==2);reads++;memcpy(buf,bytes,2);return read_len;
+
+static int syscall_path_at(int dirfd, const char *path, char *dst, size_t cap) {
+    assert(dirfd == AT_FDCWD);
+    user_path_strncpy(dst, path, cap);
+    return 0;
 }
-static void vfs_close(int fd) { assert(fd==7);closes++; }
-''' + text[start:end] + r'''
+
+static int fdtable_get_current(int fd) { return fd == 4 ? 7 : -EBADF; }
+
+static int vfs_fstat(int fd, kstat_t *out) {
+    assert(fd == 7);
+    *out = (kstat_t){.st_mode = mode, .st_size = 16};
+    return 0;
+}
+
+static int vfs_fstatat(int dirfd, const char *path, kstat_t *out, int flags) {
+    assert(dirfd == AT_FDCWD && strcmp(path, "/script") == 0 && flags == 0);
+    return vfs_fstat(7, out);
+}
+
+static int vfs_fstatx(int dirfd, const char *path, kstat_t *out, int flags, unsigned mask) {
+    assert(mask == STATX_BASIC_STATS);
+    return vfs_fstatat(dirfd, path, out, flags);
+}
+
+static long copy_to_user(void *dst, const void *src, size_t n) {
+    memcpy(dst, src, n);
+    return (long)n;
+}
+
+static void arch_copy_kstat_to_user(void *dst, const kstat_t *src) {
+    memcpy(dst, src, sizeof(*src));
+}
+'''
+        check = r'''
+static void check_modes(uint32_t permissions) {
+    mode = 0100000 | permissions;
+    kstat_t path, fd;
+    assert(sys_fstatat(AT_FDCWD, "/script", &path, 0) == 0);
+    assert(sys_fstatat(4, "", &fd, AT_EMPTY_PATH) == 0);
+    assert(path.st_mode == mode && fd.st_mode == mode);
+    uint16_t path_x[128], fd_x[128];
+    assert(sys_statx(AT_FDCWD, "/script", 0, STATX_BASIC_STATS, path_x) == 0);
+    assert(sys_statx(4, "", AT_EMPTY_PATH, STATX_BASIC_STATS, fd_x) == 0);
+    assert(path_x[14] == mode && fd_x[14] == mode);
+}
+
 int main(void) {
-    kstat_t s={S_IFREG|0644,0};
-    kstat_apply_script_exec("/proc/a20/perf",&s);assert(opens==0&&s.st_mode==(S_IFREG|0644));
-    s.st_size=1;kstat_apply_script_exec("one-byte",&s);assert(opens==0);
-    s.st_size=2;s.st_mode=S_IFDIR|0755;kstat_apply_script_exec("dir",&s);assert(opens==0);
-    s.st_mode=S_IFREG|0700;kstat_apply_script_exec("executable",&s);assert(opens==0);
-    s.st_mode=S_IFREG|0644;kstat_apply_script_exec("script",&s);
-    assert(s.st_mode==(S_IFREG|0755)&&opens==1&&reads==1&&closes==1);
-    s.st_mode=S_IFREG|0644;bytes[1]='x';kstat_apply_script_exec("data",&s);assert(s.st_mode==(S_IFREG|0644));
-    bytes[1]='!';read_len=1;kstat_apply_script_exec("short",&s);assert(s.st_mode==(S_IFREG|0644));
-    open_fail=1;kstat_apply_script_exec("missing",&s);assert(opens==4&&reads==3&&closes==3);
+    check_modes(0640);
+    check_modes(0710);
     return 0;
 }
 '''
+        # The harness provides metadata lookups and user copies. An implicit
+        # file open/read in either syscall has no implementation here.
         with tempfile.TemporaryDirectory() as tmp:
             src, exe = Path(tmp) / "stat.c", Path(tmp) / "stat"
-            src.write_text(source)
-            subprocess.run(["cc", "-Wall", "-Wextra", "-Werror", "-O2",
-                            "-fsanitize=address,undefined", str(src), "-o", str(exe)], check=True)
+            src.write_text("\n".join((prelude, kstat, stubs, mode_helper, fstatat, statx, check)))
+            subprocess.run(["cc", "-Wall", "-Wextra", "-Werror", "-O2", "-fno-strict-aliasing",
+                            "-fsanitize=undefined", "-I", str(ROOT / "kernel/include"),
+                            str(src), "-o", str(exe)], check=True)
             subprocess.run([str(exe)], check=True)
 
 

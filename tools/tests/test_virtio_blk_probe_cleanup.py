@@ -13,6 +13,7 @@ from tests.tools.tests.test_virtio_net_probe_cleanup import MODEL as TRANSPORT_M
 
 ROOT = Path(__file__).resolve().parents[3]
 TYPES = r'''
+#include <stdbool.h>
 typedef int wait_queue_t;
 typedef struct {int valid,legacy;uint64_t capacity;} virtio_blk_t;
 typedef struct {uint64_t unused[2];} virtio_blk_req_hdr_t;
@@ -35,6 +36,8 @@ typedef struct block_dev {
 #define VIRTIO_BLK_SECTOR_SIZE 512U
 '''
 IO = r'''
+static uintptr_t va_to_pa(const void *ptr){return (uintptr_t)ptr;}
+static bool virtio_blk_direct_range(uintptr_t address,size_t bytes){(void)address;(void)bytes;return true;}
 static uint32_t readl(const volatile void *address){
  uintptr_t off=(uintptr_t)address-(uintptr_t)&hw;
  if(off==VIRTIO_MMIO_MAGIC)return 0x74726976;

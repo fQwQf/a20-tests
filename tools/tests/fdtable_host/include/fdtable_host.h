@@ -72,6 +72,7 @@ typedef struct task_t {
 struct vfile {
     refcount_t ref_count;
     uint64_t identity;
+    unsigned fd_slots;
 };
 typedef struct vfile vfile_t;
 
@@ -80,6 +81,7 @@ task_t *proc_current(void);
 task_t *proc_first_task_locked(void);
 task_t *proc_next_task_locked(task_t *task);
 int proc_task_pid(const void *task);
+static inline int proc_task_tgid(const task_t *task) { return task->pid; }
 
 static inline void wait_queue_init(wait_queue_t *q)
 {

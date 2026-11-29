@@ -20,6 +20,7 @@ s=s.replace(extract(s,'static void fs_lock_wake_waiters('),'static void fs_lock_
 pre=r'''
 #include <assert.h>
 #include <stdint.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -76,7 +77,20 @@ int main(void){vfile_t files[3]={{0}};
  for(int i=0;i<256;i++){lock.l_start=i*2;assert(!fs_locks_set(&files[0],&lock,FS_LOCK_OWNER_PID,i+1,0));verify();}
  lock.l_start=1000;assert(fs_locks_set(&files[0],&lock,FS_LOCK_OWNER_PID,999,0)==-ENOLCK);verify();
  for(int i=0;i<256;i++){fs_locks_release_process(i+1);verify();}
- assert(!g_file_lock_used);fail_alloc=1;assert(fs_locks_set(&files[0],&lock,1,1,0)==-ENOMEM);verify();fail_alloc=0;
+ assert(!g_file_lock_used);
+ for(int i=0;i<10;i++){
+  lock.l_start=i*4;lock.l_len=2;
+  assert(!fs_locks_set(&files[0],&lock,FS_LOCK_OWNER_PID,1,0));
+ }
+ lock.l_type=F_UNLCK;lock.l_start=1;lock.l_len=1;
+ fail_alloc=1;
+ assert(fs_locks_set(&files[0],&lock,FS_LOCK_OWNER_PID,1,0)==-ENOMEM);
+ assert(g_file_lock_used==10&&g_file_locks[0].start==0&&g_file_locks[0].end==1);
+ verify();fail_alloc=0;
+ lock.l_start=4;lock.l_len=2;
+ assert(!fs_locks_set(&files[0],&lock,FS_LOCK_OWNER_PID,1,0));
+ assert(g_file_lock_used==9&&g_file_locks[0].end==1);
+ fs_locks_release_process_file(&files[0],1);verify();
  assert(!fs_flocks_apply(&files[0],LOCK_EX|LOCK_NB));fs_locks_release_process_file(&files[0],7);
  assert(fs_flocks_apply(&files[1],LOCK_EX|LOCK_NB)==0);fs_locks_release_file(&files[0],(uintptr_t)&files[0]);verify();
  pthread_t threads[4];for(uintptr_t i=0;i<4;i++)assert(!pthread_create(&threads[i],NULL,worker,(void *)i));

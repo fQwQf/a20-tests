@@ -8,6 +8,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #define MAX_PATH_LEN 512
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX_FILES 32
 #define VFS_FT_DIR 1
 #define A20_OK 0
@@ -34,9 +35,12 @@ static vfile_t capability={&directory,"/extra/cap"};
 static char created[MAX_PATH_LEN];
 static int creates,closed_fds,open_error;
 static task_t *proc_current(void) {return &current;}
-static int fdtable_get(task_t *t,int fd) {(void)t;return fd==3?3:-1;}
-static vfile_t *vfs_get_file_ref(int fd) {return fd==3?&capability:NULL;}
-static void vfs_put_file_ref(int fd,vfile_t *file) {(void)fd;(void)file;}
+static vfile_t *fdtable_get_file_ref(task_t *t, int fd, int *cloexec)
+{
+    assert(t == &current && cloexec == NULL);
+    return fd == 3 ? &capability : NULL;
+}
+static void vfs_put_file(vfile_t *file) { assert(file == &capability); }
 extern int a20_vfs_path_is_beneath(const char *,const char *);
 extern int a20_vfs_path_normalize_absolute_with_root(char *,const char *,size_t);
 static int path_is_beneath(const char *r,const char *p) {return a20_vfs_path_is_beneath(r,p);}

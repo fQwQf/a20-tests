@@ -991,34 +991,27 @@ class CleanSafetyTests(unittest.TestCase):
 
 
 class NativeRustServiceSelectorTests(unittest.TestCase):
-    def test_svcmgr_selector_restores_c_and_removes_inactive_aliases(self):
+    def test_svcmgr_retired_aliases_are_removed(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             out = repo / "isolated" / "riscv64-user"
             out.mkdir(parents=True)
             runtime = out / "svcmgr-rv"
-            rust = out / "svcmgr-rust-rv"
-            c_reference = out / "svcmgr-c-rv"
             native = out / "native-tool"
             stamp = out / ".native-build-id"
+            stale = (out / "svcmgr-c-rv", out / "svcmgr-rust-rv")
+            for path in stale:
+                path.write_text("retired")
             old_repo, old_submake = stamps.REPO, stamps.submake
             stamps.REPO = repo
             calls = []
 
             def fake_submake(args):
                 calls.append(args)
-
-                def value(name):
-                    return next(x.split("=", 1)[1] for x in args
-                                if x.startswith(name + "="))
-
-                runtime.write_text("C svcmgr")
+                runtime.write_text("Rust svcmgr")
                 native.write_text("native")
                 for path in (runtime, native):
                     path.chmod(0o755)
-                if value("NATIVE_RUST_SVCMGR") == "1":
-                    rust.write_text("Rust svcmgr")
-                    rust.chmod(0o755)
                 return 0
 
             stamps.submake = fake_submake
@@ -1028,78 +1021,25 @@ class NativeRustServiceSelectorTests(unittest.TestCase):
                     binaries=str(native), user_build_dir=str(out),
                     arch="riscv64", nommu="0", opt="-O3", roots="",
                     native_rust_peer="0", native_rust_idl_service="0",
-                    native_rust_echod="0", native_rust_svcmgr="0",
+                    native_rust_echod="0",
                     rust_peer_binary="", rust_service_binary="",
                     rust_service_test_binary="", rust_echod_binary="",
-                    rust_svcmgr_binary=str(rust),
                 )
-                for enabled in ("0", "1", "0"):
-                    args.native_rust_svcmgr = enabled
-                    self.assertEqual(stamps.cmd_native(args), 0)
-                    if enabled == "1":
-                        self.assertEqual(runtime.read_text(), "Rust svcmgr")
-                        self.assertEqual(c_reference.read_text(), "C svcmgr")
-                        self.assertTrue(rust.exists())
-                    else:
-                        self.assertEqual(runtime.read_text(), "C svcmgr")
-                        self.assertFalse(c_reference.exists())
-                        self.assertFalse(rust.exists())
+                self.assertEqual(stamps.cmd_native(args), 0)
             finally:
                 stamps.REPO, stamps.submake = old_repo, old_submake
 
-            self.assertEqual(len(calls), 3)
-            self.assertEqual([
-                next(x.split("=", 1)[1] for x in call
-                     if x.startswith("NATIVE_RUST_SVCMGR="))
-                for call in calls
-            ], ["0", "1", "0"])
-            self.assertTrue(all(call[-1] == "native-programs" for call in calls))
-            self.assertIn("NATIVE_RUST_SVCMGR=0", stamp.read_text())
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(calls[0][-1], "native-programs")
+            self.assertFalse(any(x.startswith("NATIVE_RUST_SVCMGR=")
+                                 for x in calls[0]))
+            self.assertNotIn("NATIVE_RUST_SVCMGR", stamp.read_text())
+            self.assertEqual(runtime.read_text(), "Rust svcmgr")
+            for path in stale:
+                self.assertFalse(path.exists())
             recipe = (STAMPS.parent / "mk" / "targets-dev.mk").read_text()
-            self.assertIn('--native-rust-svcmgr "$(NATIVE_RUST_SVCMGR)"', recipe)
-            self.assertIn('--rust-svcmgr-binary "$(RUST_USER_SVCMGR_BIN)"', recipe)
-
-    def test_svcmgr_selector_uses_architecture_tagged_runtime_aliases(self):
-        for arch, tag in (("riscv32", "rv32"), ("aarch64", "aarch64"),
-                          ("x86_64", "x86_64")):
-            with self.subTest(arch=arch), tempfile.TemporaryDirectory() as tmp:
-                repo = Path(tmp)
-                out = repo / "isolated" / f"{arch}-user"
-                out.mkdir(parents=True)
-                runtime = out / f"svcmgr-{tag}"
-                rust = out / f"svcmgr-rust-{tag}"
-                c_reference = out / f"svcmgr-c-{tag}"
-                native = out / "native-tool"
-                stamp = out / ".native-build-id"
-                old_repo, old_submake = stamps.REPO, stamps.submake
-                stamps.REPO = repo
-
-                def fake_submake(args):
-                    runtime.write_text("C svcmgr")
-                    native.write_text("native")
-                    for path in (runtime, native):
-                        path.chmod(0o755)
-                    rust.write_text("Rust svcmgr")
-                    rust.chmod(0o755)
-                    return 0
-
-                stamps.submake = fake_submake
-                try:
-                    args = argparse.Namespace(
-                        build_id=f"same-{arch}", stamp=str(stamp),
-                        binaries=str(native), user_build_dir=str(out),
-                        arch=arch, nommu="0", opt="-O3", roots="",
-                        native_rust_peer="0", native_rust_idl_service="0",
-                        native_rust_echod="0", native_rust_svcmgr="1",
-                        rust_peer_binary="", rust_service_binary="",
-                        rust_service_test_binary="", rust_echod_binary="",
-                        rust_svcmgr_binary=str(rust),
-                    )
-                    self.assertEqual(stamps.cmd_native(args), 0)
-                    self.assertEqual(runtime.read_text(), "Rust svcmgr")
-                    self.assertEqual(c_reference.read_text(), "C svcmgr")
-                finally:
-                    stamps.REPO, stamps.submake = old_repo, old_submake
+            self.assertNotIn("native-rust-svcmgr", recipe)
+            self.assertNotIn("rust-svcmgr-binary", recipe)
 
     def test_rtcd_selector_uses_aarch64_goldfish_runtime_alias(self):
         with tempfile.TemporaryDirectory() as tmp:

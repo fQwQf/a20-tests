@@ -18,6 +18,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 C_FIXTURE = r'''
 #include <assert.h>
+#include <stdlib.h>
+#include <string.h>
 #include "drivers/bus/pci_bus.c"
 
 #define NBUSES 3
@@ -33,8 +35,20 @@ void klog_write(const char *fmt, ...) {(void)fmt;}
 int klog_write_ex(int level,const char *fmt, ...) {(void)level;(void)fmt;return 0;}
 static pci_virtio_transport_t transport_storage;
 static unsigned mapped_bars;
-void *kmalloc(size_t size) {assert(size==sizeof(transport_storage));return &transport_storage;}
-void kfree(void *ptr) {(void)ptr;}
+void *kmalloc(size_t size) {
+ if(size==sizeof(transport_storage))return &transport_storage;
+ return malloc(size);
+}
+void kfree(void *ptr) {if(ptr&&ptr!=&transport_storage)free(ptr);}
+void *kcalloc(size_t n,size_t size) {return calloc(n,size);}
+void *krealloc(void *ptr,size_t size) {return realloc(ptr,size);}
+void mutex_lock(mutex_t *lock) {(void)lock;}
+void mutex_unlock(mutex_t *lock) {(void)lock;}
+uint64_t timer_get_ticks(void) {return 0;}
+struct task_t;
+struct task_t *proc_current(void) {return NULL;}
+int proc_task_pid(const void *task) {(void)task;return 0;}
+void kallsyms_print(uint64_t address) {(void)address;}
 int device_add_resource_action(device_t *dev,void (*release)(void *),void *data) {
  (void)dev;(void)release;assert(data==&transport_storage);return 0;
 }
@@ -107,29 +121,34 @@ static void bar(struct function *h,unsigned index,uint64_t address,uint64_t size
  if(wide&&index<5) {h->cfg[5+index]=(uint32_t)(address>>32);h->masks[index+1]=(uint32_t)(mask>>32);}
 }
 static device_t *device_at(int bus,int slot) {
- for(unsigned i=0;i<PCI_MAX_PUBLISHED_DEVICES;i++)
-  if(g_pci_in_use[i]&&g_pci_infos[i].bus==bus&&g_pci_infos[i].dev==slot)return &g_pci_devs[i];
+ for(unsigned i=0;i<g_pci_slot_count;i++) {
+  struct pci_slot *s=g_pci_slots[i];
+  if(s->in_use&&s->info.bus==bus&&s->info.dev==slot)return &s->dev;
+ }
  assert(0);return NULL;
+}
+static pci_dev_info_t *info_at(int bus,int slot) {
+ return (pci_dev_info_t *)device_at(bus,slot)->plat_data;
 }
 static void scan(void) {pci_enumerate(0,0,1);assert(!depth&&!premature_probe);}
 static void check_allocation_windows(void) {
  uint64_t out=0;
- assert(!pci_allocate_mmio(0x1000,0,&out)&&out==window_base);
- assert(!pci_allocate_mmio(0x4000,0,&out)&&out==window_base+0x4000);
- window_status=-EOPNOTSUPP;assert(pci_allocate_mmio(0x1000,0,&out)==-EOPNOTSUPP);
+ assert(!pci_allocate_mmio(0,0x1000,0,&out)&&out==window_base);
+ assert(!pci_allocate_mmio(0,0x4000,0,&out)&&out==window_base+0x4000);
+ window_status=-EOPNOTSUPP;assert(pci_allocate_mmio(0,0x1000,0,&out)==-EOPNOTSUPP);
 }
 static void check_allocation_limits(void) {
  uint64_t out=0;
  window_base=0xfffff000;window_size=0x3000;
- assert(pci_allocate_mmio(0x2000,0,&out)==-ERANGE); /* 32-bit BAR cannot cross 4GiB. */
- assert(!pci_allocate_mmio(0x2000,1,&out)&&out==0x100000000ULL);
- g_pci_mmio_alloc=0;window_base=~(uint64_t)0-0xfff;window_size=0x2000;
- assert(pci_allocate_mmio(0x1000,1,&out)==-ERANGE); /* host window wraps */
- g_pci_mmio_alloc=~(uint64_t)0-7;window_base=0;window_size=0xfffffffffffffff0ULL;
- assert(pci_allocate_mmio(0x1000,1,&out)==-ERANGE); /* alignment wraps */
- g_pci_mmio_alloc=0;window_base=0x10000000;window_size=0x1000;
- assert(pci_allocate_mmio(0x2000,0,&out)==-ERANGE); /* exhaustion */
- assert(pci_allocate_mmio(0,0,&out)==-ERANGE);
+ assert(pci_allocate_mmio(0,0x2000,0,&out)==-ERANGE); /* 32-bit BAR cannot cross 4GiB. */
+ assert(!pci_allocate_mmio(0,0x2000,1,&out)&&out==0x100000000ULL);
+ window_base=~(uint64_t)0-0xfff;window_size=0x2000;
+ assert(pci_allocate_mmio(0,0x1000,1,&out)==-ERANGE); /* host window wraps */
+ window_base=~(uint64_t)0-7;window_size=0xfffffffffffffff0ULL;
+ assert(pci_allocate_mmio(0,0x1000,1,&out)==-ERANGE); /* alignment wraps */
+ window_base=0x10000000;window_size=0x1000;
+ assert(pci_allocate_mmio(0,0x2000,0,&out)==-ERANGE); /* exhaustion */
+ assert(pci_allocate_mmio(0,0,0,&out)==-ERANGE);
 }
 static void check_unknown_device_reservation(void) {
  struct function *first=function_at(0,0,0),*unknown=function_at(0,1,0);
@@ -137,32 +156,32 @@ static void check_unknown_device_reservation(void) {
  device_t *u=device_at(0,1);assert(!u->drv&&u->res_count==1);
  assert(u->res[0].start==window_base&&u->res[0].end==window_base+0x3fff);
  assert(!pci_enable_and_assign_bars(device_at(0,0)));
- assert(g_pci_infos[0].bar[0]==window_base+0x4000);
+ assert(info_at(0,0)->bar[0]==window_base+0x4000);
 }
 static void check_all_published_reservations(void) {
  for(int d=0;d<3;d++){struct function*h=function_at(0,d,0);bar(h,0,window_base+d*0x2000,0x2000,0);}scan();
- uint64_t out=0;assert(!pci_allocate_mmio(0x2000,0,&out)&&out==window_base+0x6000);
+ uint64_t out=0;assert(!pci_allocate_mmio(0,0x2000,0,&out)&&out==window_base+0x6000);
 }
 static void check_same_device_rebuild_reservations(void) {
  struct function*h=function_at(0,0,0);
  bar(h,0,window_base+0x80000,0x1000,0);bar(h,1,0,0x1000,0);
  bar(h,2,window_base+0x10000,0x10000,0);bar(h,3,0,0x10000,0);scan();
  assert(!pci_enable_and_assign_bars(device_at(0,0)));
- assert(g_pci_infos[0].bar[1]==window_base);
- assert(g_pci_infos[0].bar[3]==window_base+0x20000);
+ assert(info_at(0,0)->bar[1]==window_base);
+ assert(info_at(0,0)->bar[3]==window_base+0x20000);
 }
 static void check_relocation(void) {
  struct function*h=function_at(0,0,0);bar(h,0,0x100000000ULL,0x2000,1);
  reachable_limit=0x100000000ULL;scan();assert(!pci_enable_and_assign_bars(device_at(0,0)));
- assert(g_pci_infos[0].bar[0]==window_base&&h->cfg[5]==0&&(h->cfg[4]&4));
+ assert(info_at(0,0)->bar[0]==window_base&&h->cfg[5]==0&&(h->cfg[4]&4));
  assert(pci_get_bar_resource(device_at(0,0),0)->flags==IORESOURCE_MMIO_64BIT);
 }
 static void check_io_does_not_reserve_mmio(void) {
  struct function*h=function_at(0,0,0);
  h->cfg[4]=(uint32_t)window_base|1;h->masks[0]=0xfffff001;
  scan();uint64_t out=0;
- assert(g_pci_infos[0].bar_io[0]);
- assert(!pci_allocate_mmio(0x1000,0,&out)&&out==window_base);
+ assert(info_at(0,0)->bar_io[0]);
+ assert(!pci_allocate_mmio(0,0x1000,0,&out)&&out==window_base);
 }
 static void check_no_host_window_failure(void) {
  struct function*h=function_at(0,0,0);bar(h,0,0x100000000ULL,0x2000,1);
@@ -319,6 +338,7 @@ class PciResourcesTests(unittest.TestCase):
   route=work/'route.c';route.write_text('extern int fixture_routed_irq,fixture_route_calls;\nint arch_pci_intx_irq(int bus,int dev,int function,int pin) {(void)bus;(void)dev;(void)function;(void)pin;fixture_route_calls++;return fixture_routed_irq;}\n')
   result=subprocess.run(['cc','-std=gnu99','-Wall','-Wextra','-Werror','-ffreestanding','-fno-builtin',
    '-ffunction-sections','-fdata-sections','-Wl,--gc-sections','-DCONFIG_X86_64','-DCONFIG_NR_CPUS=1',
+   '-DCONFIG_LOCK_HOST_TEST=1',
    f'-I{ROOT}/kernel/arch/x86_64/include',f'-I{ROOT}/kernel/include',f'-I{ROOT}/kernel',str(source),str(route),'-o',str(cls.exe)],capture_output=True,text=True)
   if result.returncode:raise AssertionError(result.stderr)
  def run_case(self,name):

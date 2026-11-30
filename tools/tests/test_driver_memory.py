@@ -11,10 +11,10 @@ import tempfile
 import unittest
 
 if __package__:
-    from .test_firmware_model import ROOT, STUBS
+    from .test_firmware_model import CLASS_COMPLETION_STUB, ROOT, STUBS
     from .test_driver_workqueue import LOCK_STUB
 else:
-    from test_firmware_model import ROOT, STUBS
+    from test_firmware_model import CLASS_COMPLETION_STUB, ROOT, STUBS
     from test_driver_workqueue import LOCK_STUB
 
 
@@ -38,7 +38,7 @@ static inline void mutex_init(mutex_t *m) {
 static inline void mutex_lock(mutex_t *m){assert(!pthread_mutex_lock(m));}
 static inline void mutex_unlock(mutex_t *m){assert(!pthread_mutex_unlock(m));}
 static inline int mutex_trylock(mutex_t *m){return !pthread_mutex_trylock(m);}
-''', "mm/frame.h": '''#pragma once
+''' + CLASS_COMPLETION_STUB, "mm/frame.h": '''#pragma once
 #include "core/types.h"
 #define PFA_MAX_RANGES 64
 #define PAGE_SIZE 4096

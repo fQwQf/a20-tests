@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from .test_firmware_model import ROOT, STUBS
+from .test_firmware_model import CLASS_COMPLETION_STUB, ROOT, STUBS
 from .test_drv_dma_phys_host import extract_function
 
 
@@ -37,7 +37,7 @@ static inline void mutex_init(mutex_t *m){pthread_mutexattr_t a;assert(!pthread_
 static inline void mutex_lock(mutex_t *m){if(watch_mutex)__atomic_store_n(&mutex_waiting,1,__ATOMIC_RELEASE);assert(!pthread_mutex_lock(m));}
 static inline void mutex_unlock(mutex_t *m){assert(!pthread_mutex_unlock(m));}
 static inline int mutex_trylock(mutex_t *m){return !pthread_mutex_trylock(m);}
-''','core/stdio.h':'''#pragma once
+''' + CLASS_COMPLETION_STUB,'core/stdio.h':'''#pragma once
 #include "core/types.h"
 int printf(const char *,...);int snprintf(char *,size_t,const char *,...);
 ''','net/socket/socket_internal.h':'#include "core/types.h"\nvoid netlink_uevent_emit(const char *,const char *,const char *,uint64_t);\n'}
@@ -46,8 +46,12 @@ int printf(const char *,...);int snprintf(char *,size_t,const char *,...);
         fb=(ROOT/'kernel/drivers/gpu/framebuffer.c').read_text()
         bodies='\n'.join(extract_function(fb,name) for name in ['static void fb_fill_var_screeninfo(',
             'static int fb_apply_layout(', 'static void fb_autoflush_once(',
-            'static int64_t fbdev_linux_mmap_active(', 'int64_t fbdev_linux_mmap(',
-            'static int fb_ioctl_active(', 'static int fb_ioctl('])
+            'static int64_t fbdev_linux_mmap_active(', 'static int64_t fb_mmap(',
+            'static int fb_read(', 'static int fb_write(', 'static int fb_ioctl_active(',
+            'static int fb_ioctl('])
+        bodies += '\n' + fb[fb.index('static vfile_ops_t g_devfs_fb_ops'):fb.index('bool fb_device_has_scanout')]
+        bodies += '\n' + '\n'.join(extract_function(fb, name) for name in
+            ['bool fb_device_has_scanout(', 'int fb_file_open('])
         sysfs=(ROOT/'kernel/fs/sysfs.c').read_text()
         enum=sysfs[sysfs.index('typedef enum {'):sysfs.index('} sf_type_t;')+12]
         start=sysfs.index('/* Full state for open file handles */')

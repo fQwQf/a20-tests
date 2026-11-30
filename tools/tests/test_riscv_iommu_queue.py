@@ -50,7 +50,7 @@ uint64_t clock_ticks_per_sec(void);
             subprocess.run([
                 "cc", "-std=gnu99", "-O1", "-g", "-Wall", "-Wextra", "-Werror",
                 "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
-                "-DCONFIG_IOMMU_TRRESP_LEGACY_PPN",
+                "-DCONFIG_RISCV64", "-DCONFIG_IOMMU_TRRESP_LEGACY_PPN",
                 "-ffunction-sections", "-fdata-sections", "-Wl,--gc-sections",
                 "-I" + str(work), "-I" + str(ROOT / "kernel/include"),
                 "-I" + str(ROOT / "kernel"),
@@ -59,6 +59,7 @@ uint64_t clock_ticks_per_sec(void);
                 str(ROOT / "tests/tools/tests/vmo_unused_host.c"),
                 str(ROOT / "kernel/drivers/core/dma_mapping.c"),
                 str(ROOT / "kernel/drivers/core/dma_policy.c"),
+                str(ROOT / "kernel/drivers/iommu/core.c"),
             ], check=True)
             subprocess.run([str(binary)], check=True, timeout=15)
 

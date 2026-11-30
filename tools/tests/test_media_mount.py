@@ -24,6 +24,8 @@ static unsigned writes,flushes,mounts,reads;
 static uint8_t boot[512],header[512],entries[512];
 static int kind;
 static block_dev_t *mounted;
+void *kmalloc(size_t size){return malloc(size);}
+void kfree(void *ptr){free(ptr);}
 bcache_t *bcache_create(block_dev_t *dev){static bcache_t bc;bc.block=dev;return &bc;}
 void bcache_destroy(bcache_t *bc){(void)bc;}
 int vfs_mkdir(const char *path,int mode){(void)mode;assert(!strcmp(path,"/media"));return 0;}
@@ -70,7 +72,7 @@ int main(int argc,char **argv){
  if(scenario==6){boot[13]=3;}
  if(scenario==7){le64(header+72,999999);checksums();}
  if(scenario==8){le32(header+84,129);checksums();}
- int rc=mount_media_disk(&disk,0);
+ int rc=mount_media_disk(&disk);
  if(scenario==0||scenario==1){
   assert(rc==0&&mounts==1&&mounted);
   uint8_t data[512];assert(mounted->read_sector(mounted,0,data,1)==0&&data[510]==0x55);

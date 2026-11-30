@@ -27,6 +27,7 @@ def function(source, name):
 
 PRELUDE = r'''
 #include <stdint.h>
+#include <stdbool.h>
 #include <assert.h>
 #include <string.h>
 #include <stddef.h>
@@ -60,7 +61,7 @@ struct input_event {uint64_t time_sec,time_usec;uint16_t type,code;int32_t value
 static unsigned locked,wakes,rearms,announces,warnings,console_keys;
 static uint8_t console_usage, console_mods;
 /* The separate console test exercises HID-to-tty delivery. */
-static int usb_hid_console_key(uint8_t usage, uint8_t mods) {
+static int hid_keyboard_console_key(uint8_t usage, uint8_t mods) {
  if (usage == 0x52)
   return 0;
  console_keys++;
@@ -159,12 +160,14 @@ class UsbHidReadiness(unittest.TestCase):
         mux = (ROOT / "kernel/drivers/input/input_mux.c").read_text()
         structure = re.search(r"typedef struct usb_hid_dev \{.*?\} usb_hid_dev_t;",
                               hid, re.S).group()
-        table = re.search(r"static const uint16_t hid_usage_to_linux.*?^\};",
-                          hid, re.M | re.S).group()
+        header = (ROOT / "kernel/include/drivers/input/hid_keyboard.h").read_text()
+        table = header[header.index("static const uint16_t hid_keyboard_modifiers"):
+                       header.index("static inline void hid_keyboard_set_capabilities")]
+        structure += re.search(r"struct ite_key_events \{.*?^\};", hid, re.M | re.S).group()
         ite_defines = "\n".join(re.findall(r"^#define ITE_8910_.*$", hid, re.M))
         bodies = "\n".join(function(hid, n) for n in (
             "usb_hid_emit", "usb_hid_key_present", "usb_hid_keyboard_modifiers",
-            "usb_hid_parse_keyboard", "usb_hid_ite_key_present", "usb_hid_parse_ite_keyboard",
+            "usb_hid_parse_keyboard", "ite_key_change", "ite_key_report", "usb_hid_parse_ite_keyboard",
             "usb_hid_parse_mouse", "usb_hid_parse_tablet", "usb_hid_complete"))
         wake = function(mux, "input_mux_wake")
         with tempfile.TemporaryDirectory(prefix="a20-hid-wake-") as tmp:
@@ -173,8 +176,8 @@ class UsbHidReadiness(unittest.TestCase):
             exe = Path(tmp) / "model"
             subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Werror",
                             "-fsanitize=undefined", str(path), "-o", str(exe)],
-                           check=True, capture_output=True, text=True)
-            subprocess.run([str(exe)], check=True, capture_output=True, text=True)
+                           check=True)
+            subprocess.run([str(exe)], check=True)
 
     def test_evdev_readiness_source_uses_notified_queue(self):
         mux = (ROOT / "kernel/drivers/input/input_mux.c").read_text()

@@ -10,10 +10,10 @@ import subprocess
 import tempfile
 import unittest
 if __package__:
-    from .test_firmware_model import ROOT, STUBS
+    from .test_firmware_model import CLASS_COMPLETION_STUB, ROOT, STUBS
     from .test_driver_workqueue import LOCK_STUB
 else:
-    from test_firmware_model import ROOT, STUBS
+    from test_firmware_model import CLASS_COMPLETION_STUB, ROOT, STUBS
     from test_driver_workqueue import LOCK_STUB
 
 
@@ -35,7 +35,7 @@ static inline void mutex_init(mutex_t *m) {
 static inline void mutex_lock(mutex_t *m) { assert(!pthread_mutex_lock(m)); }
 static inline void mutex_unlock(mutex_t *m) { assert(!pthread_mutex_unlock(m)); }
 static inline int mutex_trylock(mutex_t *m) { return !pthread_mutex_trylock(m); }
-''',
+''' + CLASS_COMPLETION_STUB,
                      "net/socket/socket_internal.h":
                      '#include "core/types.h"\n'
                      'void netlink_uevent_emit(const char *, const char *, const char *, uint64_t);\n'}

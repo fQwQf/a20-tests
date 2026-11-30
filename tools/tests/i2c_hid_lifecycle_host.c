@@ -10,6 +10,8 @@
 #define I2C_HID_MAX_REPORT_DESC 4096U
 #define I2C_HID_MAX_INPUT 256U
 #define I2C_HID_POWER_ON 0U
+#define I2C_HID_WORKERS_READY() ihid_scheduler_ready
+#define ROMULUS_TOUCH_COMPAT "a20,romulus13-hid-touchscreen"
 #define SYNA_VENDOR_ID 0x6cbU
 #define SYNA_CE78_PRODUCT_ID 0xce78U
 #define SYNA_CE78_TOUCH_REPORT 3U
@@ -38,9 +40,9 @@ typedef struct i2c_hid_device {
  device_t *dev;i2c_adapter_t *adapter;uint16_t addr;
  struct {uint16_t report_desc_length,report_desc_register,max_input_length,vendor_id,product_id;} hd;
  uint8_t *report_desc,*input_buf;uint16_t input_buf_len;
- struct {const volatile uint32_t *reg;} attention;
+ struct {const volatile uint32_t *reg; uint32_t mask; int active_low;} attention;
  uint32_t poll_ms;spinlock_t event_lock;mutex_t io_lock;
- int f_x,f_y,f_tip,f_button,f_contact_id,closing,present,running,uses_report_ids;
+ int direct,f_x,f_y,f_tip,f_button,f_contact_id,closing,present,running,uses_report_ids;
  uint16_t max_report_bytes;unsigned active_report_id,field_count,first_event_logged,recovery_pending;
  uint64_t report_at,reads,valid_reports,read_errors,gpio_skips,touch_frames,movement_frames,queue_overflows,recoveries;
  struct driver_workqueue *queue;struct driver_work *work;
@@ -68,6 +70,12 @@ static int device_add_execution_action(device_t *d,int(*stop)(void*),void(*relea
 }
 static void ihid_parse_cmdline(void){}
 static void ihid_poll_work(void *context);
+static uint32_t attention_gpio;
+static int fw_node_match_id(const fw_node_t *node, const char *id) {
+    return node->id == 1 && !strcmp(id, ROMULUS_TOUCH_COMPAT);
+}
+static int ihid_check_direct_layout(i2c_hid_device_t *h) { assert(h->direct); return 0; }
+static void *device_map_mmio(device_t *d, unsigned i) { assert(d == &dev && i == 0); return &attention_gpio; }
 static int ihid_probe_descriptor(i2c_hid_device_t *h,const fw_node_t *node){
  (void)node;assert(h->adapter==&adapter && dev.stop && dev.context==h);io_calls++;
  if(fail_descriptor)return -ENXIO;
@@ -111,6 +119,8 @@ static int unbind(void){
 }
 static void retained(void){assert(dev.context && dev.drv_priv==dev.context && dev.dependency);assert(i2c_adapter_remove(&adapter)==-EBUSY);}
 int main(void){
+ reset();ihid_scheduler_ready=0;assert(ihid_probe(&dev)==-EPROBE_DEFER && !io_calls);
+ ihid_scheduler_ready=1;
  reset();fail_dependency=1;assert(ihid_probe(&dev)==-ENOMEM && !dev.drv_priv);assert(!unbind());
  reset();fail_allocation=1;assert(ihid_probe(&dev)==-ENOMEM && !dev.drv_priv);assert(!unbind());
  reset();fail_action=1;assert(ihid_probe(&dev)==-ENOMEM && !dev.drv_priv && !io_calls);assert(!unbind());
@@ -119,6 +129,8 @@ int main(void){
  for(unsigned n=2;n<=3;n++){reset();fail_allocation=n;assert(ihid_probe(&dev)==-ENOMEM);retained();assert(!unbind());}
  reset();fail_read=1;assert(ihid_probe(&dev)==-EIO);retained();assert(!unbind());
  reset();fail_choose=1;assert(ihid_probe(&dev)==-ENODEV);retained();assert(!unbind());
+ reset();dev.firmware_node.id=1;fail_queue=1;assert(ihid_probe(&dev)==-ENOMEM);
+ assert(((i2c_hid_device_t *)dev.context)->attention.reg==&attention_gpio);retained();assert(!unbind());
  reset();fail_queue=1;assert(ihid_probe(&dev)==-ENOMEM);retained();assert(!unbind());
  /* A live empty worker survives a failed work allocation and failed join. */
  reset();fail_work=1;assert(ihid_probe(&dev)==-ENOMEM);retained();

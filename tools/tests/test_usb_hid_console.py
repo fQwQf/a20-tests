@@ -11,14 +11,14 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
-SOURCE = ROOT / 'kernel/drivers/usb/class/usb_hid.c'
+SOURCE = ROOT / 'kernel/include/drivers/input/hid_keyboard.h'
 
 
 class UsbHidConsoleTest(unittest.TestCase):
     def test_ascii_translation_and_console_sink(self):
         source = SOURCE.read_text()
-        start = source.index('static char usb_hid_usage_ascii')
-        end = source.index('static int usb_hid_console_key')
+        start = source.index('static inline char hid_usage_ascii')
+        end = source.index('static inline int hid_keyboard_console_key')
         body = source[start:end]
         self.assertIn('uart_receive_char(c)', source)
         self.assertIn('if (!fbcon_active())', source)
@@ -27,16 +27,16 @@ class UsbHidConsoleTest(unittest.TestCase):
 #include <stdint.h>
 ''' + body + r'''
 int main(void) {
-    assert(usb_hid_usage_ascii(0x04, 0) == 'a');
-    assert(usb_hid_usage_ascii(0x04, 1) == 'A');
-    assert(usb_hid_usage_ascii(0x1e, 0) == '1');
-    assert(usb_hid_usage_ascii(0x1e, 1) == '!');
-    assert(usb_hid_usage_ascii(0x28, 0) == '\n');
-    assert(usb_hid_usage_ascii(0x2a, 0) == 0x7f);
-    assert(usb_hid_usage_ascii(0x2b, 0) == '\t');
-    assert(usb_hid_usage_ascii(0x2c, 0) == ' ');
-    assert(usb_hid_usage_ascii(0x2f, 1) == '{');
-    assert(usb_hid_usage_ascii(0x38, 1) == '?');
+    assert(hid_usage_ascii(0x04, 0) == 'a');
+    assert(hid_usage_ascii(0x04, 1) == 'A');
+    assert(hid_usage_ascii(0x1e, 0) == '1');
+    assert(hid_usage_ascii(0x1e, 1) == '!');
+    assert(hid_usage_ascii(0x28, 0) == '\n');
+    assert(hid_usage_ascii(0x2a, 0) == 0x7f);
+    assert(hid_usage_ascii(0x2b, 0) == '\t');
+    assert(hid_usage_ascii(0x2c, 0) == ' ');
+    assert(hid_usage_ascii(0x2f, 1) == '{');
+    assert(hid_usage_ascii(0x38, 1) == '?');
     return 0;
 }
 '''

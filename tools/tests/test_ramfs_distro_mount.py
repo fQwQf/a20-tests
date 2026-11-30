@@ -27,8 +27,20 @@ static class_device_t bindings[3];
 static block_dev_t *mounted;
 static unsigned mounts, pseudo_mounts, mount_failure;
 static block_dev_ops_t operations;
+void *kmalloc(size_t size){return malloc(size);}
+void kfree(void *ptr){free(ptr);}
+void host_log(const char *fmt,...){(void)fmt;}
 class_device_t *class_device_get_by_index(uint32_t type,unsigned index) {
- assert(type==DEV_CLASS_BLOCK);return index<3&&disks[index].present?&bindings[index]:NULL;
+ assert(type==DEV_CLASS_BLOCK);
+ for(unsigned i=0;i<3;i++)if(disks[i].present&&bindings[i].index==index)return &bindings[i];
+ return NULL;
+}
+class_device_t *class_device_get_from_index(uint32_t type,unsigned first) {
+ assert(type==DEV_CLASS_BLOCK);
+ class_device_t *next=NULL;
+ for(unsigned i=0;i<3;i++)if(disks[i].present&&bindings[i].index>=first&&
+    (!next||next->index>bindings[i].index))next=&bindings[i];
+ return next;
 }
 void class_device_get(class_device_t *d){(void)d;}
 void class_device_put(class_device_t *d){(void)d;}
@@ -83,7 +95,7 @@ static void partition(struct disk *disk,unsigned index,int linux_type,const char
 }
 static void init_disk(unsigned index) {
  struct disk *disk=&disks[index];disk->present=1;disk->sector_size=512;
- devices[index].plat_data=disk;bindings[index].dev=&devices[index];
+ devices[index].plat_data=disk;bindings[index].dev=&devices[index];bindings[index].index=index;
  memcpy(disk->header,"EFI PART",8);le32(disk->header+8,0x10000);le32(disk->header+12,92);
  le64(disk->header+24,1);le64(disk->header+32,19999);le64(disk->header+40,34);le64(disk->header+48,19000);
  le64(disk->header+72,2);le32(disk->header+80,32);le32(disk->header+84,128);
@@ -113,7 +125,7 @@ int main(int argc,char **argv) {
  case 14:memset(disks[1].entries+128,0,128);partition(&disks[1],20,1,"A20OS distro",2048,6143);break;
  case 15:disks[1].entries[128+56+13*2]='x';break;
  case 16:memset(disks[1].header,0,512);break;
- case 17:break; /* Independently owned view survives the media parser. */
+ case 17:bindings[1].index=300;break; /* Sparse high disk IDs still scan. */
  case 18:le32(disks[1].header+84,256);memset(disks[1].entries,0,sizeof(disks[1].entries));partition(&disks[1],1,1,"A20OS distro",2048,6143);break;
  case 19:le32(disks[1].header+84,512);memset(disks[1].entries,0,sizeof(disks[1].entries));partition(&disks[1],1,1,"A20OS distro",2048,6143);break;
  default:abort();
@@ -125,7 +137,11 @@ int main(int argc,char **argv) {
  if(success) {
   assert(!rc&&mounts==1&&mounted&&pseudo_mounts==5);
   assert(mounted->capacity==4096&&((partition_block_dev_t*)mounted->priv)->first_lba==2048);
-  if(scenario==17){block_dev_t *alias=gpt_partition(mount_setup_block_device(1),1,1);assert(alias&&alias!=mounted);((partition_block_dev_t*)alias->priv)->read_only=1;}
+  if(scenario==17){
+   block_dev_t *alias=gpt_partition(mount_setup_block_device(300),1,1);
+   assert(alias&&alias!=mounted&&((partition_block_dev_t*)alias->priv)->read_only);
+   assert(alias==gpt_partition(mount_setup_block_device(300),1,1));
+  }
   uint8_t payload[512]={0};assert(!mounted->write_sector(mounted,0,payload,1));
   assert(mounted->write_sector(mounted,4096,payload,1)!=0);
   assert(mounted->read_sector(mounted,4096,payload,1)!=0);

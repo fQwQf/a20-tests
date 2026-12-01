@@ -118,7 +118,7 @@ def main():
                         help="per-direction admitted SEND/s floor (0 disables)")
     parser.add_argument("--seed", type=int, default=20261011)
     parser.add_argument("--skip-build", action="store_true")
-    parser.add_argument("--log-dir", type=Path, default=Path(".kernel-build/cluster/load"))
+    parser.add_argument("--log-dir", type=Path, default=Path("build/cluster/load"))
     args = parser.parse_args()
     if not 1 <= args.seconds <= 3600 or not 0 <= args.random_loss <= 0.5:
         parser.error("seconds must be 1..3600 and random loss 0..0.5")

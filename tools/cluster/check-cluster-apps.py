@@ -22,7 +22,7 @@ def main():
     parser.add_argument("--skip-build", action="store_true")
     parser.add_argument("--arches", default="riscv64,aarch64,x86_64")
     parser.add_argument("--timeout", type=float, default=360)
-    parser.add_argument("--log-dir", type=Path, default=Path(".kernel-build/cluster/apps"))
+    parser.add_argument("--log-dir", type=Path, default=Path("build/cluster/apps"))
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent.parent.parent
     directory = (root / args.log_dir).resolve()

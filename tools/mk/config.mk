@@ -39,6 +39,6 @@ SMOKE_INPUT_DELAY_RTL8139 ?= 20
 # /dev/vport0 open), then holds its own 90 s window for the echo.
 SMOKE_TIMEOUT_VPORT ?= 150s
 SMOKE_INPUT_DELAY_VPORT ?= 20
-SMOKE_LOG_DIR ?= .kernel-build/smoke
+SMOKE_LOG_DIR ?= build/smoke
 STEP35_TIMEOUT ?= 300s
-STEP35_LOG_DIR ?= .kernel-build/smoke/step35
+STEP35_LOG_DIR ?= build/smoke/step35

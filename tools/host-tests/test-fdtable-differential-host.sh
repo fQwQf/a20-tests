@@ -11,7 +11,7 @@ set -eu
 repo=$(CDPATH= cd -- "$(dirname -- "$0")/../../.." && pwd)
 # Evidence must land in a path the caller can keep; the default is the
 # gitignored build tree so a bare run works on any host.
-root=${FDTABLE_HOST_EVIDENCE_ROOT:-"$repo/.kernel-build/host-evidence/fdtable-differential"}
+root=${FDTABLE_HOST_EVIDENCE_ROOT:-"$repo/build/host-evidence/fdtable-differential"}
 run="$root/fdtable-differential/$(date -u +%Y%m%dT%H%M%SZ)-$$"
 BUILD_DIR="$run/build"
 USER_BUILD_DIR="$run/user"

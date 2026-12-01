@@ -291,7 +291,7 @@ def run_main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arch", default="x86_64", choices=sorted(QEMU))
     parser.add_argument("--build-dir",
-                        help="defaults to .kernel-build/<arch>-qemu-virt-<arch>-both-dev")
+                        help="defaults to build/kernel/<arch>-qemu-virt-<arch>-both-dev")
     parser.add_argument("--log-dir", default="build/smoke-logs")
     parser.add_argument("--timeout", type=int, default=180)
     parser.add_argument("--delay", type=int, default=22,
@@ -317,7 +317,7 @@ def run_main():
         return 2
 
     build_dir = args.build_dir or os.path.join(
-        ".kernel-build", f"{args.arch}-qemu-virt-{args.arch}-both-dev")
+        "build/kernel", f"{args.arch}-qemu-virt-{args.arch}-both-dev")
     os.makedirs(args.log_dir, exist_ok=True)
 
     control = tempfile.mkdtemp(prefix="a20-journal-")

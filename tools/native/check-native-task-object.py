@@ -12,7 +12,7 @@ from pathlib import Path
 import subprocess
 import shutil
 root = Path(__file__).resolve().parent.parent.parent.parent
-out = root / '.kernel-build/cluster/native-task-object'
+out = root / 'build/cluster/native-task-object'
 out.mkdir(parents=True, exist_ok=True)
 report = out / 'report.json'
 report.write_text(json.dumps(dict(passed=False))+'\n')

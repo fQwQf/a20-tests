@@ -52,7 +52,7 @@ def main():
     parser.add_argument("--udp-calls", type=int, default=10000)
     parser.add_argument("--timeout", type=float, default=600)
     parser.add_argument("--kernel", type=Path, help="reference kernel ELF; only with --mode local --skip-build")
-    parser.add_argument("--log-dir", type=Path, default=Path(".kernel-build/cluster/performance"))
+    parser.add_argument("--log-dir", type=Path, default=Path("build/cluster/performance"))
     args = parser.parse_args()
     if args.kernel and (args.mode != "local" or not args.skip_build):
         parser.error("a reference kernel requires --mode local --skip-build")

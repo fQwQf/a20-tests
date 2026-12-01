@@ -181,7 +181,7 @@ def resolve_build_paths(case: dict, build_dir: str) -> dict:
         kernel = argv[argv.index("-kernel") + 1]
     except (ValueError, IndexError):
         kernel = None
-    if kernel and kernel.startswith(".kernel-build/"):
+    if kernel and kernel.startswith("build/kernel/"):
         old_dir = str(Path(kernel).parent)
 
     out = []
@@ -685,13 +685,13 @@ def step35_main(a: argparse.Namespace) -> int:
 def matrix_case(a: argparse.Namespace, arch: str, nommu: int) -> dict:
     board, qemu, base, embedded = MATRIX_ARCHS[arch]
     variant = f"{arch}-nommu" if nommu else arch
-    build = f".kernel-build/{arch}-{board}-both-dev"
+    build = f"build/kernel/{arch}-{board}-both-dev"
     if embedded:
         build += "-embedded"
     if nommu:
         build += "-nommu"
     case = {
-        "log": f".kernel-build/smoke/{variant}-shell.log",
+        "log": f"build/smoke/{variant}-shell.log",
         "stdin": {"kind": "pipe", "delay": a.input_delay,
                   "lines": [f"echo A20_MATRIX_{variant}_OK",
                             "/bin/echo A20_EXTERNAL_OK", "poweroff"]},
@@ -718,7 +718,7 @@ def matrix_main(a: argparse.Namespace) -> int:
     NOMMU variants stop after the build -- their runtime is platform-specific,
     so the original never launched QEMU for them.
     """
-    Path(".kernel-build/smoke").mkdir(parents=True, exist_ok=True)
+    Path("build/smoke").mkdir(parents=True, exist_ok=True)
     for arch in MATRIX_ARCHS:
         for nommu in (0, 1):
             variant = f"{arch}-nommu" if nommu else arch
@@ -946,7 +946,7 @@ def main(argv: list[str] | None = None) -> int:
         except (KeyError, ValueError, IndexError):
             ap.error(f"{a.case} does not have a QEMU -smp argument")
     # Keep separately prepared run logs disjoint. This also avoids writing
-    # through a broken or user-selected .kernel-build symlink.
+    # through a broken or user-selected build/kernel symlink.
     case["log"] = resolve_log_path(case["log"], a.log_dir)
     if a.print_argv:
         print(" ".join(qemu_argv(case)))

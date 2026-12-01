@@ -133,7 +133,7 @@ def check(args):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path, default=ROOT / '.kernel-build/smoke/boot-report')
+    parser.add_argument('--output', type=Path, default=ROOT / 'build/smoke/boot-report')
     parser.add_argument('--timeout', type=int, default=600)
     parser.add_argument('--x86', action='store_true', help='also build and boot x86_64 RAMFS screen diagnostics')
     args = parser.parse_args()

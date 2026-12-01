@@ -9,7 +9,7 @@ import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
-BACKEND = ROOT / '.kernel-build/cluster/shared-rtl-verilator/Va20_shared_top'
+BACKEND = ROOT / 'build/cluster/shared-rtl-verilator/Va20_shared_top'
 
 
 @unittest.skipUnless(BACKEND.is_file(), 'requires make build-mcu-shared-rtl')

@@ -47,7 +47,7 @@ def main():
     if not 96 <= args.soak_calls <= 10000:
         parser.error("--soak-calls must be between 96 and 10000")
     root = Path(__file__).resolve().parent.parent.parent.parent
-    directory = root / ".kernel-build/cluster/uart"
+    directory = root / "build/cluster/uart"
     directory.mkdir(parents=True, exist_ok=True)
     make = ["make", "--no-print-directory", "ARCH=x86_64", "ABI=both",
             "BRINGUP=0", "CLUSTER_UART_COM2=1"]

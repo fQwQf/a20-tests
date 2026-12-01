@@ -207,7 +207,7 @@ def run_arch(arch, build_dir, workdir, log_dir, delay, e2fsck, timeout):
 
 
 def default_build_dir(arch):
-    base = ".kernel-build"
+    base = "build/kernel"
     try:
         names = os.listdir(base)
     except OSError:
@@ -224,7 +224,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arch", default="riscv64", choices=sorted(QEMU))
     parser.add_argument("--build-dir",
-                        help="defaults to the .kernel-build/<arch>-qemu-virt-* "
+                        help="defaults to the build/kernel/<arch>-qemu-virt-* "
                              "directory holding kernel.elf")
     parser.add_argument("--log-dir", default="build/smoke-logs")
     parser.add_argument("--timeout", type=int, default=180)

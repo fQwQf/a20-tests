@@ -81,7 +81,7 @@ def main():
     parser.add_argument('--efi', type=Path, required=True)
     parser.add_argument('--code', type=Path, default=Path('/usr/share/OVMF/OVMF_CODE_4M.fd'))
     parser.add_argument('--vars', type=Path, default=Path('/usr/share/OVMF/OVMF_VARS_4M.fd'))
-    parser.add_argument('--output', type=Path, default=ROOT/'.kernel-build/smoke/uefi-media')
+    parser.add_argument('--output', type=Path, default=ROOT/'build/smoke/uefi-media')
     parser.add_argument('--audio', action='store_true')
     parser.add_argument('--media-files', action='store_true',
                         help='boot a temporary GPT ESP containing actual clip.rgb/clip.wav files')

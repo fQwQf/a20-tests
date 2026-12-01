@@ -46,9 +46,9 @@ class SmokeBuildPathTests(unittest.TestCase):
             "slabdbg": self.resolve_dir(*common, "CONFIG_SLAB_DEBUG=1"),
         }
         self.assertTrue(variants["default"].startswith(
-            ".kernel-build/riscv64-qemu-virt-riscv64-"), variants["default"])
+            "build/kernel/riscv64-qemu-virt-riscv64-"), variants["default"])
         self.assertTrue(variants["embedded"].startswith(
-            ".kernel-build/aarch64-qemu-virt-aarch64-"), variants["embedded"])
+            "build/kernel/aarch64-qemu-virt-aarch64-"), variants["embedded"])
         seen: dict[str, str] = {}
         for name, path in variants.items():
             self.assertNotIn(path, seen,
@@ -67,26 +67,26 @@ class SmokeBuildPathTests(unittest.TestCase):
         self.assertEqual(disabled, "")
 
     def test_rebases_kernel_and_sibling_images_but_keeps_other_builds(self):
-        old = ".kernel-build/riscv64-qemu-virt-riscv64-linux-dev"
-        other = ".kernel-build/riscv64-qemu-virt-riscv64-both-dev"
+        old = "build/kernel/riscv64-qemu-virt-riscv64-linux-dev"
+        other = "build/kernel/riscv64-qemu-virt-riscv64-both-dev"
         case = {"argv": ["qemu-system-riscv64", "-kernel", f"{old}/kernel.elf",
                          "-drive", f"file={old}/fat32.img,if=none,id=x0",
                          "-drive", f"file={other}/lfs.img,if=none,id=x1",
-                         "-drive", "file=.kernel-build/nvme-scratch.img,id=x2"]}
+                         "-drive", "file=build/kernel/nvme-scratch.img,id=x2"]}
 
-        actual = smoke.resolve_build_paths(case, ".kernel-build/build-dev-preempt")
-        self.assertEqual(actual["argv"][2], ".kernel-build/build-dev-preempt/kernel.elf")
+        actual = smoke.resolve_build_paths(case, "build/kernel/build-dev-preempt")
+        self.assertEqual(actual["argv"][2], "build/kernel/build-dev-preempt/kernel.elf")
         self.assertEqual(actual["argv"][4],
-                         "file=.kernel-build/build-dev-preempt/fat32.img,if=none,id=x0")
+                         "file=build/kernel/build-dev-preempt/fat32.img,if=none,id=x0")
         self.assertEqual(actual["argv"][6], f"file={other}/lfs.img,if=none,id=x1")
-        self.assertEqual(actual["argv"][8], "file=.kernel-build/nvme-scratch.img,id=x2")
+        self.assertEqual(actual["argv"][8], "file=build/kernel/nvme-scratch.img,id=x2")
 
     def test_build_dir_placeholder_remains_supported(self):
         case = {"argv": ["-kernel", "@BUILD_DIR@/kernel.elf",
                          "-drive", "file=@BUILD_DIR@/fat32.img"]}
-        actual = smoke.resolve_build_paths(case, ".kernel-build/placeholder-target")
-        self.assertEqual(actual["argv"], ["-kernel", ".kernel-build/placeholder-target/kernel.elf",
-                                          "-drive", "file=.kernel-build/placeholder-target/fat32.img"])
+        actual = smoke.resolve_build_paths(case, "build/kernel/placeholder-target")
+        self.assertEqual(actual["argv"], ["-kernel", "build/kernel/placeholder-target/kernel.elf",
+                                          "-drive", "file=build/kernel/placeholder-target/fat32.img"])
 
     def test_make_qemu_paths_and_a20_instance_use_the_same_build_dir(self):
         inst = parse_instance(Path("instances/check-fex-precond-aarch64.toml"))

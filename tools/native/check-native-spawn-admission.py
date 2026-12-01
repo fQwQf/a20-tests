@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import subprocess
 root = Path(__file__).resolve().parent.parent.parent.parent
-out = root / '.kernel-build/cluster/native-spawn-admission'
+out = root / 'build/cluster/native-spawn-admission'
 out.mkdir(parents=True, exist_ok=True)
 report = out / 'report.json'
 report.write_text(json.dumps(dict(passed=False)) + '\n')

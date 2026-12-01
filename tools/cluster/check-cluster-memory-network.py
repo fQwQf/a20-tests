@@ -37,7 +37,7 @@ def main():
     args = parser.parse_args()
     if bool(args.kernel) != bool(args.image):
         parser.error("--kernel and --image must be supplied together")
-    parent = ROOT / ".kernel-build/cluster/memory"
+    parent = ROOT / "build/cluster/memory"
     parent.mkdir(parents=True, exist_ok=True)
     directory = args.out.resolve() if args.out else Path(tempfile.mkdtemp(prefix="network-", dir=parent))
     if args.out:

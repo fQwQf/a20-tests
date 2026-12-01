@@ -61,7 +61,7 @@ def main():
     if args.arch == "loongarch64" and not args.without_virtualization:
         p.error("LoongArch TCG lacks LVZ; only the unavailable-backend negative control can run locally")
     if args.build:
-        build_log = ROOT / ".kernel-build/smoke" / ("hyp-" + args.arch + "-build.log")
+        build_log = ROOT / "build/smoke" / ("hyp-" + args.arch + "-build.log")
         build_log.parent.mkdir(parents=True, exist_ok=True)
         with build_log.open("w") as output:
             result = subprocess.run(["make", "-C", str(ROOT), f"ARCH={args.arch}", "BRINGUP=1", f"NR_CPUS={args.cpus}", "kernel-only",
@@ -78,7 +78,7 @@ def main():
         p.error("Arm needs kernel.bin so QEMU supplies the DTB and boot arguments")
     if args.accel == "kvm" and args.arch != "x86_64":
         p.error("this smoke supports KVM only for x86_64")
-    log = args.log or Path(".kernel-build/smoke") / (
+    log = args.log or Path("build/smoke") / (
         "hyp-" + args.arch + ("-smp" if args.cpus > 1 else "") + ("-disabled-" + args.accel if args.without_virtualization else "-" + args.accel) + ".log")
     log.parent.mkdir(parents=True, exist_ok=True)
     argv = command(args.arch, args.kernel.resolve(), args.without_virtualization, args.accel, args.cpus)

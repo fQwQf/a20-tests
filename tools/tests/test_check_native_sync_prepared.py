@@ -88,7 +88,7 @@ class PreparedSnapshotTests(unittest.TestCase):
             "ARCH=x86_64", "ABI=both", "BRINGUP=0", "NR_CPUS=1",
             "TASK_OBJECTS_IMPL=c"])
         self.assertEqual(MODULE.native_app_path("x86_64", args),
-                         MODULE.ROOT / "user/build/x86_64/native-futex-x86_64")
+                         MODULE.ROOT / "build/user/x86_64/native-futex-x86_64")
 
 
 if __name__ == "__main__":

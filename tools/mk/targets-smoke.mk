@@ -385,7 +385,7 @@ smoke-net-udp-hostfwd:
 # workload (loopback UDP6, sizes crossing the single-pbuf boundary).  A canary
 # hit or a refcount assert fails the gate; a clean run is evidence that the
 # current tree does not reproduce the imbalance on this path.
-IPV6_SOAK_BUILD_DIR := $(CURDIR)/.kernel-build/net-ipv6-soak
+IPV6_SOAK_BUILD_DIR := $(CURDIR)/build/kernel/net-ipv6-soak
 smoke-ipv6-rx-soak:
 	$(MAKE) ARCH=riscv64 ABI=linux BRINGUP=0 NR_CPUS=2 OPT="-O3 -DCONFIG_LWIP_MEMP_OVERFLOW_CHECK=1" BUILD_DIR=$(IPV6_SOAK_BUILD_DIR) dev-build
 	@mkdir -p $(SMOKE_LOG_DIR)

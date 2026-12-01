@@ -15,7 +15,7 @@ from pathlib import Path
 import subprocess
 
 root = Path(__file__).resolve().parent.parent.parent.parent
-out = root / '.kernel-build/cluster/flat-user'
+out = root / 'build/cluster/flat-user'
 out.mkdir(parents=True, exist_ok=True)
 sources = ['kernel/mm/flat_user.c', 'tests/tools/tests/test_flat_user.c']
 shim = 'tests/tools/tests/flat_user_shim.h'

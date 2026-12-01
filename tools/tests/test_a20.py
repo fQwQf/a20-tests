@@ -1697,7 +1697,7 @@ class TestMakeQuery(unittest.TestCase):
         got = query_make(load_instance("qemu-riscv64"),
                          ["BUILD_DIR", "KERNEL_ELF", "KERNEL_BIN"])
         self.assertEqual(len(got), 3)
-        self.assertTrue(got["BUILD_DIR"].startswith(".kernel-build/riscv64-qemu-virt-riscv64-"))
+        self.assertTrue(got["BUILD_DIR"].startswith("build/kernel/riscv64-qemu-virt-riscv64-"))
         self.assertTrue(got["KERNEL_ELF"].endswith("kernel.elf"))
 
     def test_derived_instance_variables_reach_make(self) -> None:
@@ -1870,9 +1870,9 @@ def _manifest():
     from a20_manifest import Artifact, GitState, Manifest
     return Manifest(
         instance="qemu-riscv64", arch="riscv64", board="qemu-virt-riscv64", abi="both",
-        build_dir=".kernel-build/x", git=GitState("deadbeef", "br", True),
-        variables={"BUILD_DIR": ".kernel-build/x"},
-        artifacts=(Artifact("kernel-elf", ".kernel-build/x/kernel.elf", 10, "abc123"),),
+        build_dir="build/kernel/x", git=GitState("deadbeef", "br", True),
+        variables={"BUILD_DIR": "build/kernel/x"},
+        artifacts=(Artifact("kernel-elf", "build/kernel/x/kernel.elf", 10, "abc123"),),
     )
 
 
@@ -1968,7 +1968,7 @@ class TestTargetSection(unittest.TestCase):
             commands = ["ps", "poweroff"]
             expect = ["A20OS"]
             boot_media = ["build/a.img", "build/b.img"]
-            log = ".kernel-build/console/x.log"
+            log = "build/console/x.log"
         """)
         self.assertEqual(got["TARGET_BOOT_MEDIA"], "build/a.img build/b.img")
         for dead in ("TARGET_SERIAL", "TARGET_BAUD", "TARGET_RESET_CMD",
@@ -2284,7 +2284,7 @@ class TestConsoleSession(unittest.TestCase):
             serial = "/dev/ttyUSB0"
         """))
         self.assertEqual(p.name, "case.log")
-        self.assertIn(".kernel-build", str(p))
+        self.assertIn("build/kernel", str(p))
         self.assertTrue(str(p).startswith(str(REPO_ROOT)))
 
     def test_log_path_honours_an_explicit_relative_override(self) -> None:

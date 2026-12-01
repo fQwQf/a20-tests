@@ -32,7 +32,7 @@ def main() -> int:
     parser.add_argument('--efi', type=Path, required=True)
     parser.add_argument('--code', type=Path, default=Path(os.environ.get('OVMF_CODE', '/usr/share/OVMF/OVMF_CODE_4M.fd')))
     parser.add_argument('--vars', type=Path, default=Path(os.environ.get('OVMF_VARS', '/usr/share/OVMF/OVMF_VARS_4M.fd')))
-    parser.add_argument('--log', type=Path, default=ROOT / '.kernel-build/smoke/uefi-x86_64.log')
+    parser.add_argument('--log', type=Path, default=ROOT / 'build/smoke/uefi-x86_64.log')
     parser.add_argument('--timeout', type=float, default=60)
     args = parser.parse_args()
     for path in (args.efi, args.code, args.vars):

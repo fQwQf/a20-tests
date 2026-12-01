@@ -204,7 +204,7 @@ def main() -> int:
                         default=Path(os.environ.get('OVMF_VARS',
                                                     '/usr/share/OVMF/OVMF_VARS_4M.fd')))
     parser.add_argument('--log', type=Path,
-                        default=ROOT / '.kernel-build/smoke/laptop-uefi.log')
+                        default=ROOT / 'build/smoke/laptop-uefi.log')
     parser.add_argument('--timeout', type=float, default=120.0)
     parser.add_argument('--internal-esp-log', action='store_true',
                         help='require the kernel log on the internal ESP')

@@ -15,7 +15,7 @@ from pathlib import Path
 import subprocess
 
 root = Path(__file__).resolve().parent.parent.parent.parent
-out = root / '.kernel-build/cluster/execution'
+out = root / 'build/cluster/execution'
 out.mkdir(parents=True, exist_ok=True)
 source = root / 'tests/tools/tests/test_clx_work.c'
 results = []

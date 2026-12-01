@@ -87,7 +87,7 @@ def native_app_path(arch, args):
     native_tag = {"riscv64": "rv", "aarch64": "aarch64",
                   "x86_64": "x86_64"}[arch]
     user_build_dir = (args.user_build_dir if args.user_build_dir
-                      else ROOT / "user/build" / arch)
+                      else ROOT / "build/user" / arch)
     return user_build_dir / f"native-futex-{native_tag}"
 
 
@@ -382,7 +382,7 @@ def main():
     parser.add_argument("--user-build-dir", type=Path,
                         help="override Makefile USER_BUILD_DIR for isolated user artifacts")
     parser.add_argument("--output", type=Path,
-                        default=Path(".kernel-build/cluster/native-sync"))
+                        default=Path("build/cluster/native-sync"))
     args = parser.parse_args()
     if args.jobs < 1 or args.timeout <= 0:
         parser.error("jobs and timeout must be positive")

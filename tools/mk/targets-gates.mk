@@ -345,7 +345,7 @@ $(TMPDIR)/a20-host-test_a20_idl_mixed: tests/tools/tests/test_a20_idl_mixed.c $(
 # The flat-space policy is Rust, so this harness links the Rust object; the C
 # file provides only the bridges.  During the takeover the same harness was also
 # compiled against the C implementation and both sides passed
-# (tests/tools/host-tests/test-flat-policy-host.sh, .kernel-build/evidence/fl-slice-evidence.txt).
+# (tests/tools/host-tests/test-flat-policy-host.sh, build/evidence/fl-slice-evidence.txt).
 $(TMPDIR)/a20-host-test_flat_user: tests/tools/tests/test_flat_user.c kernel/mm/flat_user.c tests/tools/tests/flat_user_shim.h kernel/mm/flat_policy.rs
 	rustc --edition=2021 --crate-type lib --emit=obj --target x86_64-unknown-linux-gnu \
 		-C panic=abort -C opt-level=1 kernel/mm/flat_policy.rs -o $(TMPDIR)/flat_policy_host.o
@@ -546,15 +546,15 @@ test-signal-core:
 	@echo "test-signal-core: PASS"
 
 check-cluster-reliable:
-	$(PYTHON) tests/tools/cluster/check-cluster-udp.py --faults --restart --log-dir .kernel-build/cluster/reliable
+	$(PYTHON) tests/tools/cluster/check-cluster-udp.py --faults --restart --log-dir build/cluster/reliable
 
 .PHONY: check-cluster-send check-cluster-smp
 check-cluster-smp:
-	NR_CPUS=2 $(PYTHON) tests/tools/cluster/check-cluster-udp.py --send --faults --random-loss 0.1 --profile 3 --timeout 240 --log-dir .kernel-build/cluster/send-smp2
+	NR_CPUS=2 $(PYTHON) tests/tools/cluster/check-cluster-udp.py --send --faults --random-loss 0.1 --profile 3 --timeout 240 --log-dir build/cluster/send-smp2
 
 check-cluster-send:
-	$(PYTHON) tests/tools/cluster/check-cluster-udp.py --send --faults --random-loss 0.1 --profile 3 --timeout 240 --log-dir .kernel-build/cluster/send-server
-	$(PYTHON) tests/tools/cluster/check-cluster-udp.py --send --routed --faults --profile 3 --peer-profile 2 --timeout 180 --log-dir .kernel-build/cluster/send-routed-mixed
+	$(PYTHON) tests/tools/cluster/check-cluster-udp.py --send --faults --random-loss 0.1 --profile 3 --timeout 240 --log-dir build/cluster/send-server
+	$(PYTHON) tests/tools/cluster/check-cluster-udp.py --send --routed --faults --profile 3 --peer-profile 2 --timeout 180 --log-dir build/cluster/send-routed-mixed
 	$(PYTHON) tests/tools/cluster/check-cluster-gateway.py --send --timeout 180
 
 .PHONY: check-cluster-mesh
@@ -603,9 +603,9 @@ demo-wordcount:
 
 .PHONY: check-cluster-hardening
 check-cluster-hardening:
-	$(PYTHON) tests/tools/cluster/check-cluster-udp.py --faults --restart --stress --random-loss 0.1 --corrupt --timeout 420 --log-dir .kernel-build/cluster/random-loss1000
-	$(PYTHON) tests/tools/cluster/check-cluster-udp.py --faults --restart --random-delay --corrupt --hello-flood --timeout 240 --log-dir .kernel-build/cluster/delay-crc-flood
-	$(PYTHON) tests/tools/cluster/check-cluster-udp.py --faults --partition --slow-consumer --timeout 150 --log-dir .kernel-build/cluster/partition-slow
+	$(PYTHON) tests/tools/cluster/check-cluster-udp.py --faults --restart --stress --random-loss 0.1 --corrupt --timeout 420 --log-dir build/cluster/random-loss1000
+	$(PYTHON) tests/tools/cluster/check-cluster-udp.py --faults --restart --random-delay --corrupt --hello-flood --timeout 240 --log-dir build/cluster/delay-crc-flood
+	$(PYTHON) tests/tools/cluster/check-cluster-udp.py --faults --partition --slow-consumer --timeout 150 --log-dir build/cluster/partition-slow
 
 .PHONY: check-cluster-instance
 check-cluster-instance:

@@ -136,7 +136,7 @@ def build_kernel() -> str:
     rc = run(["make", "ARCH=riscv64", "BRINGUP=0", "dev-build"])
     if rc != 0:
         sys.exit(rc)
-    d = os.path.join(REPO, ".kernel-build",
+    d = os.path.join(REPO, "build/kernel",
                      "riscv64-qemu-virt-riscv64-both-dev")
     return os.path.join(d, "kernel.elf")
 

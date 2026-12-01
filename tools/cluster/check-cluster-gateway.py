@@ -58,9 +58,9 @@ def main():
     if args.send and args.gossip:
         parser.error("--send currently uses explicit routes; gossip is a separate scenario")
     root = Path(__file__).resolve().parent.parent.parent.parent
-    directory = root / (".kernel-build/cluster/gateway-send" if args.send else
-                        ".kernel-build/cluster/gateway-abandon" if args.abandon else
-                        ".kernel-build/cluster/gateway-gossip" if args.gossip else ".kernel-build/cluster/gateway")
+    directory = root / ("build/cluster/gateway-send" if args.send else
+                        "build/cluster/gateway-abandon" if args.abandon else
+                        "build/cluster/gateway-gossip" if args.gossip else "build/cluster/gateway")
     if args.log_dir:
         directory = (root / args.log_dir).resolve()
     directory.mkdir(parents=True, exist_ok=True)

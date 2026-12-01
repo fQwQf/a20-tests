@@ -62,7 +62,7 @@ def main() -> int:
                         default=Path(os.environ.get(
                             "OVMF_VARS", "/usr/share/OVMF/OVMF_VARS_4M.fd")))
     parser.add_argument("--log", type=Path,
-                        default=ROOT / ".kernel-build/smoke/laptop-esp-log.log")
+                        default=ROOT / "build/smoke/laptop-esp-log.log")
     parser.add_argument("--timeout", type=float, default=120.0)
     parser.add_argument("--keep-log-partition", action="store_true",
                         help="exercise explicit esp mode with a dedicated log partition present")

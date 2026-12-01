@@ -5,7 +5,7 @@
 # During the takeover this same harness was compiled twice -- against the C
 # implementation and against the Rust policy -- and passed on both, so every
 # assertion below was checked to be behaviour-preserving across the migration
-# (.kernel-build/evidence/fl-slice-evidence.txt).  With the C implementation
+# (build/evidence/fl-slice-evidence.txt).  With the C implementation
 # deleted there is one leg left to run.
 #
 # This file has no guest runtime: CONFIG_FLAT_USER_MEMORY is a NOMMU-only

@@ -242,7 +242,7 @@ def digest(path: Path) -> str:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--image', type=Path, required=True)
-    parser.add_argument('--output', type=Path, default=ROOT / '.kernel-build/smoke/uefi-world')
+    parser.add_argument('--output', type=Path, default=ROOT / 'build/smoke/uefi-world')
     parser.add_argument('--timeout', type=float, default=300)
     parser.add_argument('--storage', choices=('ahci', 'usb'), default='ahci',
                         help='guest disk transport; usb tests an xHCI USB boot disk')

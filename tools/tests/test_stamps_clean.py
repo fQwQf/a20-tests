@@ -29,7 +29,7 @@ def _parallel_stamp_user(repo: str, log: str, barrier):
     def fake_submake(args):
         with open(log, "a", encoding="utf-8") as stream:
             stream.write("clean\n" if args[-1] == "clean" else "build\n")
-        out = Path(repo) / "user/build/riscv64"
+        out = Path(repo) / "build/user/riscv64"
         if args[-1] == "clean":
             shutil.rmtree(out, ignore_errors=True)
         else:
@@ -42,8 +42,8 @@ def _parallel_stamp_user(repo: str, log: str, barrier):
 
     stamps.submake = fake_submake
     args = argparse.Namespace(
-        build_id="same-user-build", stamp="user/build/riscv64/.build-id",
-        user_build_dir="user/build/riscv64", arch="riscv64", nommu="0",
+        build_id="same-user-build", stamp="build/user/riscv64/.build-id",
+        user_build_dir="build/user/riscv64", arch="riscv64", nommu="0",
         user_opt="-O3", profile="full", user_variant="riscv64",
         roots="", skip="", syscall_smoke_task_construction_test="0", envelope_acquire_race_test="0",
     )
@@ -59,9 +59,9 @@ def _different_id_user(repo: str, log: str, build_id: str, ready, release=None):
         with open(log, "a", encoding="utf-8") as stream:
             stream.write(f"{build_id}-{command}-start\n")
         if command == "clean":
-            shutil.rmtree(Path(repo) / "user/build/riscv64", ignore_errors=True)
+            shutil.rmtree(Path(repo) / "build/user/riscv64", ignore_errors=True)
         else:
-            out = Path(repo) / "user/build/riscv64"
+            out = Path(repo) / "build/user/riscv64"
             out.mkdir(parents=True, exist_ok=True)
             for name in ("init", "sh", "busybox"):
                 path = out / name
@@ -76,8 +76,8 @@ def _different_id_user(repo: str, log: str, build_id: str, ready, release=None):
 
     stamps.submake = fake_submake
     args = argparse.Namespace(
-        build_id=build_id, stamp="user/build/riscv64/.build-id",
-        user_build_dir="user/build/riscv64", arch="riscv64", nommu="0",
+        build_id=build_id, stamp="build/user/riscv64/.build-id",
+        user_build_dir="build/user/riscv64", arch="riscv64", nommu="0",
         user_opt="-O3", profile="full", user_variant="riscv64",
         roots="", skip="", syscall_smoke_task_construction_test="0", envelope_acquire_race_test="0",
     )
@@ -92,7 +92,7 @@ def _parallel_stamp_native(repo: str, log: str, barrier):
     def fake_submake(args):
         with open(log, "a", encoding="utf-8") as stream:
             stream.write("native-start\n")
-        out = Path(repo) / "user/build/riscv64/native-tool"
+        out = Path(repo) / "build/user/riscv64/native-tool"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text("binary")
         out.chmod(0o755)
@@ -104,8 +104,8 @@ def _parallel_stamp_native(repo: str, log: str, barrier):
     stamps.submake = fake_submake
     barrier.wait()
     args = argparse.Namespace(
-        build_id="native-build", stamp="user/build/riscv64/.native-build-id",
-        binaries="user/build/riscv64/native-tool", arch="riscv64", nommu="0",
+        build_id="native-build", stamp="build/user/riscv64/.native-build-id",
+        binaries="build/user/riscv64/native-tool", arch="riscv64", nommu="0",
         opt="-O3", roots="",
     )
     raise SystemExit(stamps.cmd_native(args))
@@ -113,7 +113,7 @@ def _parallel_stamp_native(repo: str, log: str, barrier):
 
 def _hold_user_root_lock(repo: str, variant: str, acquired, release=None):
     stamps.REPO = Path(repo)
-    with stamps.user_output_lock(f"user/build/{variant}"):
+    with stamps.user_output_lock(f"build/user/{variant}"):
         acquired.put(variant)
         if release is not None:
             if not release.wait(5):
@@ -127,7 +127,7 @@ def _parallel_stamp_user_with_barrier(repo: str, log: str, barrier):
         command = "clean" if args[-1] == "clean" else "user"
         with open(log, "a", encoding="utf-8") as stream:
             stream.write(f"{command}-start\n")
-        out = Path(repo) / "user/build/riscv64"
+        out = Path(repo) / "build/user/riscv64"
         if command == "clean":
             shutil.rmtree(out, ignore_errors=True)
         else:
@@ -144,8 +144,8 @@ def _parallel_stamp_user_with_barrier(repo: str, log: str, barrier):
     stamps.submake = fake_submake
     barrier.wait()
     args = argparse.Namespace(
-        build_id="same-user-build", stamp="user/build/riscv64/.build-id",
-        user_build_dir="user/build/riscv64", arch="riscv64", nommu="0",
+        build_id="same-user-build", stamp="build/user/riscv64/.build-id",
+        user_build_dir="build/user/riscv64", arch="riscv64", nommu="0",
         user_opt="-O3", profile="full", user_variant="riscv64",
         roots="", skip="", syscall_smoke_task_construction_test="0", envelope_acquire_race_test="0",
     )
@@ -164,8 +164,8 @@ class ProjectCleanTests(unittest.TestCase):
             end = source.index("\n-include $(DEP_FILES)", start)
             (repo / "Makefile").write_text("PYTHON := python3\nKERNEL_DIR := kernel\n" + source[start:end])
             outputs = (
-                ".kernel-build/riscv64-old/kernel.o", ".kernel-build/x86_64-old/kernel.elf",
-                "user/build/riscv64/sh", "user/build/aarch64/sh", "user/build/arm32-nommu/sh",
+                "build/kernel/riscv64-old/kernel.o", "build/kernel/x86_64-old/kernel.elf",
+                "build/user/riscv64/sh", "build/user/aarch64/sh", "build/user/arm32-nommu/sh",
                 "build/tmp/stale", "build/images/world.img", "build/x86_64-pc/uefi.img",
                 "build/.hidden-stamp", "build/old.log", "kernel/old.o", "kernel.elf",
             )
@@ -211,13 +211,13 @@ class ProjectCleanTests(unittest.TestCase):
             external = base / "external"
             external.mkdir()
             (repo / "build").symlink_to(external, target_is_directory=True)
-            victim = repo / "user/build/keep"
+            victim = repo / "build-victim/keep"
             victim.mkdir(parents=True)
             old_repo = stamps.REPO
             stamps.REPO = repo
             try:
                 with self.assertRaises(SystemExit):
-                    stamps.cmd_clean(argparse.Namespace(find_root=[], rm_rf=["user/build"], rm_f=[],
+                    stamps.cmd_clean(argparse.Namespace(find_root=[], rm_rf=["build-victim"], rm_f=[],
                                                         build_root=["build"], keep_build_entry=[]))
             finally:
                 stamps.REPO = old_repo
@@ -235,12 +235,13 @@ class CleanSymlinkTests(unittest.TestCase):
             (target / ".a20-build-root").write_text("a20-build-root-v1\n")
             (target / "riscv64-qemu-virt-riscv64-both-dev-preempt").mkdir()
             (target / "riscv64-qemu-virt-riscv64-both-dev-preempt" / "kernel.o").write_text("x")
-            link = repo / ".kernel-build"
+            (repo / "build").mkdir(parents=True, exist_ok=True)
+            link = repo / "build/kernel"
             link.symlink_to(target, target_is_directory=True)
             old_repo = stamps.REPO
             stamps.REPO = repo
             try:
-                stamps.cmd_clean(argparse.Namespace(find_root=[], rm_rf=[".kernel-build"], rm_f=[]))
+                stamps.cmd_clean(argparse.Namespace(find_root=[], rm_rf=["build/kernel"], rm_f=[]))
             finally:
                 stamps.REPO = old_repo
             self.assertTrue(link.is_symlink())
@@ -255,12 +256,13 @@ class CleanSymlinkTests(unittest.TestCase):
             target.mkdir()
             (target / ".a20-build-root").write_text("a20-build-root-v1\n")
             (target / "loongarch32-nailoong-bringup").mkdir(parents=True)
-            link = repo / ".kernel-build"
+            (repo / "build").mkdir(parents=True, exist_ok=True)
+            link = repo / "build/kernel"
             link.symlink_to(target, target_is_directory=True)
             old_repo = stamps.REPO
             stamps.REPO = repo
             try:
-                stamps.cmd_clean(argparse.Namespace(find_root=[], rm_rf=[".kernel-build"], rm_f=[]))
+                stamps.cmd_clean(argparse.Namespace(find_root=[], rm_rf=["build/kernel"], rm_f=[]))
             finally:
                 stamps.REPO = old_repo
             self.assertTrue(link.is_symlink())
@@ -276,13 +278,14 @@ class CleanSymlinkTests(unittest.TestCase):
             (target / ".a20-build-root").write_text("a20-build-root-v1\n")
             marker = target / "keep-me"
             marker.write_text("important")
-            link = repo / ".kernel-build"
+            (repo / "build").mkdir(parents=True, exist_ok=True)
+            link = repo / "build/kernel"
             link.symlink_to(target, target_is_directory=True)
             old_repo = stamps.REPO
             stamps.REPO = repo
             try:
                 with self.assertRaises(SystemExit):
-                    stamps.cmd_clean(argparse.Namespace(find_root=[], rm_rf=[".kernel-build"], rm_f=[]))
+                    stamps.cmd_clean(argparse.Namespace(find_root=[], rm_rf=["build/kernel"], rm_f=[]))
             finally:
                 stamps.REPO = old_repo
             self.assertEqual(marker.read_text(), "important")
@@ -294,7 +297,7 @@ class UserBuildLockTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             out = repo / "isolated" / "riscv64-user"
-            default = repo / "user/build/riscv64"
+            default = repo / "build/user/riscv64"
             default.mkdir(parents=True)
             marker = default / "keep-me"
             marker.write_text("untouched")
@@ -340,7 +343,7 @@ class UserBuildLockTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             out = repo / "isolated" / "riscv64-user"
-            default = repo / "user/build/riscv64"
+            default = repo / "build/user/riscv64"
             default.mkdir(parents=True)
             marker = default / "keep-me"
             marker.write_text("untouched")
@@ -758,7 +761,7 @@ class UserBuildLockTests(unittest.TestCase):
         self.assertIn("kernel/include/uapi/a20", roots)
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
-            out = repo / "user/build/riscv64"
+            out = repo / "build/user/riscv64"
             out.mkdir(parents=True)
             binary = out / "native-tool"
             binary.write_text("old binary")
@@ -838,9 +841,9 @@ class UserBuildLockTests(unittest.TestCase):
                 worker.join(5)
                 self.assertEqual(worker.exitcode, 0)
             self.assertEqual(log.read_text().splitlines(), ["clean", "build"])
-            self.assertEqual((repo / "user/build/riscv64/.build-id").read_text(),
+            self.assertEqual((repo / "build/user/riscv64/.build-id").read_text(),
                              "same-user-build\n")
-            self.assertTrue((repo / "user/build/.riscv64.a20-build.lock").is_file())
+            self.assertTrue((repo / "build/user/.riscv64.a20-build.lock").is_file())
 
     def test_different_build_ids_share_one_output_lock(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -870,13 +873,13 @@ class UserBuildLockTests(unittest.TestCase):
                 "id-a-build-end", "id-b-clean-start", "id-b-clean-end",
                 "id-b-build-start", "id-b-build-end",
             ])
-            self.assertEqual((repo / "user/build/riscv64/.build-id").read_text(),
+            self.assertEqual((repo / "build/user/riscv64/.build-id").read_text(),
                              "id-b\n")
 
     def test_user_clean_invalidates_native_stamp(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
-            out = repo / "user/build/riscv64"
+            out = repo / "build/user/riscv64"
             out.mkdir(parents=True)
             native_stamp = out / ".native-build-id"
             native_stamp.write_text("old-native-build\n")
@@ -900,8 +903,8 @@ class UserBuildLockTests(unittest.TestCase):
             stamps.submake = fake_submake
             try:
                 args = argparse.Namespace(
-                    build_id="new-user-build", stamp="user/build/riscv64/.build-id",
-                    user_build_dir="user/build/riscv64", arch="riscv64", nommu="0",
+                    build_id="new-user-build", stamp="build/user/riscv64/.build-id",
+                    user_build_dir="build/user/riscv64", arch="riscv64", nommu="0",
                     user_opt="-O3", profile="full", user_variant="riscv64",
                     roots="", skip="", syscall_smoke_task_construction_test="0", envelope_acquire_race_test="0",
                 )
@@ -936,8 +939,8 @@ class UserBuildLockTests(unittest.TestCase):
                 ["native-start", "native-end", "clean-start", "clean-end",
                  "user-start", "user-end"],
             ])
-            native_stamp = repo / "user/build/riscv64/.native-build-id"
-            native_binary = repo / "user/build/riscv64/native-tool"
+            native_stamp = repo / "build/user/riscv64/.native-build-id"
+            native_binary = repo / "build/user/riscv64/native-tool"
             if native_stamp.exists():
                 self.assertTrue(os.access(native_binary, os.X_OK))
             else:
@@ -955,13 +958,14 @@ class CleanSafetyTests(unittest.TestCase):
             build.mkdir(parents=True)
             marker = build / "keep-me"
             marker.write_text("important")
-            link = repo / ".kernel-build"
+            (repo / "build").mkdir(parents=True, exist_ok=True)
+            link = repo / "build/kernel"
             link.symlink_to(target, target_is_directory=True)
             old_repo = stamps.REPO
             stamps.REPO = repo
             try:
                 with self.assertRaisesRegex(SystemExit, "unmarked"):
-                    stamps.cmd_clean(argparse.Namespace(find_root=[], rm_rf=[".kernel-build"], rm_f=[]))
+                    stamps.cmd_clean(argparse.Namespace(find_root=[], rm_rf=["build/kernel"], rm_f=[]))
             finally:
                 stamps.REPO = old_repo
             self.assertEqual(marker.read_text(), "important")
@@ -977,13 +981,14 @@ class CleanSafetyTests(unittest.TestCase):
             build.mkdir()
             marker = build / "keep-me"
             marker.write_text("important")
-            link = repo / ".kernel-build"
+            (repo / "build").mkdir(parents=True, exist_ok=True)
+            link = repo / "build/kernel"
             link.symlink_to(base, target_is_directory=True)
             old_repo = stamps.REPO
             stamps.REPO = repo
             try:
                 with self.assertRaises(SystemExit):
-                    stamps.cmd_clean(argparse.Namespace(find_root=[], rm_rf=[".kernel-build"], rm_f=[]))
+                    stamps.cmd_clean(argparse.Namespace(find_root=[], rm_rf=["build/kernel"], rm_f=[]))
             finally:
                 stamps.REPO = old_repo
             self.assertEqual(marker.read_text(), "important")

@@ -97,7 +97,7 @@ class MinimalUserStamp(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             repo = Path(directory)
             stamps.REPO = repo
-            output = repo / 'user/build/riscv64-ramfs'
+            output = repo / 'build/user/riscv64-ramfs'
             args = argparse.Namespace(build_id='ramfs-id', stamp=str(output / '.ramfs-build-id'),
                                       user_build_dir=str(output), arch='riscv64', nommu='0',
                                       user_opt='-O3', profile='full', user_variant='riscv64-ramfs',

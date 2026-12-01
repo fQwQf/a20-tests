@@ -235,11 +235,11 @@ def probe_smp(requested: int) -> tuple[int, list[str], dict]:
 def build_variant_dir(smp: int) -> Path:
     """Where Makefile's BUILD_VARIANT puts an ABI=linux NR_CPUS=smp dev build.
 
-    Mirrors Makefile:396 (BUILD_DIR = .kernel-build/$(ARCH)-$(BOARD)-
+    Mirrors Makefile:396 (BUILD_DIR = build/kernel/$(ARCH)-$(BOARD)-
     $(BUILD_VARIANT)); the same path smoke-smp-lock-contention boots at
     NR_CPUS=4 and docs/zh/roadmap/perf-overhaul.md §5 references at 8.
     """
-    return REPO / ".kernel-build" / \
+    return REPO / "build/kernel" / \
         f"riscv64-qemu-virt-riscv64-linux-dev-smp{smp}"
 
 
@@ -794,7 +794,7 @@ def render_markdown(result: dict, path: Path) -> None:
     A("The post-modification round is the same command with "
       "`--phase after` and `OUT_DIR=docs/zh/status/measurements`, so no file in this "
       "directory needs editing to re-measure. Per-run console logs land in "
-      "`.kernel-build/bench-logs/<phase>/<workload>/run<N>/console.log` and "
+      "`build/kernel/bench-logs/<phase>/<workload>/run<N>/console.log` and "
       "are not committed; the JSON carries the parsed snapshots.")
     path.write_text("\n".join(lines) + "\n")
 
@@ -827,7 +827,7 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = os.environ.get("TAG", f"lock-{args.phase}")
     log_dir = Path(os.environ.get("LOG_DIR",
-                                  str(REPO / ".kernel-build" / "bench-logs")))
+                                  str(REPO / "build/kernel" / "bench-logs")))
     log_dir.mkdir(parents=True, exist_ok=True)
 
     smp, notes, probe = probe_smp(args.smp)

@@ -119,7 +119,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--kernel',type=Path,required=True)
     parser.add_argument('--platform',type=Path,default=ROOT/'kernel/arch/aarch64/boot/tests/ramfb.json')
-    parser.add_argument('--output',type=Path,default=ROOT/'.kernel-build/smoke/dt-framebuffer')
+    parser.add_argument('--output',type=Path,default=ROOT/'build/smoke/dt-framebuffer')
     parser.add_argument('--timeout',type=float,default=120)
     args=parser.parse_args()
     cfg=json.loads(args.platform.read_text())

@@ -25,7 +25,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--arches", nargs="+", default=["aarch64", "riscv64", "x86_64"],
                     choices=["aarch64", "riscv64", "x86_64"])
 parser.add_argument("--report", type=Path,
-                    default=ROOT / ".kernel-build/cluster/smp-native/report.json")
+                    default=ROOT / "build/cluster/smp-native/report.json")
 parser.add_argument("--jobs", type=int, default=8)
 parser.add_argument("--timeout", type=float, default=30)
 args = parser.parse_args()

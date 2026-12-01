@@ -25,7 +25,7 @@ def main():
     if not 0 <= args.seconds <= 7200:
         parser.error("duration must be 0..7200 seconds")
     root = Path(__file__).resolve().parent.parent.parent.parent
-    directory = root / (".kernel-build/cluster/fuzz-smoke" if args.seconds else ".kernel-build/cluster/fuzz")
+    directory = root / ("build/cluster/fuzz-smoke" if args.seconds else "build/cluster/fuzz")
     directory.mkdir(parents=True, exist_ok=True)
     compiler = shlex.split(os.environ.get("HOST_CC", "cc"))
     flags = ["-std=gnu99", "-O1", "-g", "-Wall", "-Wextra", "-Werror",

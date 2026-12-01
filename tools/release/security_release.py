@@ -17,7 +17,7 @@ def main():
     args = parser.parse_args()
     case = copy.deepcopy(smoke.CASES['smoke-security-release'])
     case['name'] = 'security-' + args.mode
-    case['log'] = '.kernel-build/smoke/security-' + args.mode + '-riscv64.log'
+    case['log'] = 'build/smoke/security-' + args.mode + '-riscv64.log'
     if args.mode.startswith('perf-'):
         enabled = args.mode == 'perf-on'
         case['stdin']['lines'] = ['exec security_release_test --bench-' + ('on' if enabled else 'off')]

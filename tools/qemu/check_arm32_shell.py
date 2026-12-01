@@ -42,7 +42,7 @@ def main():
     parser.add_argument("--timeout", type=float, default=90)
     parser.add_argument("--memory-mb", type=int, default=1024,
                         help="guest RAM; 64 checks the V3s memory budget on QEMU virt")
-    parser.add_argument("--log", type=Path, default=ROOT / ".kernel-build/smoke/arm32-shell.log")
+    parser.add_argument("--log", type=Path, default=ROOT / "build/smoke/arm32-shell.log")
     args = parser.parse_args()
     if not args.kernel.is_file() or args.timeout <= 0 or args.memory_mb < 64:
         parser.error("a kernel ELF, positive timeout and at least 64 MiB RAM are required")

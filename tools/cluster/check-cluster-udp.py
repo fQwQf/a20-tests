@@ -272,7 +272,7 @@ def main():
     parser.add_argument("--partition", action="store_true", help="isolate both endpoints for 30 seconds, then verify a fresh call")
     parser.add_argument("--slow-consumer", action="store_true", help="hold a real service reply for 10 seconds and verify bounded cancellation")
     parser.add_argument("--timeout", type=float, default=90)
-    parser.add_argument("--log-dir", type=Path, default=Path(".kernel-build/cluster/udp"))
+    parser.add_argument("--log-dir", type=Path, default=Path("build/cluster/udp"))
     parser.add_argument("--profile", type=int, choices=(2, 3), default=2)
     parser.add_argument("--peer-profile", type=int, choices=(2, 3))
     args = parser.parse_args()

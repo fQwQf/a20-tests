@@ -42,7 +42,7 @@ def main():
     args = parser.parse_args()
     if bool(args.kernel) != bool(args.image):
         parser.error("--kernel and --image must be supplied together")
-    parent = ROOT / ".kernel-build/cluster/ssi"
+    parent = ROOT / "build/cluster/ssi"
     parent.mkdir(parents=True, exist_ok=True)
     directory = args.out.resolve() if args.out else Path(tempfile.mkdtemp(prefix="network-", dir=parent))
     if args.out:
@@ -57,8 +57,8 @@ def main():
             run(["make", "-C", "user", "ARCH=x86_64", "-j4", "build/x86_64/a20ssi", "build/x86_64/ssi_pthread_test"], stdout=log, stderr=subprocess.STDOUT)
             if not args.kernel:
                 run(make + ["-j4", "dev-build"], stdout=log, stderr=subprocess.STDOUT)
-        service = ROOT / "user/build/x86_64/a20ssi"
-        fixture = ROOT / "user/build/x86_64/ssi_pthread_test"
+        service = ROOT / "build/user/x86_64/a20ssi"
+        fixture = ROOT / "build/user/x86_64/ssi_pthread_test"
         if not args.kernel:
             build = ROOT / subprocess.check_output(make + ["-s", "print-build-dir"], cwd=ROOT, text=True).strip()
             args.kernel, args.image = build / "kernel.elf", build / "fat32.img"

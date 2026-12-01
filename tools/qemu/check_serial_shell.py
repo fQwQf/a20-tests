@@ -170,7 +170,7 @@ def main():
     policy = Policy.from_env()
     gate(Requirement(args.memory_mb + policy.reserve_mem_mb, 1, policy.min_disk_mb),
          policy, ROOT, wait=False, label=args.arch + " RAMFS shell")
-    log = args.log or ROOT / ".kernel-build/smoke" / (args.arch + "-serial-shell.log")
+    log = args.log or ROOT / "build/smoke" / (args.arch + "-serial-shell.log")
     try:
         with qemu_command(args.arch, args.kernel.resolve(), args.memory_mb) as command:
             output, status = run(command, args.timeout, args.shutdown, args.fpu, args.stress_forks, args.timers, args.busybox, args.fp_signals)

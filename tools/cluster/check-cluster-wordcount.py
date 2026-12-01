@@ -28,7 +28,7 @@ def main():
     parser.add_argument("--timeout", type=float, default=180)
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent.parent.parent
-    directory = root / (".kernel-build/cluster/wordcount-mixed" if args.mixed else ".kernel-build/cluster/wordcount-server")
+    directory = root / ("build/cluster/wordcount-mixed" if args.mixed else "build/cluster/wordcount-server")
     directory.mkdir(parents=True, exist_ok=True)
     spec = spec_from_file_location("gateway_fixture", root / "tests/tools/cluster/check-cluster-gateway.py")
     gateway = module_from_spec(spec)

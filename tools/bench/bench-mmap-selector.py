@@ -45,8 +45,8 @@ LOCKDIR = Path(subprocess.run(
     cwd=REPO, capture_output=True, text=True, check=True).stdout.strip()
 ) / "parallel-rewrite"
 
-DEFAULT_BUILD_DIRS = {"c": ".kernel-build/evidence/mmap-c",
-                      "rust": ".kernel-build/evidence/mmap-rust"}
+DEFAULT_BUILD_DIRS = {"c": "build/evidence/mmap-c",
+                      "rust": "build/evidence/mmap-rust"}
 BUILD_DIRS = dict(DEFAULT_BUILD_DIRS)
 
 
@@ -138,7 +138,7 @@ def run_one(impl: str, log_path: Path, cmd: str, marker: str,
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs-per-order", type=int, default=1)
-    ap.add_argument("--out", default=".kernel-build/evidence/mmap-perf")
+    ap.add_argument("--out", default="build/evidence/mmap-perf")
     ap.add_argument("--marker", default="MM_STRESS: PASS",
                     help="completion marker in the guest log")
     ap.add_argument("--cmd", default="mm_stress",
@@ -182,7 +182,7 @@ def main() -> int:
     manifest = {
         "order": order,
         "cmd": a.cmd,
-        "input_sha256": sha256(REPO / "user/build/riscv64/mm_stress"),
+        "input_sha256": sha256(REPO / "build/user/riscv64/mm_stress"),
         "results": results,
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

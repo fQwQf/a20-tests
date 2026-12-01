@@ -31,25 +31,25 @@
 step35-rv-debug-1c:
 	$(MAKE) ARCH=riscv64 ABI=linux BRINGUP=0 NR_CPUS=1 \
 		OPT="-O0 -g -DDEBUG" USER_OPT="-O3" PROFILE=benchmark QEMU_MEMORY=1G \
-		BUILD_DIR=.kernel-build/step35/riscv64-debug-1c \
+		BUILD_DIR=build/kernel/step35/riscv64-debug-1c \
 		STEP35_LABEL=riscv64-debug-1c _step35_smoke
 
 step35-la-debug-1c:
 	$(MAKE) ARCH=loongarch64 ABI=linux BRINGUP=0 NR_CPUS=1 \
 		OPT="-O0 -g -DDEBUG" USER_OPT="-O3" PROFILE=benchmark QEMU_MEMORY=1G \
-		BUILD_DIR=.kernel-build/step35/loongarch64-debug-1c \
+		BUILD_DIR=build/kernel/step35/loongarch64-debug-1c \
 		STEP35_LABEL=loongarch64-debug-1c _step35_smoke
 
 step35-rv-release-8c:
 	$(MAKE) ARCH=riscv64 ABI=linux BRINGUP=0 NR_CPUS=8 \
 		OPT="-O3" USER_OPT="-O3" PROFILE=benchmark QEMU_MEMORY=8G \
-		BUILD_DIR=.kernel-build/step35/riscv64-release-8c \
+		BUILD_DIR=build/kernel/step35/riscv64-release-8c \
 		STEP35_LABEL=riscv64-release-8c _step35_smoke
 
 step35-la-release-8c:
 	$(MAKE) ARCH=loongarch64 ABI=linux BRINGUP=0 NR_CPUS=8 \
 		OPT="-O3" USER_OPT="-O3" PROFILE=benchmark QEMU_MEMORY=8G \
-		BUILD_DIR=.kernel-build/step35/loongarch64-release-8c \
+		BUILD_DIR=build/kernel/step35/loongarch64-release-8c \
 		STEP35_LABEL=loongarch64-release-8c _step35_smoke
 
 step6-rv-debug-1c:
@@ -57,7 +57,7 @@ step6-rv-debug-1c:
 		OPT="-O0 -g -DDEBUG" USER_OPT="-O3" PROFILE=benchmark QEMU_MEMORY=1G \
 		WAIT_TIMER_HEAP_MAX=64 REQUIRE_TIMEOUT_CAPACITY=1 \
 		NET_HOSTFWD= \
-		BUILD_DIR=.kernel-build/step6/riscv64-debug-1c \
+		BUILD_DIR=build/kernel/step6/riscv64-debug-1c \
 		STEP35_LABEL=step6-riscv64-debug-1c _step35_smoke
 
 step6-la-debug-1c:
@@ -65,7 +65,7 @@ step6-la-debug-1c:
 		OPT="-O0 -g -DDEBUG" USER_OPT="-O3" PROFILE=benchmark QEMU_MEMORY=1G \
 		WAIT_TIMER_HEAP_MAX=64 REQUIRE_TIMEOUT_CAPACITY=1 \
 		NET_HOSTFWD= \
-		BUILD_DIR=.kernel-build/step6/loongarch64-debug-1c \
+		BUILD_DIR=build/kernel/step6/loongarch64-debug-1c \
 		STEP35_LABEL=step6-loongarch64-debug-1c _step35_smoke
 
 step6-rv-release-8c:
@@ -73,7 +73,7 @@ step6-rv-release-8c:
 		OPT="-O3" USER_OPT="-O3" PROFILE=benchmark QEMU_MEMORY=8G \
 		WAIT_TIMER_HEAP_MAX=64 REQUIRE_TIMEOUT_CAPACITY=1 \
 		NET_HOSTFWD= \
-		BUILD_DIR=.kernel-build/step6/riscv64-release-8c \
+		BUILD_DIR=build/kernel/step6/riscv64-release-8c \
 		STEP35_LABEL=step6-riscv64-release-8c _step35_smoke
 
 step6-la-release-8c:
@@ -81,63 +81,63 @@ step6-la-release-8c:
 		OPT="-O3" USER_OPT="-O3" PROFILE=benchmark QEMU_MEMORY=8G \
 		WAIT_TIMER_HEAP_MAX=64 REQUIRE_TIMEOUT_CAPACITY=1 \
 		NET_HOSTFWD= \
-		BUILD_DIR=.kernel-build/step6/loongarch64-release-8c \
+		BUILD_DIR=build/kernel/step6/loongarch64-release-8c \
 		STEP35_LABEL=step6-loongarch64-release-8c _step35_smoke
 
 step7-rv-debug-1c:
 	$(MAKE) ARCH=riscv64 ABI=linux BRINGUP=0 NR_CPUS=1 \
 		OPT="-O0 -g -DDEBUG" USER_OPT="-O3" PROFILE=benchmark QEMU_MEMORY=1G \
 		NET_HOSTFWD= \
-		BUILD_DIR=.kernel-build/step7/riscv64-debug-1c \
+		BUILD_DIR=build/kernel/step7/riscv64-debug-1c \
 		STEP35_LABEL=step7-riscv64-debug-1c _step35_smoke
 
 step7-la-debug-1c:
 	$(MAKE) ARCH=loongarch64 ABI=linux BRINGUP=0 NR_CPUS=1 \
 		OPT="-O0 -g -DDEBUG" USER_OPT="-O3" PROFILE=benchmark QEMU_MEMORY=1G \
 		NET_HOSTFWD= \
-		BUILD_DIR=.kernel-build/step7/loongarch64-debug-1c \
+		BUILD_DIR=build/kernel/step7/loongarch64-debug-1c \
 		STEP35_LABEL=step7-loongarch64-debug-1c _step35_smoke
 
 step7-rv-release-8c:
 	$(MAKE) ARCH=riscv64 ABI=linux BRINGUP=0 NR_CPUS=8 \
 		OPT="-O3" USER_OPT="-O3" PROFILE=benchmark QEMU_MEMORY=8G \
 		REQUIRE_SMP_RUNQUEUE=1 NET_HOSTFWD= \
-		BUILD_DIR=.kernel-build/step7/riscv64-release-8c \
+		BUILD_DIR=build/kernel/step7/riscv64-release-8c \
 		STEP35_LABEL=step7-riscv64-release-8c _step35_smoke
 
 step7-la-release-8c:
 	$(MAKE) ARCH=loongarch64 ABI=linux BRINGUP=0 NR_CPUS=8 \
 		OPT="-O3" USER_OPT="-O3" PROFILE=benchmark QEMU_MEMORY=8G \
 		REQUIRE_SMP_RUNQUEUE=1 NET_HOSTFWD= \
-		BUILD_DIR=.kernel-build/step7/loongarch64-release-8c \
+		BUILD_DIR=build/kernel/step7/loongarch64-release-8c \
 		STEP35_LABEL=step7-loongarch64-release-8c _step35_smoke
 
 step8-rv-debug-1c:
 	$(MAKE) ARCH=riscv64 ABI=linux BRINGUP=0 NR_CPUS=1 \
 		OPT="-O0 -g -DDEBUG" USER_OPT="-O3" PROFILE=benchmark QEMU_MEMORY=1G \
 		REQUIRE_LOCK_SPLIT=1 NET_HOSTFWD= \
-		BUILD_DIR=.kernel-build/step8/riscv64-debug-1c \
+		BUILD_DIR=build/kernel/step8/riscv64-debug-1c \
 		STEP35_LABEL=step8-riscv64-debug-1c _step35_smoke
 
 step8-la-debug-1c:
 	$(MAKE) ARCH=loongarch64 ABI=linux BRINGUP=0 NR_CPUS=1 \
 		OPT="-O0 -g -DDEBUG" USER_OPT="-O3" PROFILE=benchmark QEMU_MEMORY=1G \
 		REQUIRE_LOCK_SPLIT=1 NET_HOSTFWD= \
-		BUILD_DIR=.kernel-build/step8/loongarch64-debug-1c \
+		BUILD_DIR=build/kernel/step8/loongarch64-debug-1c \
 		STEP35_LABEL=step8-loongarch64-debug-1c _step35_smoke
 
 step8-rv-release-8c:
 	$(MAKE) ARCH=riscv64 ABI=linux BRINGUP=0 NR_CPUS=8 \
 		OPT="-O3" USER_OPT="-O3" PROFILE=benchmark QEMU_MEMORY=8G \
 		REQUIRE_SMP_RUNQUEUE=1 REQUIRE_LOCK_SPLIT=1 NET_HOSTFWD= \
-		BUILD_DIR=.kernel-build/step8/riscv64-release-8c \
+		BUILD_DIR=build/kernel/step8/riscv64-release-8c \
 		STEP35_LABEL=step8-riscv64-release-8c _step35_smoke
 
 step8-la-release-8c:
 	$(MAKE) ARCH=loongarch64 ABI=linux BRINGUP=0 NR_CPUS=8 \
 		OPT="-O3" USER_OPT="-O3" PROFILE=benchmark QEMU_MEMORY=8G \
 		REQUIRE_SMP_RUNQUEUE=1 REQUIRE_LOCK_SPLIT=1 NET_HOSTFWD= \
-		BUILD_DIR=.kernel-build/step8/loongarch64-release-8c \
+		BUILD_DIR=build/kernel/step8/loongarch64-release-8c \
 		STEP35_LABEL=step8-loongarch64-release-8c _step35_smoke
 
 _step35_smoke: dev-build

@@ -17,7 +17,7 @@
 set -eu
 
 repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
-evidence=${EVIDENCE_DIR:-"$repo/.kernel-build/host-evidence"}/scripts
+evidence=${EVIDENCE_DIR:-"$repo/build/kernel/host-evidence"}/scripts
 # Each of the 76 scripts writes a timestamped run directory, so keeping them
 # would add hundreds of megabytes to the build tree on every gate run.  This
 # subdirectory belongs to this runner; the caller-supplied parent is left alone.

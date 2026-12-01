@@ -30,7 +30,7 @@ check-cluster-memory-network:
 	$(PYTHON) tests/tools/cluster/check-cluster-memory-network.py
 check-boot-report:
 	$(PYTHON) -m unittest tests.tools.tests.test_boot_report tests.tools.tests.test_a20log
-	EVIDENCE_DIR="$(CURDIR)/.kernel-build/smoke/boot-report-procfs" \
+	EVIDENCE_DIR="$(CURDIR)/build/smoke/boot-report-procfs" \
 	    RUST_TEST_TARGETS=riscv64imac-unknown-none-elf BOOT_REPORT_SUPPORT=1 sh tests/tools/host-tests/test-procfs-node-state-host.sh
 	$(PYTHON) tests/tools/qemu/check_boot_report.py --x86
 

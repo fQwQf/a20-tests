@@ -19,7 +19,7 @@ def main():
     parser.add_argument("--timeout", type=float, default=60)
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent.parent.parent
-    directory = root / ".kernel-build/cluster"
+    directory = root / "build/cluster"
     directory.mkdir(parents=True, exist_ok=True)
     make = ["make", "--no-print-directory", "ARCH=riscv64", "BRINGUP=1",
             "RAMFS_USER=1"]

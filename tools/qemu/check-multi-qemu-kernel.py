@@ -261,7 +261,7 @@ def main():
                 seed = out / "seed"
                 seed.mkdir()
                 user_variant = "x86_64" + ("-shared-qemu" if shared else "")
-                shutil.copyfile(ROOT / "user/build" / user_variant / "cluster_threads", seed / "program")
+                shutil.copyfile(ROOT / "build/user" / user_variant / "cluster_threads", seed / "program")
                 (seed / "program").chmod(0o755)
                 with filesystem.open("xb") as f: f.truncate(32 * 1024 * 1024)
                 from mkrootfs import EXT4_MKFS_ARGS, resolve_mkfs_ext4
@@ -308,7 +308,7 @@ def main():
                 seed = out / "gpu-payload"
                 seed.mkdir()
                 variant = "x86_64" + ("-shared-qemu" if shared else "")
-                shutil.copyfile(ROOT / "user/build" / variant / "gpu3d_test", seed / "program")
+                shutil.copyfile(ROOT / "build/user" / variant / "gpu3d_test", seed / "program")
                 (seed / "program").chmod(0o755)
                 gpu_payload = out / "gpu-payload.img"
                 with gpu_payload.open("xb") as f: f.truncate(16 * 1024 * 1024)
@@ -326,7 +326,7 @@ def main():
                 seed = out / "minecraft-payload"
                 shutil.copytree(ROOT / "tests/tools/shared-minecraft-test", seed)
                 variant = "x86_64" + ("-shared-qemu" if shared else "")
-                binaries = [f"user/build/{variant}/{n}-x86_64" for n in
+                binaries = [f"build/user/{variant}/{n}-x86_64" for n in
                             ("cluster-supervisor", "appd", "app-exec", "appctl-run")]
                 with (out / "native-build.log").open("wb") as log:
                     subprocess.run(["make", "--no-print-directory", *flags, "CCACHE=", f"-j{args.jobs}", *binaries],

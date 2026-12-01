@@ -33,9 +33,9 @@ HARNESS = r'''
 #include "boot/context.h"
 #include "drivers/core/driver_core.h"
 #include "drivers/bus/platform_bus.h"
-#include "kernel/arch/common/sunxi_audio.h"
-#include "kernel/arch/common/rk3566_audio.h"
-#include "kernel/arch/riscv64/platform/sg2002_audio.c"
+#include "kernel/drivers/soc/sunxi_audio.h"
+#include "kernel/drivers/soc/rk3566_audio.h"
+#include "kernel/arch/riscv64/boards/licheerv-nano/sg2002_audio.c"
 unsigned host_cpu;int host_trylock_blocked;
 struct task_t *proc_current(void){return NULL;}
 void *kmalloc(size_t n){return malloc(n);}void *kcalloc(size_t n,size_t z){return calloc(n,z);}

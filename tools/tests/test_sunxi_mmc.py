@@ -223,7 +223,7 @@ BOARD = r'''
 #include <assert.h>
 #include <string.h>
 #include <stdlib.h>
-#include "arch/common/sunxi_mmc0.h"
+#include "drivers/soc/sunxi_mmc0.h"
 static uint32_t ccu[256], pio[64];
 static device_t device;
 static int mappings, unmaps, held, missing, wrong_id, map_failure;

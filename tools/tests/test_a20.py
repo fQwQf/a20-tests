@@ -2284,7 +2284,7 @@ class TestConsoleSession(unittest.TestCase):
             serial = "/dev/ttyUSB0"
         """))
         self.assertEqual(p.name, "case.log")
-        self.assertIn("build/kernel", str(p))
+        self.assertIn("build/console", str(p))
         self.assertTrue(str(p).startswith(str(REPO_ROOT)))
 
     def test_log_path_honours_an_explicit_relative_override(self) -> None:

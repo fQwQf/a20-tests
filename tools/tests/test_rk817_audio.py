@@ -233,7 +233,7 @@ int main(void){
 
 class Rk817AudioTests(unittest.TestCase):
     def test_production_i2c_clock_power_and_topology(self):
-        self.run_model(GLUE, "kernel/arch/common/rk3566_audio.h")
+        self.run_model(GLUE, "kernel/drivers/soc/rk3566_audio.h")
 
     def test_production_pcm_codec_and_interpreted_pl330(self):
         self.run_model(HARNESS, "kernel/drivers/audio/rk817_audio.c")

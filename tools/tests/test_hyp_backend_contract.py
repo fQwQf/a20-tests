@@ -19,7 +19,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
-UNAVAILABLE_ARCHES = ("ppc64le",)
+UNAVAILABLE_ARCHES = ()
 
 SHIMS = {
     "mm/pt.h": """#pragma once

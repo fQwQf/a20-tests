@@ -67,7 +67,7 @@ class Quartz64ZeroFirmwareTests(unittest.TestCase):
         work = Path(cls.tmp.name)
         stubs = {
             # Audio enumeration and MMIO have separate production fixtures.
-            "arch/common/rk3566_audio.h": "static inline int rk3566_board_prepare_audio(void) { return 0; }\n",
+            "drivers/soc/rk3566_audio.h": "static inline int rk3566_board_prepare_audio(void) { return 0; }\n",
             "core/arch.h": '''#pragma once
 #include "core/types.h"
 #define PAGE_OFFSET 0UL

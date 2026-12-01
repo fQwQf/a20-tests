@@ -310,7 +310,7 @@ int main(void){
 
 class SunxiAudioTests(unittest.TestCase):
     def test_production_electrical_preparation(self):
-        self.run_model(GLUE_HARNESS, "kernel/arch/common/sunxi_audio.h")
+        self.run_model(GLUE_HARNESS, "kernel/drivers/soc/sunxi_audio.h")
 
     def test_production_dma_pcm_and_codec_variants(self):
         self.run_model(HARNESS, "kernel/drivers/audio/sunxi_audio.c")

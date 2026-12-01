@@ -247,7 +247,7 @@ class CleanSymlinkTests(unittest.TestCase):
             self.assertTrue(link.is_symlink())
             self.assertEqual([p.name for p in target.iterdir()], [".a20-build-root"])
 
-    def test_clean_accepts_loongarch32_build_directory(self):
+    def test_clean_accepts_arm32_build_directory(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
             repo = base / "repo"
@@ -255,7 +255,7 @@ class CleanSymlinkTests(unittest.TestCase):
             repo.mkdir()
             target.mkdir()
             (target / ".a20-build-root").write_text("a20-build-root-v1\n")
-            (target / "loongarch32-nailoong-bringup").mkdir(parents=True)
+            (target / "arm32-qemu-arm32-bringup").mkdir(parents=True)
             (repo / "build").mkdir(parents=True, exist_ok=True)
             link = repo / "build/kernel"
             link.symlink_to(target, target_is_directory=True)

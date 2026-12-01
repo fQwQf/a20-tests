@@ -246,7 +246,7 @@ int main(void){
  unsigned before=writes;reg(2,0x18,1<<7);assert(platform.prepare()==-EBUSY&&writes==before);
  return 0;
 }
-'''.replace('PRODUCTION',str(ROOT/'kernel/arch/riscv64/platform/sg2002_audio.c'))
+'''.replace('PRODUCTION',str(ROOT/'kernel/arch/riscv64/boards/licheerv-nano/sg2002_audio.c'))
         with tempfile.TemporaryDirectory() as directory:
             stage=Path(directory)
             stub=STUB.replace('void *plat_data,*drv_priv;', 'void *plat_data,*drv_priv,*drv;int user_owned;').replace('typedef struct {uint64_t start,end;} resource_t;',

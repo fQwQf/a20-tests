@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[3]
 class CmosRtcSnapshot(unittest.TestCase):
     def test_stable_snapshot_format_fallback_and_port_ownership(self):
         code = (ROOT / 'tests/tools/tests/cmos_rtc_snapshot_host.c').read_text()
-        for marker, name in [('REGISTERS', 'kernel/include/drivers/char/cmos_rtc.h'),
-                             ('PRODUCTION', 'kernel/drvmod/examples/cmos_rtc.c')]:
+        for marker, name in [('REGISTERS', 'kernel/include/drivers/rtc/cmos_rtc.h'),
+                             ('PRODUCTION', 'kernel/drivers/rtc/cmos_rtc.c')]:
             source = re.sub(r'^#include[^\n]*\n', '', (ROOT / name).read_text(), flags=re.M)
             code = code.replace('/* ' + marker + ' */', source)
         for name, fields in [('BASE', (2026, 11, 17, 12, 34, 56)),

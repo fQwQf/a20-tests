@@ -8,6 +8,7 @@
 #define A20_DRIVER_DESCRIPTOR(...)
 #define RES_IOPORT 1
 #define DEV_CLASS_NONE 0
+#define DEV_CLASS_RTC 1
 typedef struct { uint64_t start, end; } resource_t;
 typedef struct device {
     void *drv_priv;
@@ -15,6 +16,7 @@ typedef struct device {
     unsigned res_count, claims;
 } device_t;
 typedef struct { const char *id; } firmware_device_id_t;
+typedef struct { int (*read_time)(device_t *, uint64_t *); } rtc_dev_ops_t;
 typedef struct {
     const char *name;
     const firmware_device_id_t *firmware_ids;
@@ -22,6 +24,7 @@ typedef struct {
     int (*probe)(device_t *), (*remove)(device_t *);
     void (*shutdown)(device_t *);
     int class_type;
+    const rtc_dev_ops_t *class_ops;
 } driver_t;
 static int platform_bus;
 static void drv_log(const char *, ...);
@@ -37,6 +40,8 @@ static resource_t *device_get_resource(device_t *dev, int type, int index) {
     return (unsigned)index < dev->res_count ? &dev->res[index] : NULL;
 }
 static int device_claim_resource(device_t *, const resource_t *);
+#define DRIVER_REGISTER(drv) \
+    uintptr_t DriverEntry(void) { return (uintptr_t)drv_driver_register(&(drv)); }
 /* REGISTERS */
 /* PRODUCTION */
 /* EPOCH_BASE */

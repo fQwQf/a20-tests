@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 class TpmLifecycle(unittest.TestCase):
     def test_fifo_framing_timeouts_and_retained_stop(self):
-        source = (ROOT / 'kernel/drvmod/examples/tpm.c').read_text()
+        source = (ROOT / 'kernel/drivers/security/tpm.c').read_text()
         production = re.sub(r'^#include[^\n]*\n', '', source, flags=re.M)
         generated = (ROOT / 'tests/tools/tests/tpm_lifecycle_host.c').read_text()
         generated = generated.replace('/* PRODUCTION */', production)

@@ -20,7 +20,7 @@ class PcModuleBoundary(unittest.TestCase):
         exports = set(re.findall(r'\{\s*"([^"\n]+)"\s*,',
                                 (ROOT/'kernel/drvmod/framework.c').read_text()))
         with tempfile.TemporaryDirectory(prefix='a20-pc-modules-') as tmp:
-            for name in ('virtio_gpu', 'virtio_net', 'rtl8139', 'nvme', 'ps2', 'r8169', 'xhci', 'usb_hid', 'usb_hub', 'usb_storage'):
+            for name in ('virtio_gpu', 'virtio_net', 'rtl8139', 'nvme', 'ps2', 'r8169', 'xhci', 'usb_hid', 'usb_hub', 'usb_storage', 'hda', 'cmos_rtc', 'pc_spkr', 'tpm', 'vinput'):
                 with self.subTest(module=name):
                     output = Path(tmp)/(name+'.a20drv')
                     subprocess.run(['x86_64-linux-gnu-gcc', '-ffreestanding', '-nostdlib',
@@ -29,7 +29,7 @@ class PcModuleBoundary(unittest.TestCase):
                         '-DCONFIG_NR_CPUS=16', '-DCONFIG_DRIVER_MODULE', '-std=gnu99',
                         '-I'+str(ROOT/'kernel/arch/x86_64/include'),
                         '-I'+str(ROOT/'kernel/include'), '-I'+str(ROOT/'kernel'),
-                        '-c', str(ROOT/'kernel/drvmod/examples'/(name+'.c')),
+                        '-c', str(ROOT/'kernel/drvmod/modules'/(name+'.c')),
                         '-o', str(output)], check=True, capture_output=True)
                     imports = {line.split()[-1] for line in subprocess.check_output(
                         ['nm', '-u', str(output)], text=True).splitlines()}

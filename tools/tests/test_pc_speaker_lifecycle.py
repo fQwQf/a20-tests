@@ -18,7 +18,7 @@ class PcSpeakerLifecycle(unittest.TestCase):
         code = (ROOT / 'tests/tools/tests/pc_speaker_lifecycle_host.c').read_text()
         for marker, name in [('UAPI', 'kernel/include/uapi/a20/audio.h'),
                              ('AUDIO', 'kernel/include/drivers/audio/audio_core.h'),
-                             ('PRODUCTION', 'kernel/drvmod/examples/pc_spkr.c')]:
+                             ('PRODUCTION', 'kernel/drivers/audio/pc_speaker.c')]:
             source = re.sub(r'^#include[^\n]*\n', '', (ROOT / name).read_text(), flags=re.M)
             code = code.replace('/* ' + marker + ' */', source)
         with tempfile.TemporaryDirectory(prefix='a20-pc-speaker-') as folder:

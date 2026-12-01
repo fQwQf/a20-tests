@@ -21,7 +21,7 @@ class VinputLifecycle(unittest.TestCase):
                  ('INPUT', 'kernel/include/core/input.h'),
                  ('EVDEV', 'kernel/include/drivers/input/evdev.h'),
                  ('RESET', 'kernel/drivers/bus/virtio_transport.c'),
-                 ('PRODUCTION', 'kernel/drvmod/examples/vinput.c')]
+                 ('PRODUCTION', 'kernel/drivers/input/virtio_input.c')]
         for marker, name in files:
             source = re.sub(r'^#include[^\n]*\n', '', (ROOT / name).read_text(), flags=re.M)
             code = code.replace('/* ' + marker + ' */', source)

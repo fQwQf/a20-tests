@@ -55,6 +55,12 @@ static void *drv_device_get_resource(void *pointer, int type, int index) {
     device_t *dev = pointer; assert(type == RES_IOPORT && index >= 0 && index < 2);
     return &dev->res[index];
 }
+#define DRIVER_REGISTER(drv) \
+    uintptr_t DriverEntry(void) { \
+        int r = drv_driver_register(&(drv)); \
+        drv_log("[PC-SPKR] driver registered in core: %d\n", r); \
+        return r == 0 ? 0 : 1; \
+    }
 /* PRODUCTION */
 
 static device_t dev;

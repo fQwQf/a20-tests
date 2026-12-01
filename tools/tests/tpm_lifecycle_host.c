@@ -42,6 +42,8 @@ static int device_probe_use_remove(device_t *dev);
 static int device_add_execution_action(device_t *dev,int(*fn)(void*),void(*release)(void*),void *context);
 static int drv_driver_register(driver_t *driver);
 #define drv_log host_log
+#define DRIVER_REGISTER(drv) \
+    uintptr_t DriverEntry(void) { return (uintptr_t)drv_driver_register(&(drv)); }
 /* PRODUCTION */
 #define MODEL_BASE 0x10000000U
 static device_t dev;

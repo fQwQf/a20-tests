@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[3]
 class GoldfishRtcProbe(unittest.TestCase):
     def test_snapshot_window_and_mapping_release(self):
         production = re.sub(r'^#include[^\n]*\n', '',
-                            (ROOT / 'kernel/drvmod/examples/goldfish_rtc.c').read_text(),
+                            (ROOT / 'kernel/drivers/rtc/goldfish_rtc.c').read_text(),
                             flags=re.M)
         prefix = r'''
 #include <assert.h>
@@ -28,13 +28,16 @@ class GoldfishRtcProbe(unittest.TestCase):
 #define A20_DRIVER_DESCRIPTOR(...)
 #define RES_MMIO 1
 #define DEV_CLASS_NONE 0
+#define DEV_CLASS_RTC 1
 typedef struct { uint64_t start, end; } resource_t;
 typedef struct { int present; resource_t resource; } device_t;
 typedef struct { const char *id; } firmware_device_id_t;
+typedef struct { int (*read_time)(device_t *, uint64_t *); } rtc_dev_ops_t;
 typedef struct {
     const char *name; const firmware_device_id_t *firmware_ids; void *bus;
     int read_only_probe; int (*probe)(device_t *), (*remove)(device_t *);
     void (*shutdown)(device_t *); int class_type;
+    const rtc_dev_ops_t *class_ops;
 } driver_t;
 static int platform_bus, maps, unmaps, reads, fail_map, active;
 static unsigned long long logged;
@@ -57,6 +60,8 @@ static void drv_log(const char *format, ...) {
     va_list args; va_start(args, format); logged = va_arg(args, unsigned long long); va_end(args);
 }
 static int drv_driver_register(driver_t *driver) { assert(driver->read_only_probe); return 0; }
+#define DRIVER_REGISTER(drv) \
+    uintptr_t DriverEntry(void) { return (uintptr_t)drv_driver_register(&(drv)); }
 '''
         main = r'''
 int main(void) {

@@ -171,7 +171,7 @@ class AhciPciPolicy(unittest.TestCase):
                         body.index("ahci_wait_link(port)"))
         for device in ("0x0f22U", "0x0f23U"):
             self.assertIn(".device = " + device, self.source)
-        module = (ROOT / "kernel/drvmod/examples/ahci.c").read_text()
+        module = (ROOT / "kernel/drvmod/modules/ahci.c").read_text()
         for device in ("0x0f22", "0x0f23"):
             self.assertIn("A20_DRIVER_MATCH(A20_DRIVER_BUS_PCI, 0x8086, " + device, module)
 

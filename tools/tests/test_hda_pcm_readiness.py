@@ -132,7 +132,7 @@ int main(void){
 
 class HdaPcmReadiness(unittest.TestCase):
     def test_production_nonblocking_capacity_and_cursor(self):
-        source = (ROOT / "kernel/drvmod/examples/hda.c").read_text()
+        source = (ROOT / "kernel/drivers/audio/hda.c").read_text()
         defines = "\n".join(re.findall(r"^#define HDA_.*$", source, re.M))
         bodies = "\n".join(function(source, name) for name in (
             "hda_stream_run", "hda_stream_refresh", "hda_ring_copy",

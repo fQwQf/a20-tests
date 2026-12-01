@@ -67,7 +67,7 @@ static int drv_driver_register(driver_t *driver) {
         sources = []
         for name in ['kernel/include/drivers/dual/virtio_mmio.h',
                      'kernel/include/drivers/dual/virtio_input.h',
-                     'kernel/drvmod/examples/vinput_probe.c']:
+                     'kernel/drvmod/probes/vinput_probe.c']:
             sources.append(re.sub(r'^#include[^\n]*\n', '', (ROOT / name).read_text(), flags=re.M))
         main = r'''
 int main(void) {

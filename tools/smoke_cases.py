@@ -262,7 +262,7 @@ CASES: dict[str, dict] = {
     'smoke-drvmod-riscv64': {
         'gate': {'mem': '1G', 'cpus': '1'},
         'pre': [],
-        'build': {'vars': ['ARCH=riscv64', 'ABI=both', 'BRINGUP=0', 'DRIVER_DEPLOYMENT=generic'], 'target': 'dev-build'},
+        'build': {'vars': ['ARCH=riscv64', 'ABI=both', 'BRINGUP=0', 'DRIVER_DEPLOYMENT=generic', 'DRIVER_PROBES=1'], 'target': 'dev-build'},
         'log': 'build/smoke/drvmod-riscv64.log',
         'stdin': {'kind': 'pipe', 'delay': 8, 'lines': ['drvctl list', 'syscall_smoke', 'poweroff']},
         'timeout': '20s',

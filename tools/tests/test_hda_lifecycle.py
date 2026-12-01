@@ -23,7 +23,7 @@ def function(source, name):
 
 class HdaLifecycleTests(unittest.TestCase):
     def test_failed_stop_retains_binding_and_cancels_active_writer(self):
-        source = (ROOT / 'kernel/drvmod/examples/hda.c').read_text()
+        source = (ROOT / 'kernel/drivers/audio/hda.c').read_text()
         defines = '\n'.join(re.findall(r'^#define HDA_.*$', source, re.M))
         names = ('hda_stream_reg', 'hda_wait32', 'hda_reset', 'hda_stream_reset',
                  'hda_stream_stop', 'hda_stream_prepare', 'hda_stream_run',

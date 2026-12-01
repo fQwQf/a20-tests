@@ -37,6 +37,19 @@ class PcPackagePaths(unittest.TestCase):
                 make.assert_called_once_with(
                     inst, target,
                     ['KERNEL_WERROR=1', f'{variable}={inst.target.boot_media[0]}'], True)
+        for name, expected in (
+            ('surface-laptop-7-shell', 'build/surface-laptop-7/a20os-surface-laptop-7-shell.img'),
+            ('surface-laptop-7-gui', 'build/surface-laptop-7/a20os-surface-laptop-7-gui.img'),
+            ('surface-laptop-7-drivers', 'build/surface-laptop-7/a20os-surface-laptop-7-drivers.img'),
+            ('surface-laptop-7-desktop', 'build/surface-laptop-7/a20os-surface-laptop-7-desktop.img'),
+        ):
+            with self.subTest(surface=name):
+                inst = parse_instance(ROOT / 'instances' / (name + '.toml'))
+                with patch('a20_board.exec_make') as make:
+                    run_package(inst, ['KERNEL_WERROR=1'], True)
+                make.assert_called_once_with(
+                    inst, 'aarch64-uefi-image',
+                    ['KERNEL_WERROR=1', f'AARCH64_UEFI_OUTPUT={expected}'], True)
 
     def test_world_requires_explicit_distro_mount_policy(self):
         inst = parse_instance(ROOT / 'instances/huawei-ct5100.toml')

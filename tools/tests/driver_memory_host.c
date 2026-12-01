@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Included after driver_resource_host.c's allocator/task/hardware fixture. */
-#include "drivers/core/memory.h"
+#include "drivers/dma/memory.h"
 #include "mm/frame.h"
 #include "firmware/acpi.h"
 

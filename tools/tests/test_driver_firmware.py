@@ -36,8 +36,8 @@ class DriverFirmware(unittest.TestCase):
                 "-I" + str(work), "-I" + str(ROOT / "kernel/include"),
                 "-I" + str(ROOT / "kernel"),
                 str(ROOT / "tests/tools/tests/driver_firmware_host.c"),
-                str(ROOT / "kernel/drivers/core/firmware.c"),
-                str(ROOT / "kernel/drivers/core/firmware_vfs.c"),
+                str(ROOT / "kernel/drivers/firmware/firmware.c"),
+                str(ROOT / "kernel/drivers/firmware/firmware_vfs.c"),
                 "-o", str(binary),
             ], check=True)
             subprocess.run([str(binary)], check=True, timeout=10)

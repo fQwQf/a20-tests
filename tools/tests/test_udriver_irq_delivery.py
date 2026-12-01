@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 class UserDriverIRQDelivery(unittest.TestCase):
     def test_pending_interrupt_restart_and_registration_rollback(self):
-        driver = (ROOT / "kernel/drivers/core/udriver.c").read_text()
+        driver = (ROOT / "kernel/drivers/udriver/udriver.c").read_text()
         driver = driver.split("#define UDRIVER_IRQ_MAX", 1)[1].split("void udriver_task_cleanup", 1)[0]
         syscall = (ROOT / "kernel/abi/native/sys_native_device.c").read_text()
         syscall = syscall.split("int64_t sys_a20_device_irq_listen", 1)[1].split("int64_t sys_a20_device_irq_ack", 1)[0]

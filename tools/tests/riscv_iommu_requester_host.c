@@ -1,8 +1,8 @@
 /* Production PCI/core, managed mapper and RISC-V provider; only hardware,
  * frames and scheduler are substituted by the including Python fixture. */
 #include "mm/frame.h"
-#include "drivers/core/dma_mapping.h"
-#include "drivers/core/dma_buffer.h"
+#include "drivers/dma/dma_mapping.h"
+#include "drivers/dma/dma_buffer.h"
 extern int arch_device_dma_ready(void) __attribute__((weak));
 static uint8_t host_pages[96][PAGE_SIZE] __attribute__((aligned(4096)));
 static unsigned host_refs[96], page_attempts, fail_page;
@@ -60,9 +60,9 @@ void dma_sync_for_device(void *p,size_t n) {(void)p;(void)n;}
 #include "drivers/iommu/riscv_iommu.c"
 #undef readl
 #undef writel
-#include "drivers/core/dma_mapping.c"
+#include "drivers/dma/dma_mapping.c"
 #include "tests/tools/tests/vmo_unused_host.c"
-#include "drivers/core/dma_policy.c"
+#include "drivers/dma/dma_policy.c"
 int arch_device_dma_ready(void) {return 1;}
 static uint8_t ddt[4096] __attribute__((aligned(4096)));
 static uint64_t command_queue[512], fault_queue[512];

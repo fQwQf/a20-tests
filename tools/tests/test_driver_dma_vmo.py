@@ -63,8 +63,8 @@ void dma_sync_for_cpu(void *,size_t);
         subprocess.run(['cc','-std=gnu11','-pthread','-O1','-g','-Wall','-Wextra','-Werror',
                         '-fsanitize=address,undefined','-fno-sanitize-recover=all',
                         '-I'+str(work),'-I'+str(ROOT/'kernel/include'),'-I'+str(ROOT/'kernel'),
-                        str(fixture),str(ROOT/'kernel/drivers/core/dma_vmo.c'),
-                        str(ROOT/'kernel/drivers/core/dma_mapping.c'),str(ROOT/'kernel/drivers/core/dma_policy.c'),
+                        str(fixture),str(ROOT/'kernel/drivers/dma/dma_vmo.c'),
+                        str(ROOT/'kernel/drivers/dma/dma_mapping.c'),str(ROOT/'kernel/drivers/dma/dma_policy.c'),
                         str(ROOT/'tests/tools/tests/dma_buffer_unused_host.c'),str(library),'-ldl','-lm','-o',str(cls.binary)],check=True)
 
     def run_cases(self,*names):

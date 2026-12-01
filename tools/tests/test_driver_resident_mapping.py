@@ -13,8 +13,8 @@ from .test_vmo_resident import model as resident_model
 
 EXTRA=r'''
 #include "drivers/core/driver_core.h"
-#include "drivers/core/dma_mapping.h"
-#include "drivers/core/dma_buffer.h"
+#include "drivers/dma/dma_mapping.h"
+#include "drivers/dma/dma_buffer.h"
 _Thread_local unsigned dma_lock_depth;
 static int dma_ready=1;
 static unsigned cpu_syncs,device_syncs,owner_events;
@@ -32,9 +32,9 @@ void driver_dma_buffer_put(struct driver_dma_buffer *b){assert(!b);}
 void *driver_dma_buffer_data(const struct driver_dma_buffer *b){(void)b;assert(0);return NULL;}
 uint64_t driver_dma_buffer_address(const struct driver_dma_buffer *b){(void)b;assert(0);return 0;}
 size_t driver_dma_buffer_size(const struct driver_dma_buffer *b){(void)b;assert(0);return 0;}
-#include "drivers/core/dma_policy.c"
-#include "drivers/core/dma_mapping.c"
-#include "drivers/core/dma_vmo.c"
+#include "drivers/dma/dma_policy.c"
+#include "drivers/dma/dma_mapping.c"
+#include "drivers/dma/dma_vmo.c"
 int arch_device_dma_ready(void){return dma_ready;}
 struct provider {bool managed,uncertain,bad_address;unsigned calls,live,unmaps,releases,detaches,fail_map,fail_unmap;int detach_error;uint64_t addresses[16];pfn_t expected[4];unsigned expected_count;};
 static int provider_map(void *context,uint64_t physical,enum driver_dma_direction dir,uint64_t *address,bool *needs_unmap){

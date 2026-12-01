@@ -35,7 +35,7 @@ def build_fixture(work, policy_text=None, unmap_transform=None, narrow_pa=False,
     flags=(ROOT/'kernel/mm/pte_flags.c').read_text()
     flags='\n'.join(extract_function(flags,n) for n in ['pte_t mm_prot_to_pte_flags(', 'int mm_pte_flags_to_prot(', 'pte_t mm_pte_flags_apply_prot('])
     body=spec+';\n'+flags+'\nextern uintptr_t a20_mmap_physical_rust(void *,uintptr_t,size_t,int,int,uint64_t,uintptr_t);\nextern uintptr_t a20_mmap_physical_owned_rust(void *,uintptr_t,size_t,int,int,uint64_t,uintptr_t,struct mm_mapping_owner *);\n'+bridges
-    driver=extract_function((ROOT/'kernel/drivers/core/udriver.c').read_text(),'int udriver_map_mmio(')
+    driver=extract_function((ROOT/'kernel/drivers/udriver/udriver.c').read_text(),'int udriver_map_mmio(')
     fb=(ROOT/'kernel/drivers/gpu/framebuffer.c').read_text()
     fb_body='\n'.join(extract_function(fb,n) for n in ['static int64_t fb_map_scanout(', 'static int64_t fb_map_physical(', 'static int64_t fbdev_linux_mmap_active('])
     ioctl=extract_function(fb,'static int fb_ioctl_active(')

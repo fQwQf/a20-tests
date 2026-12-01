@@ -478,7 +478,7 @@ class AmdIommuRouteTests(unittest.TestCase):
             '-I' + str(ROOT / 'kernel/include'), '-I' + str(ROOT / 'kernel'),
             str(path), str(ROOT / 'kernel/drivers/iommu/amd_iommu_probe.c'),
             str(ROOT / 'kernel/drivers/iommu/amd_iommu_scope.c'),
-            str(ROOT / 'kernel/drivers/core/dma_policy.c'),
+            str(ROOT / 'kernel/drivers/dma/dma_policy.c'),
             str(ROOT / 'kernel/firmware/acpi/tables.c'),
             str(ROOT / 'kernel/firmware/acpi/ivrs.c'),
             str(ROOT / 'kernel/firmware/acpi/ivrs_policy.c'), '-o', str(cls.binary),

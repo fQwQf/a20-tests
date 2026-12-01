@@ -144,7 +144,7 @@ uint64_t physical(unsigned i) { return i<(unsigned)count ? devices[i].physical :
         self.assertEqual([lib.owned(i) for i in range(3)],[1,1,0])
 
     def test_rv64_boot_override_controls_discovery_claim_and_mapping(self):
-        driver = (ROOT / 'kernel/drivers/core/udriver.c').read_text()
+        driver = (ROOT / 'kernel/drivers/udriver/udriver.c').read_text()
         policy = '\n'.join(extract_function(driver, name) for name in (
             'static int udriver_edu_count(',
             'static int udriver_mmio_kernel_override(',

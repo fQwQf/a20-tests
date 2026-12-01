@@ -16,7 +16,7 @@ else:
     from test_native_bus_lifetime import ROOT, C_FIXTURE
 
 CASES = r'''
-#include "drivers/core/memory.h"
+#include "drivers/dma/memory.h"
 static unsigned memory_reach_calls;
 static int memory_reachable(uint64_t base,uint64_t size) {
  resource_t res={.type=RES_MMIO,.start=base,.end=base+size-1};

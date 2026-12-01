@@ -2,7 +2,7 @@
  * memory backing are host models. Tests exercise whole request workflows. */
 #include "drivers/core/queue.h"
 #include "drivers/core/driver_core.h"
-#include "drivers/core/dma_buffer.h"
+#include "drivers/dma/dma_buffer.h"
 #include "drivers/core/workqueue.h"
 #include "mm/vmo.h"
 static int (*binding_stop)(void *);

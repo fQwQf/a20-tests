@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include "mm/vmo.h"
 #include "drivers/core/driver_core.h"
-#include "drivers/core/dma_mapping.h"
+#include "drivers/dma/dma_mapping.h"
 #include "core/errno.h"
 
 pfa_t pfa;

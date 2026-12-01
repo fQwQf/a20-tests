@@ -24,7 +24,7 @@ else:
 CASES = r'''
 #include "drivers/iommu/amd_iommu_owner.c"
 #include "drivers/iommu/amd_iommu.c"
-#include "drivers/core/memory.h"
+#include "drivers/dma/memory.h"
 static uint8_t xsdt[44], ivrs[512];
 static size_t ivrs_length;
 static int table_views, mmio_maps, mmio_unmaps, mmio_attempts, mmio_fail;

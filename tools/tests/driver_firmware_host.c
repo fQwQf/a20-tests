@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "drivers/core/firmware.h"
+#include "drivers/firmware/firmware.h"
 #include "core/errno.h"
 #include "core/fcntl.h"
 #include "fs/vfs.h"

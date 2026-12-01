@@ -26,8 +26,8 @@ class DriverBufferMapping(unittest.TestCase):
         (work / 'mm/vmo.h').write_text((ROOT / 'tests/tools/tests/vmo_api_only_host.h').read_text())
         # Keep the weak readiness definition after both production users.
         marker = 'int arch_device_dma_ready(void) {return dma_ready;}'
-        source = source.replace(marker, '#include "drivers/core/dma_policy.c"\n'
-                                '#include "drivers/core/dma_mapping.c"\n'
+        source = source.replace(marker, '#include "drivers/dma/dma_policy.c"\n'
+                                '#include "drivers/dma/dma_mapping.c"\n'
                                 '#include "tests/tools/tests/vmo_unused_host.c"\n'+marker)
         model = (ROOT / 'tests/tools/tests/driver_buffer_mapping_host.c').read_text()
         source = source.replace('int main(int argc,char **argv) {', model+'\nint main(int argc,char **argv) {')

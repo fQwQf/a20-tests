@@ -200,7 +200,7 @@ def main():
             "kernel/include/core/shared_device_call.h", "kernel/arch/x86_64/platform/shared_console.c",
             "kernel/arch/x86_64/include/console.h", "kernel/arch/x86_64/include/cpu.h",
             "kernel/core/shared_mmio.c", "kernel/include/core/shared_mmio.h",
-            "kernel/drivers/core/driver_hwapi.h", "kernel/drivers/bus/pci_bus.c",
+            "kernel/include/drivers/core/driver_hwapi.h", "kernel/drivers/bus/pci_bus.c",
             "tools/mk/driver-modules.mk", "kernel/drvmod/framework.c", "user/Makefile",
             "kernel/fs/mount_setup.c", "kernel/include/fs/mount_setup.h", "tools/packaging/mkrootfs.py",
             "kernel/fs/diskfs/ext4.c", "kernel/fs/diskfs/ext4_csum.c",

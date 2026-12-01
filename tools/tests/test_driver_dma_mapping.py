@@ -65,8 +65,8 @@ static inline void mutex_unlock(mutex_t *m) { assert(!pthread_mutex_unlock(m)); 
                 str(ROOT / "tests/tools/tests" / harness),
                 str(ROOT / "tests/tools/tests/dma_buffer_unused_host.c"),
                 str(ROOT / "tests/tools/tests/vmo_unused_host.c"),
-                str(ROOT / "kernel/drivers/core/dma_mapping.c"), "-o", str(binary),
-                str(ROOT / "kernel/drivers/core/dma_policy.c"),
+                str(ROOT / "kernel/drivers/dma/dma_mapping.c"), "-o", str(binary),
+                str(ROOT / "kernel/drivers/dma/dma_policy.c"),
             ], check=True)
             subprocess.run([str(binary)], check=True, timeout=10)
 

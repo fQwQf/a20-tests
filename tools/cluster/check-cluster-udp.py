@@ -306,7 +306,8 @@ def main():
     commands = {}
     for profile in set(profiles):
         make = ["make", "--no-print-directory", "ARCH=riscv64", "BRINGUP=1",
-                "RAMFS_USER=1", "DRIVER_DEPLOYMENT=embedded", f"CLUSTER_PROFILE={profile}"]
+                "RAMFS_USER=1", "DRIVER_DEPLOYMENT=embedded",
+                "CLUSTER_SELFTEST=1", f"CLUSTER_PROFILE={profile}"]
         if not args.skip_build:
             with (log_dir / f"udp-build-{profile}.log").open("w") as log:
                 subprocess.run(make + ["-j8", "kernel-only"], cwd=root,

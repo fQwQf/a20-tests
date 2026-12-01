@@ -92,7 +92,7 @@ smoke-uefi-x86_64-impl: $(VBOX_X86_64_EFI)
 # drive).  Builds the packaged disk first; the script owns the QEMU run.
 .PHONY: smoke-laptop-shell
 smoke-laptop-shell:
-	tools/a20 package x86_64-laptop-shell -- -j$(shell nproc)
+	tools/a20 package x86_64-laptop-shell -- -j$(shell nproc) KERNEL_SELFTESTS=1
 	$(PYTHON) tests/tools/qemu/check_laptop_uefi.py \
 		--image build/x86_64-pc/a20os-laptop-shell.img
 

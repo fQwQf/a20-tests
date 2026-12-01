@@ -22,7 +22,7 @@ def main():
     directory = root / "build/cluster"
     directory.mkdir(parents=True, exist_ok=True)
     make = ["make", "--no-print-directory", "ARCH=riscv64", "BRINGUP=1",
-            "RAMFS_USER=1"]
+            "RAMFS_USER=1", "CLUSTER_SELFTEST=1"]
     if not args.skip_build:
         with (directory / "loopback-build.log").open("w") as log:
             subprocess.run(make + ["-j8", "kernel-only"], cwd=root, stdout=log,

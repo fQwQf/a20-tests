@@ -64,7 +64,7 @@ def main():
         build_log = ROOT / "build/smoke" / ("hyp-" + args.arch + "-build.log")
         build_log.parent.mkdir(parents=True, exist_ok=True)
         with build_log.open("w") as output:
-            result = subprocess.run(["make", "-C", str(ROOT), f"ARCH={args.arch}", "BRINGUP=1", f"NR_CPUS={args.cpus}", "kernel-only",
+            result = subprocess.run(["make", "-C", str(ROOT), f"ARCH={args.arch}", "BRINGUP=1", "HYP_TEST=1", f"NR_CPUS={args.cpus}", "kernel-only",
                                      f"-j{max(1, args.jobs)}"] + (["UART_CMDLINE=y"] if args.arch == "loongarch64" else []), cwd=ROOT, stdout=output, stderr=subprocess.STDOUT)
         build_text = build_log.read_text(errors="replace")
         paths = re.findall(r"Kernel-only build complete: (\S+)", build_text)

@@ -38,7 +38,7 @@ class DriverQuiesce(unittest.TestCase):
                 str(ROOT / "kernel/drivers/core/driver_core.c"),
                 str(ROOT / "kernel/drivers/core/driver_class.c"), str(ROOT / "kernel/drivers/core/driver_protocol.c"), "-o", str(binary),
                 str(ROOT / "kernel/firmware/node.c"),
-                str(ROOT / "kernel/drivers/core/driver_registry_test.c"),
+                str(ROOT / "kernel/drivers/tests/driver_registry_test.c"),
             ], check=True)
             subprocess.run([str(binary)], check=True, timeout=10,
                            env={**os.environ, "ASAN_OPTIONS": "detect_leaks=0"})

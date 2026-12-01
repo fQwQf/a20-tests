@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "drivers/core/driver_core.h"
-#include "drivers/core/driver_registry_test.h"
+#include "drivers/tests/driver_registry_test.h"
 #include "core/errno.h"
 
 unsigned host_cpu;

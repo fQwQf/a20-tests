@@ -46,7 +46,7 @@ void proc_yield(void);
                 "-I" + str(work), "-I" + str(ROOT / "kernel/include"),
                 "-I" + str(ROOT / "kernel"),
                 str(ROOT / "tests/tools/tests/riscv_iommu_watch_host.c"),
-                str(ROOT / "kernel/drivers/core/riscv_iommu_watch.c"),
+                str(ROOT / "kernel/drivers/iommu/riscv_iommu_watch.c"),
                 str(ROOT / "kernel/drivers/core/workqueue.c"), "-o", str(binary),
             ], check=True)
             subprocess.run([str(binary)], check=True, timeout=20)

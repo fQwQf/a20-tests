@@ -57,7 +57,7 @@ void dma_sync_for_device(void *p,size_t n) {(void)p;(void)n;}
 #define readl host_readl
 #define writel host_writel
 /* PRODUCTION_BUFFER */
-#include "drivers/core/riscv_iommu.c"
+#include "drivers/iommu/riscv_iommu.c"
 #undef readl
 #undef writel
 #include "drivers/core/dma_mapping.c"

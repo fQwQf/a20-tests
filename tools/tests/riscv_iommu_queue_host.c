@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include "drivers/core/riscv_iommu.c"
+#include "drivers/iommu/riscv_iommu.c"
 
 /* Registration keeps the probe linked under ASan. It must never run here. */
 pfa_t pfa;
@@ -187,6 +187,7 @@ static void scatter_mapping(void)
     g_iommu_ddt = (uint8_t *)contexts;
     g_iommu_dc_stride = 32;
     g_iommu_ready = 1;
+    assert(!iommu_register_provider(&riscv_iommu_pci_ops));
 
     const struct iommu_ops *provider = iommu_pci_provider(0, 8);
     assert(provider == &riscv_iommu_pci_ops && !iommu_pci_provider(1, 8));

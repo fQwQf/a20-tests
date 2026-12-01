@@ -4,7 +4,7 @@
 #undef kcalloc
 #undef main
 #include "drivers/core/driver_core.h"
-#include "drivers/core/riscv_iommu_internal.h"
+#include "drivers/iommu/riscv_iommu_internal.h"
 
 static int fail_after = -1;
 void *kcalloc(size_t n, size_t size)

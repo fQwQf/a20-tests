@@ -47,7 +47,7 @@ static void checked_release(amd_iommu_route_t *route) {
 '''
 
 CASES = r'''
-#include "drivers/core/amd_iommu_owner.c"
+#include "drivers/iommu/amd_iommu_owner.c"
 static uint8_t route_xsdt[44], route_ivrs[512];
 static size_t route_length;
 static int route_tables, route_maps, route_unmaps;
@@ -476,8 +476,8 @@ class AmdIommuRouteTests(unittest.TestCase):
             '-DCONFIG_DRIVER_LIFECYCLE_TEST',
             '-I' + str(ROOT / 'kernel/arch/x86_64/include'),
             '-I' + str(ROOT / 'kernel/include'), '-I' + str(ROOT / 'kernel'),
-            str(path), str(ROOT / 'kernel/drivers/core/amd_iommu_probe.c'),
-            str(ROOT / 'kernel/drivers/core/amd_iommu_scope.c'),
+            str(path), str(ROOT / 'kernel/drivers/iommu/amd_iommu_probe.c'),
+            str(ROOT / 'kernel/drivers/iommu/amd_iommu_scope.c'),
             str(ROOT / 'kernel/drivers/core/dma_policy.c'),
             str(ROOT / 'kernel/firmware/acpi/tables.c'),
             str(ROOT / 'kernel/firmware/acpi/ivrs.c'),

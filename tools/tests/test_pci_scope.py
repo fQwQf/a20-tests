@@ -38,7 +38,7 @@ void arch_pci_config_write32(int bus,int slot,int fn,uint32_t reg,uint32_t value
 '''
 
 CASES = r'''
-#include "drivers/core/amd_iommu.h"
+#include "drivers/iommu/amd_iommu.h"
 static struct scope_function *scope_add(unsigned bus,unsigned slot,unsigned fn,int bridge) {
  struct scope_function *p=&scope_hw[bus][slot][fn];p->present=1;
  p->config[0]=0x56781234;p->config[2]=bridge?0x06040000:0x03000000;
@@ -185,7 +185,7 @@ class PciScopeTests(unittest.TestCase):
             "-D" + macro, "-DCONFIG_NR_CPUS=1", "-DCONFIG_DRIVER_LIFECYCLE_TEST",
             "-I" + str(ROOT / "kernel/arch" / arch / "include"),
             "-I" + str(ROOT / "kernel/include"), "-I" + str(ROOT / "kernel"),
-            str(path), str(ROOT / "kernel/drivers/core/amd_iommu_scope.c"),
+            str(path), str(ROOT / "kernel/drivers/iommu/amd_iommu_scope.c"),
             "-o", str(cls.binary),
         ], check=True)
 

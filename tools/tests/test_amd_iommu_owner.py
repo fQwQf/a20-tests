@@ -22,8 +22,8 @@ else:
 
 
 CASES = r'''
-#include "drivers/core/amd_iommu_owner.c"
-#include "drivers/core/amd_iommu.c"
+#include "drivers/iommu/amd_iommu_owner.c"
+#include "drivers/iommu/amd_iommu.c"
 #include "drivers/core/memory.h"
 static uint8_t xsdt[44], ivrs[512];
 static size_t ivrs_length;
@@ -222,8 +222,8 @@ class AmdIommuOwnerTests(unittest.TestCase):
             '-DCONFIG_DRIVER_LIFECYCLE_TEST',
             '-I' + str(ROOT / 'kernel/arch/x86_64/include'),
             '-I' + str(ROOT / 'kernel/include'), '-I' + str(ROOT / 'kernel'),
-            str(path), str(ROOT / 'kernel/drivers/core/amd_iommu_probe.c'),
-            str(ROOT / 'kernel/drivers/core/amd_iommu_scope.c'),
+            str(path), str(ROOT / 'kernel/drivers/iommu/amd_iommu_probe.c'),
+            str(ROOT / 'kernel/drivers/iommu/amd_iommu_scope.c'),
             str(ROOT / 'kernel/firmware/acpi/tables.c'),
             str(ROOT / 'kernel/firmware/acpi/ivrs.c'),
             str(ROOT / 'kernel/firmware/acpi/ivrs_policy.c'),

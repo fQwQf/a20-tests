@@ -21,7 +21,7 @@ class AmdIommuProbe(unittest.TestCase):
                 "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
                 "-I" + str(ROOT / "kernel/include"),
                 str(ROOT / "tests/tools/tests/amd_iommu_probe_host.c"),
-                str(ROOT / "kernel/drivers/core/amd_iommu_probe.c"),
+                str(ROOT / "kernel/drivers/iommu/amd_iommu_probe.c"),
                 "-o", str(binary),
             ], check=True)
             subprocess.run([str(binary)], check=True, timeout=10)

@@ -22,7 +22,7 @@ sha256sum "$repo/kernel/fs/eventpoll_state.rs" \
     "$repo/kernel/ipc/signalfd.c" \
     "$repo/kernel/fs/eventpoll.c" "$repo/kernel/include/fs/eventpoll.h" \
     "$repo/kernel/fs/readiness.c" "$repo/kernel/include/fs/readiness.h" \
-    "$repo/tools/host-tests/test-eventpoll-filter-host.c" \
+    "$repo/tests/tools/host-tests/test-eventpoll-filter-host.c" \
     "$repo/user/cmds/stress/poll_edge.c" \
     "$repo/user/cmds/stress/syscall_ext.c" >"$evidence/source.sha256"
 sha256sum "$0" >"$evidence/harness.sha256"
@@ -83,7 +83,7 @@ if [ "$status" -eq 0 ]; then
         gcc -std=gnu11 -fno-builtin -ffunction-sections -fdata-sections \
             -D__KERNEL__ -I"$repo/kernel/include" \
             -I"$repo/kernel/arch/riscv64/include" \
-            "$repo/tools/host-tests/test-eventpoll-filter-host.c" "$rust_object" \
+            "$repo/tests/tools/host-tests/test-eventpoll-filter-host.c" "$rust_object" \
             -Wl,--gc-sections -o "$BUILD_DIR/eventpoll-filter-host" \
             >"$evidence/eventpoll-filter-host.compile.log" 2>&1
         status=$?

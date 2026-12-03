@@ -46,7 +46,7 @@ for impl in c rust; do
   fi
   "$cc_bin" "${cflags[@]}" -c "$repo_root/kernel/abi/native/handle_table.c" \
     -o "$build_root/c/handle_table-$impl.o"
-  "$cc_bin" "${common_flags[@]}" -c "$repo_root/tools/host-tests/test_handle_slot_host.c" \
+  "$cc_bin" "${common_flags[@]}" -c "$repo_root/tests/tools/host-tests/test_handle_slot_host.c" \
     -o "$build_root/c/host-test.o"
   link_inputs=("$build_root/c/host-test.o" "$build_root/c/handle_table-$impl.o" "$build_root/rust/signal_core.o")
   if [[ "$impl" == rust ]]; then

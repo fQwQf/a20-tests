@@ -37,6 +37,9 @@ void *kmalloc(size_t size) {
         memset(memory, 0xa5, size);
     return memory;
 }
+
+/* The production arena uses the non-sleeping slab entry point. */
+void *kmalloc_atomic(size_t size) { return kmalloc(size); }
 void kfree(void *ptr) {
     free(ptr);
 }

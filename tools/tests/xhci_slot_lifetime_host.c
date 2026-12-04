@@ -23,6 +23,7 @@ typedef struct {
 static unsigned calls,owned,releases,which,delays;
 static usb_slot_t *active_token;
 static void kerr(const char *message,...) {(void)message;}
+#define klog_event(level, facility, ...) kerr(__VA_ARGS__)
 static int xhci_xfer_acquire(xhci_controller_t *x,unsigned ms) {
  (void)x;assert(ms==500&&!owned);if(which==4)return -EBUSY;owned=1;return 0;
 }

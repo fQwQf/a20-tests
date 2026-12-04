@@ -304,6 +304,9 @@ bus_type_t platform_bus;
 int klog_level=10;
 void klog_write(const char*fmt,...) {(void)fmt;}
 int klog_write_ex(int level,const char*fmt,...) {(void)level;(void)fmt;return 0;}
+int klog_event_write(int level,const char*facility,const char*fmt,...) {
+ (void)level;(void)facility;(void)fmt;return 0;
+}
 void *kmalloc(size_t n) {if(failure==1)return NULL;allocated++;return malloc(n);}
 void kfree(void *data) {
  sdhci_device_t *p=data;assert(p&&p->hardware_stopped&&p->host.closing&&!locked);freed++;free(p);

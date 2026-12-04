@@ -68,6 +68,7 @@ static void *kcalloc_atomic(size_t n, size_t size) {
 }
 static void kfree(void *ptr) { free(ptr); }
 static void kerr(const char *fmt, ...) { (void)fmt; }
+#define klog_event(level, facility, ...) kerr(__VA_ARGS__)
 static void panic(const char *message) { fprintf(stderr, "%s\\n", message); __builtin_trap(); }
 '''
 

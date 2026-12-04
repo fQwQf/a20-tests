@@ -17,6 +17,7 @@
 #define wmb() ((void)0)
 static void host_log(const char *fmt, ...) { (void)fmt; }
 #define kinfo host_log
+#define klog_event(level, facility, ...) host_log(__VA_ARGS__)
 typedef struct { int held; } spinlock_t;
 static void spin_init(spinlock_t *l) { l->held = 0; }
 static uint64_t spin_lock_irqsave(spinlock_t *l) { assert(!l->held); l->held = 1; return 0; }

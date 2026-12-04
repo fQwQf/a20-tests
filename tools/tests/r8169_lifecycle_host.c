@@ -14,6 +14,7 @@ static pfn_t phys_to_pfn(uint64_t p) { return p >> 12; }
 static void *pfn_to_virt(pfn_t p) { return (void *)(p << 12); }
 static void host_log(const char *format, ...) { (void)format; }
 #define kinfo host_log
+#define klog_event(level, facility, ...) host_log(__VA_ARGS__)
 #define kerr host_log
 typedef struct { int held; } spinlock_t;
 static void spin_init(spinlock_t *s) { s->held = 0; }

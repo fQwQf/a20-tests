@@ -26,6 +26,10 @@ PRE = r'''
 #define USB_REQ_SET_IDLE 10
 #define kinfo(...) ((void)printf(__VA_ARGS__))
 #define kwarn(...) ((void)0)
+#define KLOG_WARN 2
+#define KLOG_INFO 1
+#define klog_event(level, facility, ...) \
+    ((level) == KLOG_WARN ? (void)0 : (void)printf(__VA_ARGS__))
 typedef struct {unsigned vendor,product;} usb_device_t;
 typedef struct {usb_device_t *dev;unsigned interface_number;} usb_interface_t;
 typedef struct {usb_interface_t *iface;int kind,ite_keyboard;} usb_hid_dev_t;

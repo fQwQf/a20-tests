@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #define kinfo(...) ((void)0)
+#define klog_event(...) ((void)0)
 #define a20_perf_count(...) ((void)0)
 #define IRQF_SHARED 1
 #define DMA_MASK_32BIT UINT32_MAX

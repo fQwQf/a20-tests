@@ -61,6 +61,7 @@ typedef struct {
 static int pci_bus;
 static void host_log(const char *format, ...) { (void)format; }
 #define kinfo host_log
+#define klog_event(level, facility, ...) host_log(__VA_ARGS__)
 #define kerr host_log
 /* TRANSPORT */
 /* EVENTS */

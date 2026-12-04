@@ -1,5 +1,6 @@
 #include <assert.h>
 #include <errno.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -10,7 +11,13 @@
 #define MS_TO_TICKS(n) (n)
 #define IRQF_SHARED 1
 #define IRQF_ONESHOT 2
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define KLOG_INFO 1
 #define kinfo(...) ((void)0)
+static void klog_event(int level, const char *facility, const char *fmt, ...) {
+    assert(level == KLOG_INFO && !strcmp(facility, "NVME"));
+    (void)fmt;
+}
 typedef struct {
     int unused;
 } wait_queue_t;
@@ -51,6 +58,25 @@ typedef struct {
     int (*stop)(void *);
     void *context;
 } device_t;
+
+#define DRIVER_PROTOCOL_BLOCK_ZONES 0x4132300000010005ULL
+struct driver_protocol_descriptor {
+    struct {
+        uint64_t id;
+        uint32_t version;
+        uint32_t ops_size;
+        uint64_t capabilities;
+    } info;
+    const void *ops;
+};
+static const unsigned nvme_zone_ops;
+static int device_add_protocol(device_t *dev, const struct driver_protocol_descriptor *desc) {
+    /* The modeled controller exposes a conventional namespace only. */
+    (void)dev;
+    (void)desc;
+    abort();
+}
+
 static struct hardware *owner(const volatile void *p) {
     for (unsigned i = 0; i < 2; i++)
         if ((uintptr_t)p >= (uintptr_t)hardware[i].regs &&

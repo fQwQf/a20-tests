@@ -18,6 +18,7 @@
 #define wmb() ((void)0)
 static void host_log(const char *f,...){(void)f;}
 #define kinfo host_log
+#define klog_event(level, facility, ...) host_log(__VA_ARGS__)
 #define kerr host_log
 typedef struct {int held;} mutex_t;
 static void mutex_init(mutex_t *m){m->held=0;}

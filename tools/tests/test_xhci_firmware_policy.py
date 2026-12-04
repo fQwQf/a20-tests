@@ -119,6 +119,7 @@ PORT_MODEL = r'''
 #include <stdint.h>
 #define XHCI_WAIT_LOOPS 4U
 #define kinfo(...) ((void)0)
+#define klog_event(...) ((void)0)
 typedef struct {
     uintptr_t op;
     unsigned fatal, max_ports, port_power_control;

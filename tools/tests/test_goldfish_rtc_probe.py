@@ -59,6 +59,7 @@ static void drv_log(const char *format, ...) {
     assert(!active && strstr(format, "epoch_ns=%llu"));
     va_list args; va_start(args, format); logged = va_arg(args, unsigned long long); va_end(args);
 }
+#define klog_event(level, facility, ...) drv_log(__VA_ARGS__)
 static int drv_driver_register(driver_t *driver) { assert(driver->read_only_probe); return 0; }
 #define DRIVER_REGISTER(drv) \
     uintptr_t DriverEntry(void) { return (uintptr_t)drv_driver_register(&(drv)); }

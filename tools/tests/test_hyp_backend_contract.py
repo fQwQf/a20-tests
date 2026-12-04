@@ -36,6 +36,7 @@ static inline void spin_init(spinlock_t *lock) { lock->state = 0; }
     "core/klog.h": """#pragma once
 void test_log(const char *fmt, ...);
 #define kerr(...) test_log(__VA_ARGS__)
+#define klog_event(level, facility, ...) test_log(__VA_ARGS__)
 """,
 }
 

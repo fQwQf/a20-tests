@@ -31,6 +31,9 @@ int fixture_routed_irq=-1, fixture_route_calls;
 int klog_level=10;
 void klog_write(const char *fmt, ...) {(void)fmt;}
 int klog_write_ex(int level,const char *fmt, ...) {(void)level;(void)fmt;return 0;}
+int klog_event_write(int level,const char *facility,const char *fmt, ...) {
+ (void)level;(void)facility;(void)fmt;return 0;
+}
 static pci_virtio_transport_t transport_storage;
 static unsigned mapped_bars;
 void *kmalloc(size_t size) {assert(size==sizeof(transport_storage));return &transport_storage;}

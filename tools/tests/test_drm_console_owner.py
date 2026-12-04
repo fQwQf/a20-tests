@@ -32,6 +32,7 @@ static void mutex_lock(mutex_t *m){assert(!pthread_mutex_lock(m));}
 static void mutex_unlock(mutex_t *m){assert(!pthread_mutex_unlock(m));}
 static void fbcon_resume(void){resumed++;}
 #define kinfo(...) ((void)0)
+#define klog_event(...) ((void)0)
 static int drm_present_buffer_at_locked(drm_call_t *call,drm_gem_t *b,uint32_t x,uint32_t y){
  drm_context_t *ctx=call->context; (void)b;(void)x;(void)y;
  if(blocking){atomic_store(&entered,1);while(!atomic_load(&allow_present))sched_yield();}

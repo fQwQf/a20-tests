@@ -44,7 +44,7 @@ static const char *klog_disk_storage(void) { return storage; }
 static const char *klog_disk_health(void) { return health; }
 static const char *klog_disk_dir(void) { return "/var/log/a20"; }
 static int klog_level = 1;
-int klog_write_ex(int level, const char *format, ...);
+static void klog_emit_text(int level, const char *message, size_t len);
 /* FORMATTER */
 static void push(int level, const char *facility, const char *message) {
     uint64_t flags = spin_lock_irqsave(&klog_lock);
@@ -54,13 +54,10 @@ static void push(int level, const char *facility, const char *message) {
              KLOG_REC_FAC_MAX, "%s", facility);
     spin_unlock_irqrestore(&klog_lock, flags);
 }
-int klog_write_ex(int level, const char *format, ...) {
-    char message[1024]; va_list args;
-    va_start(args, format); int n = vsnprintf(message, sizeof(message), format, args); va_end(args);
+static void klog_emit_text(int level, const char *message, size_t len) {
     uint64_t flags = spin_lock_irqsave(&klog_lock);
-    klog_append_record(level, message, strlen(message));
+    klog_append_record(level, message, len);
     spin_unlock_irqrestore(&klog_lock, flags);
-    return n;
 }
 int main(void) {
     char buffer[KLOG_BOOT_REPORT_SIZE];
@@ -119,5 +116,13 @@ int main(void) {
     const klog_record_t *last = &klog_recs[(klog_rec_tail + klog_rec_count - 1) % KLOG_REC_COUNT];
     assert(last->level == KLOG_WARN && !strncmp(last->facility, "NEW-SUBSYSTEM-LONG", 15));
     assert(strstr(last->msg, "value=42"));
+    assert(klog_event_write(KLOG_ERR, NULL, "raw failure %d\n", 3) == 14);
+    last = &klog_recs[(klog_rec_tail + klog_rec_count - 1) % KLOG_REC_COUNT];
+    assert(last->level == KLOG_ERR && !strcmp(last->facility, "kernel"));
+    assert(!strcmp(last->msg, "raw failure 3\n"));
+    char oversized[1400];
+    memset(oversized, 'x', sizeof(oversized) - 1);
+    oversized[sizeof(oversized) - 1] = 0;
+    assert(klog_event_write(KLOG_WARN, "LONG", "%s", oversized) == 1023);
     assert(!held); return 0;
 }

@@ -44,7 +44,8 @@ class BootReport(unittest.TestCase):
         records = section('kernel/core/klog.c', 'static void klog_parse_facility', '#endif /* CONFIG_KLOG_ENABLED */')
         select = section('kernel/core/klog.c', 'void klog_snapshot_select', '\n#endif')
         errors = section('kernel/core/klog.c', 'int klog_has_errors', '#if CONFIG_BOOT_REPORT')
-        event = section('kernel/core/klog.c', 'int klog_event_write', 'int klog_has_errors')
+        event = section('kernel/core/klog.c', 'static int klog_vwrite', 'void klog_write(')
+        event += section('kernel/core/klog.c', 'int klog_event_write', 'int klog_has_errors')
         fixture = (ROOT / 'tests/tools/tests/boot_report_host.c').read_text()
         source = fixture.replace('/* RECORD */', record + declarations)
         source = source.replace('/* FORMATTER */', writer + records + errors + select + renderer + event)
@@ -139,7 +140,7 @@ static uint64_t g_bytes, limit = 1000;
 static int write_result = -999;
 static uint64_t klog_max_bytes(void) { return limit; }
 static int vfs_lseek_vfile(void *vf, int off, int whence) { (void)vf; (void)off; (void)whence; return 0; }
-static int vfs_write_file(void *vf, const void *data, size_t n) { (void)vf; (void)data; return write_result == -999 ? (int)n : write_result; }
+static int vfs_kernel_write_file(void *vf, const void *data, size_t n) { (void)vf; (void)data; return write_result == -999 ? (int)n : write_result; }
 ''' + health + flush + '''
 int main(void) {
     assert(!strcmp(klog_disk_storage(), "ram") && !strcmp(klog_disk_health(), "ready"));

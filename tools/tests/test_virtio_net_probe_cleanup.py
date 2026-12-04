@@ -21,6 +21,7 @@ MODEL = r'''
 #define CONFIG_NET_ROUTER 0
 #define SPINLOCK_INIT 0
 #define kinfo(...) ((void)0)
+#define klog_event(...) ((void)0)
 #define printf(...) ((void)0)
 #define IRQF_SHARED 1
 #define RES_MMIO 1

@@ -23,6 +23,7 @@ PRELUDE=r'''
 #define USB_RECIP_INTERFACE 1
 #define DEV_CLASS_INPUT 1
 #define kinfo(...) ((void)0)
+#define klog_event(...) ((void)0)
 #define kwarn(...) ((void)0)
 struct input_event {uint64_t sec,usec;uint16_t type,code;int32_t value;};
 typedef int mutex_t;

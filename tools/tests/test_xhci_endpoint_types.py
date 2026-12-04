@@ -83,6 +83,7 @@ static void spin_unlock_irqrestore(spinlock_t*l,uint64_t f){(void)f;assert(l->he
 #define XHCI_XFER_HOLD_BUDGET_MS 500U
 #define XHCI_BULK_HOLD_BUDGET_MS 5000U
 #define kwarn(...) ((void)0)
+#define klog_event(...) ((void)0)
 static int xhci_xfer_acquire(xhci_controller_t*x,unsigned budget){(void)x;assert(budget==XHCI_XFER_HOLD_BUDGET_MS||budget==XHCI_BULK_HOLD_BUDGET_MS);assert(!xfer_busy);xfer_busy=1;return 0;}
 static void xhci_xfer_release(xhci_controller_t*x){(void)x;assert(xfer_busy);xfer_busy=0;}
 static void arch_dma_sync_for_device(void*p,size_t n){(void)p;(void)n;}

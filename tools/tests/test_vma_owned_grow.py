@@ -72,6 +72,7 @@ static void *kcalloc_atomic(size_t n, size_t size) {
 }
 static void kfree(void *p) { free(p); }
 static void kerr(const char *fmt, ...) { (void)fmt; }
+#define klog_event(level, facility, ...) kerr(__VA_ARGS__)
 static void panic(const char *message) {
     fprintf(stderr, "%s\n", message); abort();
 }
@@ -414,6 +415,7 @@ static void a20_perf_add(int counter, uint64_t n) { (void)counter; steps_value +
 static mm_seg_t *mm_seg_get(mm_seg_t *v) { if (v) v->refs++; return v; }
 static void vma_put(mm_struct_t *mm, mm_seg_t *v) { (void)mm; assert(v && v->refs); v->refs--; }
 static void kerr(const char *fmt, ...) { (void)fmt; }
+#define klog_event(level, facility, ...) kerr(__VA_ARGS__)
 static void panic(const char *message) { fprintf(stderr, "%s\n", message); abort(); }
 '''
 OLD_MAIN = r'''

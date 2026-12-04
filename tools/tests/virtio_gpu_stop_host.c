@@ -13,6 +13,7 @@
 #define mb() __sync_synchronize()
 #define wmb() __sync_synchronize()
 #define kinfo(...) ((void)0)
+#define klog_event(...) ((void)0)
 #define MS_TO_TICKS(ms) ((uint64_t)(ms)*hz/1000)
 #define va_to_pa(p) ((uint64_t)(uintptr_t)(p))
 typedef pthread_mutex_t mutex_t;

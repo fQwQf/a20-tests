@@ -28,6 +28,7 @@ typedef struct {
 } driver_t;
 static int platform_bus;
 static void drv_log(const char *, ...);
+#define klog_event(level, facility, ...) drv_log(__VA_ARGS__)
 static int drv_driver_register(void *driver) { assert(driver); return 0; }
 static void *drv_alloc(size_t);
 static void drv_free(void *);

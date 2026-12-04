@@ -39,6 +39,12 @@ int klog_write_ex(int level, const char *format, ...) {
     (void)format;
     return 0;
 }
+int klog_event_write(int level, const char *facility, const char *format, ...) {
+    (void)level;
+    (void)facility;
+    (void)format;
+    return 0;
+}
 
 #define printf a20_test_kernel_printf
 #include "../../../kernel/cluster/uart.c"

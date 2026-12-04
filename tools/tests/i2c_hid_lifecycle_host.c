@@ -16,10 +16,12 @@
 #define SYNA_CE78_PRODUCT_ID 0xce78U
 #define SYNA_CE78_TOUCH_REPORT 3U
 #define KLOG_INFO 0
+#define KLOG_ERR 3
 static void host_log(const char *f,...){(void)f;}
 #define kinfo host_log
 #define kerr host_log
 #define kwarn host_log
+#define klog_event(level, facility, ...) host_log(__VA_ARGS__)
 #define klog_record_only(level,...) host_log(__VA_ARGS__)
 typedef struct {int held;} spinlock_t;
 typedef struct {int held;} mutex_t;

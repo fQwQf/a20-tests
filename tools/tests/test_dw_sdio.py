@@ -50,7 +50,7 @@ static inline void wait_queue_collect_all(wait_queue_t *q,int k,int r,proc_wake_
 static inline void proc_wake_q_flush(proc_wake_q_t *q) {(void)q;}
 ''',
     'proc/proc.h': '#pragma once\nvoid *proc_current(void);\n',
-    'core/klog.h': '#pragma once\n#define kinfo(...) ((void)0)\n',
+    'core/klog.h': '#pragma once\n#define klog_event(...) ((void)0)\n#define kinfo(...) ((void)0)\n',
     'core/timer.h': '#pragma once\n#include "core/types.h"\nuint64_t timer_get_ticks(void);\nuint64_t clock_ticks_per_sec(void);\n',
     'drivers/core/driver_hwapi.h': '''#pragma once
 #include "core/types.h"

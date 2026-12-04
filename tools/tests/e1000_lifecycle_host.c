@@ -7,6 +7,7 @@
 #include <string.h>
 static void host_log(const char *format, ...) { (void)format; }
 #define kinfo host_log
+#define klog_event(level, facility, ...) host_log(__VA_ARGS__)
 #define a20_perf_count(...) ((void)0)
 #define a20_perf_add(...) ((void)0)
 #define DMA_MASK_64BIT UINT64_MAX

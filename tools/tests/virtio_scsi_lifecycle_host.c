@@ -7,6 +7,7 @@
 #define ALIGNED(n) __attribute__((aligned(n)))
 #define kinfo(...) ((void)0)
 #define kerr(...) ((void)0)
+#define klog_event(...) ((void)0)
 #define A20_BLK_IRQ_POLL 0
 #define A20_BLK_IRQ_INTX 1
 #define A20_BLK_IRQ_MSIX 2

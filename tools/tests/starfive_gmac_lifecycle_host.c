@@ -61,6 +61,7 @@ typedef struct {
 static int platform_bus;
 static void host_log(const char *format, ...) { (void)format; }
 #define kinfo host_log
+#define klog_event(level, facility, ...) host_log(__VA_ARGS__)
 static uint32_t readl(const volatile void *p);
 static void writel(uint32_t v, volatile void *p);
 static uint64_t timer_get_ticks(void);

@@ -13,6 +13,7 @@
 #define MAP_SHARED 1
 static void host_log(const char *format,...){(void)format;}
 #define kinfo host_log
+#define klog_event(level, facility, ...) host_log(__VA_ARGS__)
 #define kwarn host_log
 #define kerr host_log
 typedef struct {int held;} mutex_t;

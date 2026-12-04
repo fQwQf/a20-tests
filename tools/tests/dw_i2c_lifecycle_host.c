@@ -13,6 +13,7 @@ typedef struct {int held;} spinlock_t;
 #define DRIVER_REGISTER(x)
 static void host_log(const char *format,...){(void)format;}
 #define kinfo host_log
+#define klog_event(level, facility, ...) host_log(__VA_ARGS__)
 #define kerr host_log
 #define kwarn host_log
 static void mutex_init(mutex_t *m){m->held=0;}

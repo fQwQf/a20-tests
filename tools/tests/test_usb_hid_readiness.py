@@ -77,6 +77,10 @@ static void host_log(const char*f,...) {(void)f;assert(!locked);announces++;}
 #define kinfo host_log
 static void host_warn(const char*f,...) {(void)f;assert(!locked);warnings++;}
 #define kwarn host_warn
+#define KLOG_WARN 2
+#define KLOG_INFO 1
+#define klog_event(level, facility, ...) \
+    ((level) == KLOG_WARN ? host_warn(__VA_ARGS__) : host_log(__VA_ARGS__))
 typedef struct {unsigned marker;} wait_queue_t;
 #define PROC_WAKE_EVENT 3
 static wait_queue_t g_input_waiters;

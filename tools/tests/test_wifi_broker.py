@@ -25,6 +25,7 @@ PRELUDE = r'''
 #define PCI_COMMAND 4
 #define PCI_INTX_DISABLE 0x400
 #define kinfo(...) ((void)0)
+#define klog_event(...) ((void)0)
 #define kwarn(...) ((void)0)
 typedef struct {int unused;} vfile_t;
 static struct {void *mm;} task;

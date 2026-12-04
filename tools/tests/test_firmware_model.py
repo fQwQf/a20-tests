@@ -51,6 +51,7 @@ void host_log(const char *, ...);
 #define kdebug host_log
 #define kwarn host_log
 #define kerr host_log
+#define klog_event(level, facility, ...) host_log(__VA_ARGS__)
 ''',
     'core/panic.h': 'void panic(const char *, ...) __attribute__((noreturn));\n',
     'mm/mm.h': '#include "mm/slab.h"\n',

@@ -18,6 +18,7 @@ MODEL = r'''
 #include <setjmp.h>
 #include <stdlib.h>
 #define kinfo(...) ((void)0)
+#define klog_event(...) ((void)0)
 #define CAP_SYS_BOOT 1
 #define A20_ARG(n) (args->arg[n])
 typedef struct {uint64_t entry; unsigned nr;} a20_elf_kexec_ledger_t;

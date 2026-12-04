@@ -21,6 +21,7 @@ PRELUDE = r'''
 #include <string.h>
 #define IRQF_SHARED 1
 #define kinfo(...) ((void)0)
+#define klog_event(...) ((void)0)
 typedef struct { int dummy; } device_t;
 typedef struct {
  int irq, irq_registered, poll_only, msix_base, msix_vectors, msi;

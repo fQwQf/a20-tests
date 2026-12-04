@@ -46,6 +46,7 @@ class PcModuleBoundary(unittest.TestCase):
 #define PLATFORM_IRQ_MAX_LINES 256
 static void host_log(const char *fmt,...){(void)fmt;}
 #define kinfo host_log
+#define klog_event(level, facility, ...) host_log(__VA_ARGS__)
 static int route, forced, calls;
 static int arch_firmware_irq_map(uint32_t h,uint32_t f){assert(h==1&&f==1);return route;}
 static int x86_64_route_isa_irq_forced(uint32_t h,uint32_t v){assert(h==1&&v==33);calls++;return forced;}

@@ -60,6 +60,7 @@ static void drv_mmio_write32(uint64_t base, uint32_t off, uint32_t value) {
     (void)base; (void)off; (void)value; assert(0); /* no status/queue writes */
 }
 static void drv_log(const char *format, ...) { (void)format; }
+#define klog_event(level, facility, ...) drv_log(__VA_ARGS__)
 static int drv_driver_register(driver_t *driver) {
     assert(driver->read_only_probe && driver->remove); return 0;
 }

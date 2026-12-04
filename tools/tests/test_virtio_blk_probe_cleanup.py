@@ -26,6 +26,7 @@ typedef struct block_dev {
  void (*release)(struct block_dev *);
 } block_dev_t;
 #define SPINLOCK_INIT 0
+#define klog_event(...) ((void)0)
 #define VIRTIO_BLK_MAX_TRANSFER_SECTORS 2
 #define VIRTIO_BLK_MAX_REQ_SLOTS 21
 #define VIRTIO_BLK_BOUNCE_BYTES (64U*1024U)

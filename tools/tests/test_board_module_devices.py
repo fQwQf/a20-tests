@@ -66,6 +66,9 @@ void existing_bus(uint64_t physical, const char *id, int on_platform) {
 }
 void existing(uint64_t physical, const char *id) { existing_bus(physical, id, 1); }
 void klog_write_ex(int level, const char *fmt, ...) { (void)level; (void)fmt; }
+int klog_event_write(int level, const char *facility, const char *fmt, ...) {
+    (void)level; (void)facility; (void)fmt; return 0;
+}
 device_t *device_find_get_by_mmio(uint64_t pa) {
  for(int i=0;i<count;i++) if(pa==devices[i].physical) { devices[i].refs++; return &devices[i]; }
  return NULL;

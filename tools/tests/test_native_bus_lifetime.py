@@ -63,6 +63,9 @@ void *krealloc(void *old,size_t bytes) {
 int klog_level=0;static unsigned capacity_errors;
 void klog_write(const char *fmt,...) {if(strstr(fmt,"slots exhausted"))capacity_errors++;}
 int klog_write_ex(int level,const char *fmt,...) {(void)level;klog_write(fmt);return 0;}
+int klog_event_write(int level,const char *facility,const char *fmt,...) {
+ (void)level;(void)facility;klog_write(fmt);return 0;
+}
 void panic(const char *fmt,...) {(void)fmt;abort();}
 struct task_t *proc_current(void) {return NULL;}
 int firmware_device_prepare(device_t *dev) {(void)dev;return 0;}

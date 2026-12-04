@@ -16,7 +16,7 @@ class DevfsOpenError(unittest.TestCase):
     def test_errno_and_vnode_cleanup_with_missing_put_negative(self):
         text = (ROOT / "kernel/fs/devfs/devfs.c").read_text()
         begin = text.index("static vfile_t *devfs_open_failed(")
-        end = text.index("static vfile_t *devfs_open_vnode(", begin)
+        end = text.index("\n}\n", begin) + 3
         function = text[begin:end]
         prefix = r'''
 #include <assert.h>

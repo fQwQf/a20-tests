@@ -16,10 +16,12 @@ class TemporaryFiles(unittest.TestCase):
     def test_rpc_local_files_release_on_success_and_io_error(self):
         source = (ROOT / "user/svc/ufs_vnfs_backend.c").read_text()
         ranges = (("static void vn_close_temporary(", "static int64_t vn_getattr("),
-                  ("static int64_t vn_readdir(", "static int64_t vn_create("),
+                  ("static int64_t vn_readdir(", "static int64_t vn_create_node("),
                   ("static int64_t vn_rw_open(", "static int64_t vn_rename("))
         actual = "\n".join(source[source.index(start):source.index(end)] for start, end in ranges)
-        fixture = r'''
+        proto = (ROOT / "kernel/include/fs/ufs_proto.h").read_text()
+        types = "\n".join(line for line in proto.splitlines() if line.startswith("#define UFS_FT_"))
+        fixture = types + r'''
 #include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -30,9 +32,6 @@ class TemporaryFiles(unittest.TestCase):
 #define U_ENOSYS 38
 #define U_EIO 5
 #define U_EMFILE 24
-#define UFS_FT_DIR 4
-#define UFS_FT_SYMLINK 10
-#define UFS_FT_FILE 8
 typedef struct vnode vnode_t;
 typedef struct vfile vfile_t;
 struct fops {int(*close)(vfile_t*);int(*read)(vfile_t*,char*,uint32_t);

@@ -113,6 +113,9 @@ static task_t *proc_get(task_t *t) {
     return t;
 }
 
+/* Resource counters are exercised by the guest CPU accounting test. */
+void a20_tl_retire_usage(void *p) { assert(p); }
+
 /* Task-field accessors the Rust membership object imports from the C side. */
 task_t *a20_tl_tg_leader(const void *p) {
     return ((const task_t *)p)->tg_leader;
@@ -273,7 +276,6 @@ def main() -> None:
         # The production membership object, built for the host.
         subprocess.run([
             "rustc", "--edition=2021", "--crate-type", "lib", "--emit=obj",
-            "--target", "x86_64-unknown-linux-gnu",
             "-C", "panic=abort", "-C", "opt-level=2", "-C", "codegen-units=1",
             str(TASKLIST_RUST), "-o", str(tmp / "tasklist_host.o"),
         ], check=True, cwd=ROOT)

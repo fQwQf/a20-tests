@@ -519,11 +519,11 @@ def main() -> None:
                     "/* WAIT4_COMMON_END */")
     adapter = region(source, "/* WAIT4_ADAPTER_BEGIN */",
                      "/* WAIT4_ADAPTER_END */")
-    for text, needle in ((common, "wait_accumulate_child_time"),
+    for text, needle in ((adapter, "wait_collect_usage"),
                          (common, "wait_task_tgid"),
                          (adapter, "wait4_adapter_child_view"),
                          (adapter, "a20_wait4_run"),
-                         (adapter, "proc_wait4_internal")):
+                         (adapter, "proc_wait4_usage")):
         if needle not in text:
             raise ValueError(f"extraction lost {needle!r}")
 
@@ -535,7 +535,6 @@ def main() -> None:
         rust_obj = tmp / "wait4_state_host.o"
         subprocess.run([
             "rustc", "--edition=2021", "--crate-type", "lib", "--emit=obj",
-            "--target", "x86_64-unknown-linux-gnu",
             "-C", "panic=abort", "-C", "opt-level=2",
             "-C", "codegen-units=1",
             str(ROOT / "kernel/proc/wait4_state.rs"), "-o", str(rust_obj),
@@ -544,7 +543,7 @@ def main() -> None:
         base_cc = [
             "cc", "-std=c11", "-O1", "-Wall", "-Wextra", "-Werror",
             "-fsanitize=address,undefined", "-fno-omit-frame-pointer",
-            f"-I{ROOT / 'kernel'}", f"-I{tmp}",
+            f"-I{ROOT / 'kernel'}", f"-iquote{ROOT / 'kernel/include'}", f"-I{tmp}",
             str(ROOT / "tests/tools/tests/wait4_host.c"),
         ]
         outputs = {}

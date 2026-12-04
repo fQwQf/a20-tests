@@ -67,7 +67,7 @@ CHK(PF_A20_SCHED_BASE_SLICE); CHK(PF_A20_XLATOR); CHK(PF_A20_OBJECTS);
 CHK(PF_A20_IOMMU); CHK(PF_A20_NETFILTER); CHK(PF_A20_NETMEM); CHK(PF_A20_JOURNAL);
 CHK(PF_A20_IRQ_AFFINITY); CHK(PF_CGROUPS); CHK(PF_SELF); CHK(PF_FSTYPE);
 CHK(PF_SWAPS); CHK(PF_SYSRQ_TRIGGER); CHK(PF_A20_BOOT_REPORT);
-_Static_assert(A20_PF_TYPE_COUNT == PF_A20_OBSERVABILITY + 1, "count drifted");
+_Static_assert(A20_PF_TYPE_COUNT == PF_TID_STATUS + 1, "count drifted");
 
 /* ---- helpers shared by both sides ---- */
 static int is_pid_str(const char *s)
@@ -111,10 +111,10 @@ static int ref_root_file_type(int type)
 static int ref_resource_kind(int type)
 {
     switch (type) {
-    case PF_PID_NS_UTS: return 1;
-    case PF_PID_NS_IPC: return 2;
-    case PF_PID_NS_NET: return 3;
-    case PF_PID_NS_CGROUP: return 4;
+    case PF_PID_NS_UTS: return 3;
+    case PF_PID_NS_IPC: return 5;
+    case PF_PID_NS_NET: return 6;
+    case PF_PID_NS_CGROUP: return 7;
     default: return 0;
     }
 }
@@ -274,7 +274,7 @@ static int ref_child(int parent_type, int parent_pid, const char *name, int xlat
 #define ERR(cond, e) do { if (!have && !err && (cond)) err = (e); } while (0)
     int is_root = parent_type == PF_ROOT;
     int root_global = is_root && parent_pid == 0;
-    int root_task = is_root && (parent_pid > 0 || parent_pid == -1);
+    int root_task = (is_root || parent_type == PF_THREAD_SELF) && (parent_pid > 0 || parent_pid == -1);
 
     BR(root_global && !strcmp(name, "stat"), PF_STAT, 0, 0);
     BR(root_global && !strcmp(name, "sys"), PF_SYS, 0, 0);
@@ -363,7 +363,7 @@ static int ref_child(int parent_type, int parent_pid, const char *name, int xlat
             int64_t v = 0;
             probe(NULL, A20_PROCFS_PROBE_THREAD_OF_OWNER, atoi(name), &v);
             if (!v) err = -2;
-            else { out->ty = PF_ROOT; out->class_type = PF_ROOT; out->pid = (int)v; have = 1; }
+            else { out->ty = PF_THREAD_SELF; out->class_type = PF_THREAD_SELF; out->pid = (int)v; have = 1; }
         }
     }
     if (!have && !err && parent_type == PF_PID_NS) {
@@ -379,10 +379,9 @@ static int ref_child(int parent_type, int parent_pid, const char *name, int xlat
         if (t < 0) err = -2;
         else { out->ty = t; out->class_type = t; out->pid = parent_pid; have = 1; }
     }
-    /* /proc/self and /proc/thread-self store a PF_ROOT entry but keep their
-     * own type for the classification. */
+    /* The thread directory preserves per-thread stat/status selection. */
     if (!have && !err && root_global && (type == PF_SELF || type == PF_THREAD_SELF)) {
-        out->ty = PF_ROOT;
+        out->ty = type == PF_SELF ? PF_ROOT : PF_THREAD_SELF;
         out->pid = -1;
         out->is_symlink = 0;
         out->class_type = type;
@@ -397,6 +396,8 @@ static int ref_child(int parent_type, int parent_pid, const char *name, int xlat
     BR(root_task && !strcmp(name, "cmdline"), PF_PID_CMDLINE, parent_pid, 0);
     BR(root_task && !strcmp(name, "mounts"), PF_MOUNTS, parent_pid, 0);
     BR(root_task && !strcmp(name, "cgroup"), PF_PID_CGROUP, parent_pid, 0);
+    BR(parent_type == PF_THREAD_SELF && type == PF_PID_STAT, PF_TID_STAT, parent_pid, 0);
+    BR(parent_type == PF_THREAD_SELF && type == PF_PID_STATUS, PF_TID_STATUS, parent_pid, 0);
     if (!have && !err && root_task) {
         switch (type) {
         case PF_PID_STAT: case PF_PID_STATUS: case PF_PID_STATM: case PF_PID_MAPS:
@@ -516,7 +517,7 @@ static const char *g_names[] = {
 
 static const int g_parents[] = {
     PF_ROOT, PF_SYS, PF_SYS_FS, PF_SYS_KERNEL, PF_SYS_VM, PF_SYS_NET, PF_NET,
-    PF_A20, PF_PRESSURE, PF_PID_FD, PF_PID_FDINFO, PF_PID_TASK, PF_PID_NS,
+    PF_A20, PF_PRESSURE, PF_PID_FD, PF_PID_FDINFO, PF_PID_TASK, PF_PID_NS, PF_THREAD_SELF,
 };
 
 /* C reference formatting for the production Rust maps/fdinfo renderers. */

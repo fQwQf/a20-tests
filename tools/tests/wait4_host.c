@@ -26,6 +26,7 @@
 #include <string.h>
 
 #include "proc/wait4_state.h"
+#include "proc/usage.h"
 
 /* wait(2) option bits and sampled states mirrored from the kernel headers. */
 #define WNOHANG     1
@@ -85,11 +86,14 @@ struct task_t {
     int ptrace_stop_active, ptrace_event;
     int waiting_for_child;
     int reap_wait_requested;
-    uint64_t total_time, stime_ticks, child_utime, child_stime;
+    uint64_t total_time, stime_ticks;
+    proc_usage_t children_usage;
     task_t *parent, *tg_leader, *tg_next, *children, *sibling_next;
     w_spinlock_t park_lock;
     int get_count, put_count, destroyed, lookup_count;
 };
+
+#include "wait4_usage_fixture.h"
 
 typedef struct w_wait_token {
     task_t *task;
@@ -435,8 +439,8 @@ static void print_digest(void)
                t->continue_report_pending, t->ptrace_stop_active,
                t->ptrace_event, t->waiting_for_child, t->get_count,
                t->put_count, t->destroyed, in_list,
-               (unsigned long long)t->child_utime,
-               (unsigned long long)t->child_stime);
+               (unsigned long long)t->children_usage.user,
+               (unsigned long long)t->children_usage.system);
     }
 }
 
@@ -447,7 +451,7 @@ static void run_one(const char *scenario, const wrun_t *r, int run_index)
     task_t *target = r->target >= 0 ? &w.tasks[r->target] : NULL;
     int before_events = w.event_count;
 
-    int ret = proc_wait4_internal(r->pid, target, status_ptr, r->options);
+    int ret = proc_wait4_usage(r->pid, target, status_ptr, r->options, NULL);
 
     printf("RUN %s[%d] rc=%d status=%d\n", scenario, run_index, ret, status);
     for (int i = before_events; i < w.event_count; i++)

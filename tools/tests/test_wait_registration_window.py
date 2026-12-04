@@ -53,6 +53,7 @@ PRELUDE = r"""
 #include <stdlib.h>
 
 #include "proc/wait4_state.h"
+#include "proc/usage.h"
 
 #define WNOHANG 1
 #define WUNTRACED 2
@@ -77,17 +78,19 @@ PRELUDE = r"""
 #define SIGTRAP 5
 
 typedef struct spinlock { int id; } spinlock_t;
-typedef struct task task_t;
-struct task {
+typedef struct task_t task_t;
+struct task_t {
     int pid, ppid, tgid, pgid, state, exit_code;
     int stop_report_pending, continue_report_pending;
     int ptrace_stop_active, ptrace_event;
     int waiting_for_child;
     int reap_wait_requested;
-    uint64_t total_time, stime_ticks, child_utime, child_stime;
+    uint64_t total_time, stime_ticks;
+    proc_usage_t children_usage;
     task_t *parent, *tg_leader, *tg_next, *children, *sibling_next;
     spinlock_t park_lock;
 };
+#include "wait4_usage_fixture.h"
 /* Mirrors kernel/include/proc/park.h; the adapter stores and passes it by
  * value and the park stubs below must agree on the layout. */
 typedef struct proc_wait_token {
@@ -327,7 +330,7 @@ int main(void) {
 
     if (setjmp(parked) == 0) {
         int status = 0;
-        int result = proc_wait4_internal(-1, NULL, &status, 0);
+        int result = proc_wait4_usage(-1, NULL, &status, 0, NULL);
         if (result != child.pid) {
             fprintf(stderr, "wait4 returned %d, expected child %d\n",
                     result, child.pid);
@@ -359,14 +362,14 @@ int main(void) {
     child.tg_next = &live_member;
     live_group_test = 1;
     int status = 0;
-    int result = proc_wait4_internal(child.pid, NULL, &status, WNOHANG);
+    int result = proc_wait4_usage(child.pid, NULL, &status, WNOHANG, NULL);
     if (result != 0) {
         fprintf(stderr, "live zombie leader wait4 returned %d, expected 0\n",
                 result);
         return 5;
     }
     live_member.state = PROC_ZOMBIE;
-    result = proc_wait4_internal(child.pid, NULL, &status, WNOHANG);
+    result = proc_wait4_usage(child.pid, NULL, &status, WNOHANG, NULL);
     if (result != child.pid) {
         fprintf(stderr, "dead-group wait4 returned %d, expected %d\n",
                 result, child.pid);
@@ -383,14 +386,14 @@ def main() -> None:
     exit_source = EXIT_SOURCE.read_text()
     # The production path is the WAIT4_ADAPTER region of wait.c plus the
     # WAIT4_COMMON helpers it calls, linked against the Rust controller object
-    # built below; proc_wait4() only forwards to proc_wait4_internal().
+    # built below; proc_wait4() only forwards to proc_wait4_usage().
     engine = extract_region(source, "/* WAIT4_COMMON_BEGIN */",
                             "/* WAIT4_COMMON_END */")
     engine += extract_region(source, "/* WAIT4_ADAPTER_BEGIN */",
                              "/* WAIT4_ADAPTER_END */")
-    for needle in ("wait_accumulate_child_time", "wait_task_tgid",
+    for needle in ("wait_collect_usage", "wait_task_tgid",
                    "wait4_adapter_child_view", "a20_wait4_run",
-                   "proc_wait4_internal"):
+                   "proc_wait4_usage"):
         if needle not in engine:
             raise ValueError(f"wait.c line-region extraction lost {needle!r}")
     notifier = extract_function(exit_source, "void proc_wake_child_waiters(")
@@ -422,13 +425,13 @@ def main() -> None:
         # for the host so the extracted adapter runs against real decisions.
         subprocess.run([
             "rustc", "--edition=2021", "--crate-type", "lib", "--emit=obj",
-            "--target", "x86_64-unknown-linux-gnu",
             "-C", "panic=abort", "-C", "opt-level=2",
             "-C", "codegen-units=1",
             str(WAIT4_RUST), "-o", str(rust_obj),
         ], check=True, cwd=ROOT)
         subprocess.run(["cc", "-std=gnu11", "-O0", "-Wall", "-Wextra",
-                        "-Werror", f"-I{ROOT / 'kernel'}", str(harness),
+                        "-Werror", f"-I{ROOT / 'kernel'}", f"-iquote{ROOT / 'kernel/include'}",
+                        f"-iquote{Path(__file__).parent}", str(harness),
                         str(rust_obj), "-o", str(binary)], check=True)
         subprocess.run([str(binary)], check=True)
 

@@ -74,7 +74,7 @@ def read_logs(logdir: Path) -> dict[str, str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--logs", default=str(ROOT / ".kernel-build/smoke"))
+    ap.add_argument("--logs", default=str(ROOT / "build/smoke"))
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 

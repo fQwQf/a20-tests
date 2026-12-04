@@ -163,8 +163,8 @@ def run_point(arch, build_dir, workdir, log_dir, delay, e2fsck,
     if marker not in text1:
         raise GateError(f"crash point {point} never fired\n"
                         f"  tail of {log1}:\n" + tail(text1))
-    if "[PANIC]" not in text1:
-        raise GateError(f"{point}: injected crash did not panic\n" + tail(text1))
+    if "[PANIC]" in text1 or "[SD] POWER_OFF entry" in text1:
+        raise GateError(f"{point}: injected cut used a panic or clean shutdown\n" + tail(text1))
     Path(log1 + ".fsck").write_text(fsck_clean(ext_copy, e2fsck))
 
     # Boot 2: same image, no injection.  Recovery has to run on its own.

@@ -15,7 +15,7 @@ mkdir -p "$run_dir/tmp"
 export TMPDIR="$run_dir/tmp"
 df -Pk / "$build_root" >"$run_dir/disk.txt"
 sha256sum "$repo/kernel/fs/fdtable_state.rs" >"$run_dir/source.sha256"
-sha256sum "$repo/tools/host-tests/test-fdtable-state-host.sh" >"$run_dir/harness.sha256"
+sha256sum "$repo/tests/tools/host-tests/test-fdtable-state-host.sh" >"$run_dir/harness.sha256"
 rustc --version --verbose >"$run_dir/rustc-version.txt" 2>&1
 printf '%s\n' \
     "rustc --edition=2021 --test $repo/kernel/fs/fdtable_state.rs -o $BUILD_DIR/fdtable-state-tests" \

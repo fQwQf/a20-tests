@@ -25,11 +25,13 @@ PRELUDE = r'''
 #include "kernel/abi/linux/rlimit_policy.h"
 #define CAP_SYS_RESOURCE 24
 typedef struct task_t {
-    struct { uint64_t stack, nofile, as, nproc, rtprio, rtprio_max; } limits;
+    struct { uint64_t stack, nofile, as, nproc, rtprio, rtprio_max;
+             uint64_t stack_max, nofile_max, as_max, nproc_max, core_max; } limits;
     struct { int uid; } cred;
     uint64_t core;
     int refs;
 } task_t;
+uint64_t a20_fdtable_max_files(void) { return 4096; }
 static task_t self, other;
 static int capability, fromfail, tofail, locks, gets, puts;
 static task_t *proc_current(void) { return &self; }
@@ -51,6 +53,12 @@ static int copy_to_user(void *dst, const void *src, size_t size) {
     memcpy(dst, src, size); return 0;
 }
 static uint64_t signal_task_rlim_core(task_t *t) { return t ? t->core : 0; }
+static void signal_task_get_rlim_fsize(void *t, uint64_t pair[2]) {
+    (void)t; pair[0] = pair[1] = UINT64_MAX;
+}
+static int signal_task_set_rlim_fsize(void *t, uint64_t soft, uint64_t hard) {
+    (void)t; (void)soft; (void)hard; return -ENOSYS;
+}
 uint64_t a20_rl_park_lock(task_t *t) { (void)t; assert(!locks); locks++; return 0; }
 void a20_rl_park_unlock(task_t *t, uint64_t f) { (void)t; (void)f; assert(locks == 1); locks--; }
 int a20_rl_has_cap(task_t *t, int cap) { return proc_has_cap(t, cap); }
@@ -72,7 +80,8 @@ int main(void) {
     assert(syscall(SYS_prlimit64, 0x3fffffff, RLIMIT_NOFILE, NULL, NULL) == -1 && errno == ESRCH);
 
     self.cred.uid = 1000; other.cred.uid = 2000;
-    self.limits.nofile = 128; other.limits.nofile = 64;
+    self.limits.nofile = 128; self.limits.nofile_max = 128;
+    other.limits.nofile = 64; other.limits.nofile_max = 64;
     uint64_t pair[2] = {32, 64};
     assert(sys_prlimit64(10, RLIMIT_NOFILE, pair, pair) == 0);
     assert(self.limits.nofile == 32 && pair[0] == 128 && pair[1] == 128);

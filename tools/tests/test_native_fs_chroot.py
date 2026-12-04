@@ -24,19 +24,26 @@ class NativeFSChroot(unittest.TestCase):
         types = types[start:stop]
         resolver = (ROOT / "kernel/syscall/syscall_common.c").read_text()
         resolver = resolver[resolver.index("static int path_build("):]
+        vfs = (ROOT / "kernel/fs/vfs.c").read_text()
+        beneath = vfs[vfs.index("static int relative_path_stays_beneath("):
+                      vfs.index("int vfs_proc_fd_target(")]
+        path_ref = vfs[vfs.index("/* Starting directory spelling for an open."):
+                       vfs.index("/* Resolve and open, returning a held vfile reference.")]
         fixture = (ROOT / "tests/tools/tests/native_fs_chroot_host.c").read_text()
         main = r'''
 static void check(const char *root,const char *cwd,const char *path,
                   uint32_t dir,const char *expected,int64_t error) {
     strcpy(current.fs.root_path,root);strcpy(current.fs.cwd,cwd);
-    creates=closed_fds=0;created[0]=0;
+    creates=dir_puts=opened_puts=0;created[0]=0;opened_path[0]=0;
     a20_path_create_args_t a={0};a.size=sizeof(a);a.version=1;a.type=1;
     a.mode=0755;a.dir=dir;a.path=(uintptr_t)path;a.path_len=strlen(path);
     a20_syscall_args_t call={{(uintptr_t)&a}};
     assert(sys_a20_path_create(&call)==error);
-    if(expected) {assert(creates==1);assert(!strcmp(created,expected));assert(a.out_handle==23);}
-    else assert(creates==0);
-    if(dir&&dir!=99)assert(closed_fds==(expected?2:1));
+    if(expected) {
+        assert(creates==1);assert(!strcmp(created,expected));
+        assert(a.out_handle==23);assert(!strcmp(opened_path,path));
+    } else assert(creates==0);
+    assert(dir_puts==((dir&&dir!=99)?1:0));
 }
 int main(void) {
     check("/","/","/ufs",0,"/ufs",0);
@@ -47,7 +54,18 @@ int main(void) {
     check("/extra","/","../child",1,"/extra/child",0);
     strcpy(capability.path,"/outside/cap");
     check("/extra","/","child",1,NULL,-EACCES);
+    /* An absolute spelling ignores the (outside-root) starting directory. */
+    check("/extra","/","/ufs",1,"/extra/ufs",0);
     check("/extra","/","child",99,NULL,-EBADF);
+
+    char short_path[8];
+    strcpy(current.fs.root_path,"/");
+    strcpy(current.fs.cwd,"/work");
+    assert(syscall_path_at(99,"/ufs",short_path,sizeof(short_path))==0);
+    assert(!strcmp(short_path,"/ufs"));
+    assert(syscall_path_at(AT_FDCWD,"sub",short_path,sizeof(short_path))==-ENAMETOOLONG);
+    assert(syscall_path_at(3,"sub",short_path,sizeof(short_path))==-ENAMETOOLONG);
+    assert(syscall_path_at(99,"sub",short_path,sizeof(short_path))==-EBADF);
     return 0;
 }
 void rust_eh_personality(void) {}
@@ -68,13 +86,16 @@ extern "C" {fn abort() -> !;}
             for negative in (False, True):
                 code = function
                 if negative:
-                    old = "syscall_path_at(dirfd, kpath, full, sizeof(full))"
+                    old = "vfs_path_at_ref(dir, kpath, full, sizeof(full), true)"
                     self.assertIn(old, code)
                     code = code.replace(old, '(snprintf(full, sizeof(full), "%s", kpath) < 0 ? -EINVAL : 0)')
                 c = work / "test.c"
-                c.write_text(fixture + types + "\n" + resolver + "\n" + code + main)
+                c.write_text(fixture + types + "\n" + resolver + "\n" +
+                             beneath + "\n" + path_ref + "\n" + code + main)
                 binary = work / ("negative" if negative else "positive")
-                subprocess.run(["cc", "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror",
+                subprocess.run(["cc", "-std=gnu11", "-O2", "-Wall", "-Wextra",
+                                "-Werror", "-Wno-format-truncation",
+                                "-Wno-stringop-truncation",
                                 str(c), str(lib), "-o", str(binary)], check=True)
                 run = subprocess.run([str(binary)], capture_output=True)
                 if negative:

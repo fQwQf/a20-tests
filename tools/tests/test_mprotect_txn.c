@@ -102,6 +102,7 @@ static uintptr_t g_cache_va;
 static int g_seq;
 static int g_demote_seq;
 static int g_first_install_seq;
+static int shared_write_notes, shared_write_note_seq;
 
 static void reset(void)
 {
@@ -114,6 +115,7 @@ static void reset(void)
     split_calls = install_calls = refresh_calls = harvest_calls = 0;
     demote_calls = flush_calls = merge_calls = 0;
     last_harvest_removing_write = -1;
+    shared_write_notes = shared_write_note_seq = 0;
     last_refresh_ptef = -1;
     last_install_flags = 0;
     last_install_va = 0;
@@ -205,6 +207,13 @@ int a20_mprotect_split_at(void *mm, uintptr_t addr)
     g_recs[idx + 1] = tail;
     g_nrec++;
     return 0;
+}
+
+void a20_mprotect_note_shared_write(void *vma)
+{
+    (void)vma;
+    shared_write_notes++;
+    shared_write_note_seq = ++g_seq;
 }
 
 void a20_mprotect_set_vma(void *vma, uintptr_t pte_flags, uint64_t vm_flags)
@@ -529,6 +538,39 @@ static void harvest_and_icache(void)
     check(flush_calls == 0, "icache: an already-executable leaf is not flushed");
 }
 
+static void shared_write_admission(void)
+{
+    static int mm;
+    reset();
+    add_rec(0x1000, 0x3000, VM_READ | VM_FILE | VM_SHARED);
+    add_leaf(0x1000, 1, 0, PAGE_SIZE, 0x1000, PTE_R | PTE_V);
+    check(a20_mprotect_locked_rust(&mm, 0x1000, PAGE_SIZE, PROT_READ) == 0,
+          "shared writer: read-only protection is valid");
+    check(a20_mprotect_locked_rust(&mm, 0x1000, PAGE_SIZE, 0) == 0,
+          "shared writer: removing read permission is valid");
+    check(shared_write_notes == 0,
+          "shared writer: neither read-only protection change admits a writer");
+
+    reset();
+    add_rec(0x1000, 0x3000, VM_READ | VM_FILE | VM_SHARED);
+    add_leaf(0x1000, 1, 0, PAGE_SIZE, 0x1000, PTE_R | PTE_V);
+    add_leaf(0x2000, 1, 0, PAGE_SIZE, 0x2000, PTE_R | PTE_V);
+    check(a20_mprotect_locked_rust(&mm, 0x1000, 2 * PAGE_SIZE,
+                                  PROT_READ | PROT_WRITE) == 0,
+          "shared writer: granting write succeeds");
+    check(shared_write_notes == 1 && shared_write_note_seq > 0 &&
+          shared_write_note_seq < g_first_install_seq && install_calls == 2,
+          "shared writer: admission happens once before either writable leaf");
+
+    reset();
+    add_rec(0x1000, 0x2000, VM_READ | VM_FILE | VM_SHARED);
+    check(a20_mprotect_locked_rust(&mm, 0x1000, PAGE_SIZE,
+                                  PROT_READ | PROT_WRITE) == 0,
+          "shared writer: a nonresident record can become writable");
+    check(shared_write_notes == 1 && !install_calls && refresh_calls == 1,
+          "shared writer: admission does not depend on a resident PTE");
+}
+
 static void demote_before_any_install(void)
 {
     static int mm;
@@ -579,6 +621,7 @@ int main(void)
     success_and_record_update();
     cow_preservation();
     harvest_and_icache();
+    shared_write_admission();
     demote_before_any_install();
     retry_after_changed_snapshot();
     nommu_updates_flags_only();

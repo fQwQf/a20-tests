@@ -22,8 +22,7 @@
 typedef struct {
     uint32_t create_inflight;
     uint32_t mutations_inflight;
-    uint32_t fileops_inflight;
-    uint32_t shutdown_active;
+    uint32_t fileop_state;
     uint32_t shutdown_count;
     uint32_t shutdown_cap;
     uint64_t teardown_pass;
@@ -46,6 +45,7 @@ extern int a20_mntns_mutation_enter(mntns_lifecycle_t *st);
 extern uint32_t a20_mntns_mutation_leave(mntns_lifecycle_t *st);
 extern int a20_mntns_fileop_enter(mntns_lifecycle_t *st);
 extern uint32_t a20_mntns_fileop_leave(mntns_lifecycle_t *st);
+extern uint32_t a20_mntns_fileop_count(const mntns_lifecycle_t *st);
 extern int a20_mntns_shutdown_active(const mntns_lifecycle_t *st);
 extern int a20_mntns_shutdown_count(const mntns_lifecycle_t *st);
 extern int a20_mntns_shutdown_begin(mntns_lifecycle_t *st, void *ctx, mntns_scan_fn scan);
@@ -186,10 +186,10 @@ static uint64_t rnd(void)
 static int cmp_state(const RefState *r, const mntns_lifecycle_t *st, unsigned step, unsigned op)
 {
     int count = r->shutdown_active ? r->shutdown_count : 0;
-    if ((int)st->shutdown_active != r->shutdown_active ||
+    if (a20_mntns_shutdown_active(st) != r->shutdown_active ||
         (int)st->create_inflight != (int)r->create_inflight ||
         (int)st->mutations_inflight != (int)r->mutations_inflight ||
-        (int)st->fileops_inflight != (int)r->fileops_inflight ||
+        (int)a20_mntns_fileop_count(st) != (int)r->fileops_inflight ||
         a20_mntns_shutdown_count(st) != count ||
         st->teardown_pass != r->teardown_pass) {
         printf("mntns state mismatch step %u op %u\n"
@@ -197,9 +197,9 @@ static int cmp_state(const RefState *r, const mntns_lifecycle_t *st, unsigned st
                "  RUST: active=%u count=%d create=%u mut=%u fileop=%u pass=%llu\n",
                step, op, r->shutdown_active, count, r->create_inflight,
                r->mutations_inflight, r->fileops_inflight,
-               (unsigned long long)r->teardown_pass, st->shutdown_active,
+               (unsigned long long)r->teardown_pass, (unsigned)a20_mntns_shutdown_active(st),
                a20_mntns_shutdown_count(st), st->create_inflight,
-               st->mutations_inflight, st->fileops_inflight,
+               st->mutations_inflight, a20_mntns_fileop_count(st),
                (unsigned long long)st->teardown_pass);
         return 1;
     }

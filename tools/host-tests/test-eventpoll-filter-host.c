@@ -30,11 +30,12 @@ typedef struct epoll_item_abi {
     rust_readiness_state_t state;
 } epoll_item_abi_t;
 
-extern int a20_eventpoll_add_rust(void *items, int *count, int fd,
+extern int a20_eventpoll_add_rust(void *items, int *count, size_t max_items,
+                                  int fd, uint64_t identity, uint32_t events,
+                                  uint64_t data);
+extern int a20_eventpoll_mod_rust(void *items, size_t max_items, int fd,
                                   uint64_t identity, uint32_t events,
                                   uint64_t data);
-extern int a20_eventpoll_mod_rust(void *items, int fd, uint64_t identity,
-                                  uint32_t events, uint64_t data);
 
 _Static_assert(sizeof(epoll_item_abi_t) == 56,
                "Rust/C epoll item ABI mismatch");
@@ -151,14 +152,14 @@ int main(void)
 
     epoll_item_abi_t table[1024] = {0};
     int table_count = 0;
-    assert(a20_eventpoll_add_rust(table, &table_count, 12, file.identity,
-                                  (1u << 30) | 1u, 0x1122) == 0);
+    assert(a20_eventpoll_add_rust(table, &table_count, 1024, 12,
+                                  file.identity, (1u << 30) | 1u, 0x1122) == 0);
     assert(table_count == 1 && table[0].registered == 1);
     item = interest(&file, &table[0].state);
     assert(readiness_scan(&item, &slot, 1, 1) == 1);
     assert(item.revents == POLLIN && !table[0].state.enabled);
     assert(readiness_scan(&item, &slot, 1, 1) == 0);
-    assert(a20_eventpoll_mod_rust(table, 12, file.identity,
+    assert(a20_eventpoll_mod_rust(table, 1024, 12, file.identity,
                                   (1u << 30) | 1u, 0x3344) == 0);
     assert(table[0].state.enabled && table[0].state.active == 0 &&
            table[0].ev.data == 0x3344);

@@ -37,6 +37,9 @@ void *kmalloc(size_t size) {
         memset(memory, 0xa5, size);
     return memory;
 }
+
+/* The production arena uses the non-sleeping slab entry point. */
+void *kmalloc_atomic(size_t size) { return kmalloc(size); }
 void kfree(void *ptr) {
     free(ptr);
 }
@@ -67,7 +70,7 @@ typedef struct race_args {
 static void *race_commit(void *opaque) {
     race_args_t *a = opaque;
     a->commit_rc = a20_handle_commit_reserved_temporal(
-        a->ht, a->handle, a->obj, A20_OBJ_TASK, A20_RIGHT_WAIT, 0, 0, 0, 0);
+        a->ht, a->handle, a->obj, A20_OBJ_TASK, A20_RIGHT_WAIT, 0, 0, 0, 0, 0);
     return NULL;
 }
 
@@ -165,7 +168,7 @@ test_null_objects_rejected_consistently(struct a20_ht_internal *ht) {
     assert(a20_handle_reserve_many(ht, &reserved, 1) == A20_OK);
     assert(a20_handle_commit_reserved_temporal(ht, reserved, NULL, A20_OBJ_TASK,
                                                A20_RIGHT_WAIT, 0, 0, 0,
-                                               0) == -A20_ERR_INVALID_ARGUMENT);
+                                               0, 0) == -A20_ERR_INVALID_ARGUMENT);
     assert(atomic_load(&g_a20_objstats.handles) == handles_before);
     a20_handle_abort_reserved(ht, &reserved, 1);
 }
@@ -188,12 +191,12 @@ static void test_reservation_quota_and_stats(struct a20_ht_internal *ht) {
     test_object_t committed = {.refs = 1};
     assert(a20_handle_commit_reserved_temporal(ht, slots[0], &committed,
                                                A20_OBJ_TASK, A20_RIGHT_WAIT, 0,
-                                               0, 0, 0) == A20_OK);
+                                               0, 0, 0, 0) == A20_OK);
     assert(atomic_load(&g_a20_objstats.handles) == before + 1);
     test_object_t rejected_duplicate = {.refs = 1};
     assert(a20_handle_commit_reserved_temporal(
                ht, slots[0], &rejected_duplicate, A20_OBJ_TASK, A20_RIGHT_WAIT,
-               0, 0, 0, 0) == -A20_ERR_BAD_HANDLE);
+               0, 0, 0, 0, 0) == -A20_ERR_BAD_HANDLE);
     assert(atomic_load(&g_a20_objstats.handles) == before + 1);
     assert(atomic_load(&rejected_duplicate.refs) == 1);
     assert(a20_handle_remove(ht, slots[0]) == A20_OK);

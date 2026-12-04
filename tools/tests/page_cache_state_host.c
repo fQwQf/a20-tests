@@ -395,14 +395,9 @@ static void world_init(World *w)
     for (int i = 0; i < NVN; i++) {
         w->vn[i].ino = (uint64_t)(i + 1);
         w->vn[i].vtype = 1;
-        /* A mounted vnode always carries a non-null mount (ramfs/procfs assign
-         * it; ext4/fat/ntfs/uxfs/isofs inherit it), so the hash key is
-         * (mnt ^ ino) and never the vnode address.  Both worlds must compute
-         * the same bucket for the same (vnode, index): with a null mnt the key
-         * degenerates to the stack address of that world's vnode array, the two
-         * worlds land in different buckets, and the shared hnext field then
-         * makes the free list observably diverge for reasons that have nothing
-         * to do with the engine under test. */
+        /* Use distinct synthetic mounts for the reference model. The
+         * production hash can use a different layout without changing the
+         * observable operations in the two worlds. */
         w->vn[i].mnt = (void *)(uintptr_t)(0x4000u + (unsigned)i * 0x40u);
     }
     for (int i = 0; i < NPAGE; i++) {
@@ -489,8 +484,8 @@ int main(int argc, char **argv)
         VNode *rvn = &r.vn[cvn - c.vn];
 
         switch (op) {
-        case 0: /* publish: free page -> hash+mapping */
-            if (g_flags[pi].in_hash || cp->valid)
+        case 0: /* publish a checked-out descriptor into hash+mapping */
+            if (g_flags[pi].in_free || g_flags[pi].in_hash || cp->valid)
                 break;
             cp->vnode = cvn; rp->vnode = rvn;
             cp->index = rp->index = rnd() % 4096;
@@ -543,7 +538,9 @@ int main(int argc, char **argv)
             }
             break;
         case 6: /* free insert */
-            if (g_flags[pi].in_free)
+            /* The hash and free list share hnext. A free descriptor has
+             * already been detached from the mapping and hash. */
+            if (g_flags[pi].in_free || g_flags[pi].in_hash || cp->valid)
                 break;
             ref_free_insert(&c.free_head, cp);
             a20_pagecache_free_insert(&r.free_head, rp);

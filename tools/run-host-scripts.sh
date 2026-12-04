@@ -28,7 +28,7 @@ attempts=6
 failed=0
 count=0
 
-for script in "$repo"/tools/host-tests/test-*-host.sh \
+for script in "$repo"/tests/tools/host-tests/test-*-host.sh \
               "$repo"/tools/tests/test-rv32-sync-abi.sh \
               "$repo"/tools/tests/test_eevdf_math_host.sh; do
     case "$(basename "$script")" in

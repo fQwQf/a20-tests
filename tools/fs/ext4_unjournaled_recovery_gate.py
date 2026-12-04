@@ -63,6 +63,7 @@ def qemu_argv(kernel, fat, ext):
         "-device", "virtio-blk-device,drive=xf,bus=virtio-mmio-bus.0",
         "-drive", f"file={ext},if=none,format=raw,id=xe",
         "-device", "virtio-blk-device,drive=xe,bus=virtio-mmio-bus.1",
+        "-append", "console=ttyS0 a20.log.level=debug",
         "-kernel", kernel,
     ]
 

@@ -72,7 +72,10 @@ def fault_boot(argv, log, timeout, require_retries=True):
 
 
 def argv_for(base,image,rule=None):
-    argv=journal.QEMU['riscv64'](str(base/'kernel.elf'),str(base/'fat32.img'),str(image),[])
+    # Keep the fixture journal at its initial head until the workload writes.
+    # Boot records are still available on the console and in the log ring.
+    argv=journal.QEMU['riscv64'](str(base/'kernel.elf'),str(base/'fat32.img'),str(image),
+                                ['-append','a20.log.persistent=0'])
     argv[argv.index('-smp')+1]='2'
     i=argv.index('-drive');argv[i+1]+=',snapshot=on'
     if rule:
@@ -103,7 +106,9 @@ def run(args):
     # A control commit determines the actual number of metadata payload blocks.
     with tempfile.TemporaryDirectory(prefix='a20-journal-io-') as tmp:
         image=Path(tmp)/'ext4.img';shutil.copyfile(pristine,image)
-        journal.feed(argv_for(base,image),WRITE,0,str(args.output/'control-write.log'),args.timeout)
+        # Successful per-transaction timing is emitted at debug level.
+        journal.feed(argv_for(base,image),'dmesg -n 8\n'+WRITE,0,
+                     str(args.output/'control-write.log'),args.timeout)
         text=(args.output/'control-write.log').read_bytes()
         match=re.search(rb'commit 1: (\d+) metadata blocks',text)
         if not match:raise RuntimeError('missing control transaction size')

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compile and run the production credential-policy Rust tests.
 
-`kernel/proc/cred_state.rs` is the production source; this harness only asks
+`kernel/security/cred_state.rs` is the production source; this harness only asks
 rustc for the `--test` build of that exact file, so the assertions below are
 the same ones that ship in the kernel object.
 """
@@ -19,7 +19,7 @@ import tempfile
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-SOURCE = ROOT / "kernel/proc/cred_state.rs"
+SOURCE = ROOT / "kernel/security/cred_state.rs"
 
 
 def main() -> int:

@@ -29,7 +29,7 @@ for impl in c rust; do
     link_inputs+=("$build_root/park_wait_state-c.o")
   fi
   "$cc_bin" "${common_flags[@]}" "${impl_flags[@]}" \
-    "$repo_root/tools/host-tests/test_park_wait_host.c" "${link_inputs[@]}" \
+    "$repo_root/tests/tools/host-tests/test_park_wait_host.c" "${link_inputs[@]}" \
     -o "$build_root/test-$impl"
   "$build_root/test-$impl"
 done

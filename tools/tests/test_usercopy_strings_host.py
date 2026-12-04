@@ -34,6 +34,7 @@ def extract_c_function(source: str, signature: str) -> str:
 
 HOST_PRELUDE = r"""
 #include <stdint.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,6 +42,7 @@ HOST_PRELUDE = r"""
 #include <errno.h>
 
 #define PAGE_SIZE 4096u
+#define CONFIG_NOMMU 1
 typedef uintptr_t vaddr_t;
 typedef struct mm_struct { int unused; } mm_struct_t;
 typedef struct task_t { mm_struct_t *mm; } task_t;
@@ -79,6 +81,8 @@ static void mm_destroy(mm_struct_t *mm) {
 /* The extracted C wrappers delegate to these Rust entry points. */
 long a20_user_strncpy_rust(task_t *, mm_struct_t *, char *, const char *, size_t);
 long a20_user_strnlen_rust(task_t *, mm_struct_t *, const char *, size_t);
+long a20_usercopy_copy_to_rust(task_t *, mm_struct_t *, void *, const void *, size_t);
+long a20_usercopy_copy_from_rust(task_t *, mm_struct_t *, void *, const void *, size_t);
 
 int a20_usercopy_page_access(task_t *t, mm_struct_t *mm, uintptr_t address,
                              int write, void **kaddr, size_t *chunk,
@@ -369,10 +373,12 @@ class UsercopyStringsHostTests(unittest.TestCase):
         if not gcc or not rustc:
             self.skipTest("gcc and rustc are required for this host oracle")
         mm_source = (ROOT / "kernel/mm/mm.c").read_text()
-        exact_c = "\n\n".join(
+        kind = extract_c_function(mm_source, "enum usercopy_kind {") + ";"
+        exact_c = kind + "\n\n" + "\n\n".join(
             extract_c_function(mm_source, signature)
             for signature in (
                 "static inline int user_range_ok(",
+                "static long usercopy_current(",
                 "long user_strncpy(",
                 "long user_strnlen(",
             )
@@ -402,7 +408,7 @@ class UsercopyStringsHostTests(unittest.TestCase):
             )
             subprocess.run(
                 [gcc, "-std=c11", "-Wall", "-Wextra", "-Werror", "-O2", str(c_file),
-                 str(rust_lib), "-o", str(exe)],
+                 str(rust_lib), "-Wl,--gc-sections", "-o", str(exe)],
                 check=True, cwd=ROOT,
             )
             result = subprocess.run([str(exe)], check=False, text=True, capture_output=True)

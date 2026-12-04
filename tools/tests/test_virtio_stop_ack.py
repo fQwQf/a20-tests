@@ -13,9 +13,11 @@ from tests.tools.tests.test_usb_hid_readiness import function
 ROOT = Path(__file__).resolve().parents[3]
 MODEL = r'''
 #include <assert.h>
+#include <stdbool.h>
 #include <errno.h>
 #include <stdint.h>
 #include <stddef.h>
+#include <stdio.h>
 #define VIRTIO_MMIO_STATUS 0x70U
 #define VIRTIO_MMIO_INTERRUPT_STATUS 0x60U
 #define VIRTIO_MMIO_INTERRUPT_ACK 0x64U
@@ -29,7 +31,20 @@ struct virtio_transport {
 };
 typedef struct {void *drv_priv;} device_t;
 typedef struct {virtio_transport_t vt;device_t *device;int valid,transport_live,published,closing,irq_registered,irq;uint32_t active_calls;void *ring_mem;} virtio_net_inst_t;
-typedef struct {struct {int valid;} blk;virtio_transport_t vt;int in_flight,irq_registered,transport_live,ever_published,closing,lock;uint32_t active_calls,consumer_refs;device_t *device;void *queue_dma_mem;} virtio_blk_inst_t;
+typedef struct {int in_use,done,result,in_flight_counted,waiters;} virtio_blk_req_t;
+typedef struct {int unused;} proc_wake_q_t;
+typedef struct {
+ struct {int valid;} blk;
+ virtio_transport_t vt;
+ int slot,in_flight,irq_registered,transport_live,ever_published,closing,lock;
+ uint32_t active_calls,consumer_refs;
+ uint64_t write_epoch;
+ bool writeback_pending,writeback_lost;
+ uint16_t request_slots;
+ virtio_blk_req_t req[2];
+ device_t *device;
+ void *queue_dma_mem;
+} virtio_blk_inst_t;
 static struct {unsigned reads,resets,acks,frees,teardowns,ring_frees,stack_calls,confirmed;int stuck;} hw;
 static uint64_t ticks;
 static int g_instance_lock,g_net_instance_lock;
@@ -100,12 +115,21 @@ WRAPPER_MODEL = r'''
 #define VIRTIO_MAX_DEVS 1
 #define VIRTIO_BLK_MAX_TRANSFER_SECTORS 2
 #define VIRTIO_BLK_SECTOR_SIZE 512
+#define VIRTIO_BLK_BOUNCE_BYTES (64U * 1024U)
+#define PROC_WAKE_EXIT 1
 static virtio_blk_inst_t g_insts[1];
 static unsigned io_calls,admitted;
+static uintptr_t va_to_pa(const void *ptr){return (uintptr_t)ptr;}
+static bool virtio_blk_direct_range(uintptr_t pa,size_t bytes){(void)pa;(void)bytes;return true;}
+static int virtio_blk_device_init_locked(virtio_blk_inst_t *inst){inst->in_flight=0;return 0;}
+static int wait_queue_collect_all(int *queue,int key,int reason,proc_wake_q_t *wake_q,void *complete){
+ (void)queue;(void)key;(void)reason;(void)wake_q;(void)complete;return 0;
+}
 static int virtio_blk_rw(int idx,uint64_t lba,void *buf,size_t count,int write,int flush){
- (void)lba;(void)buf;(void)count;(void)write;(void)flush;assert(!idx);
+ (void)lba;(void)buf;(void)count;(void)write;assert(!idx);
  virtio_blk_inst_t *inst=&g_insts[idx];assert(inst->active_calls==1);io_calls++;
  if(inst->closing)return -ESHUTDOWN;
+ if(flush&&inst->writeback_lost)return -EIO;
  admitted++;assert(virtio_blk_stop(inst)==-EBUSY&&inst->blk.valid&&!hw.resets);
  return 0;
 }
@@ -123,9 +147,22 @@ static void check_call_wrappers(void){
  }
  hw=(__typeof__(hw)){0};io_calls=admitted=0;
  g_insts[0]=(virtio_blk_inst_t){.vt={.read32=read32,.write32=write32},
-  .blk={.valid=1},.ever_published=1,.transport_live=1};
+  .blk={.valid=1},.ever_published=1,.transport_live=1,.write_epoch=1,.writeback_pending=true};
  assert(!virtio_blk_flush(0)&&io_calls==1&&admitted==1&&!g_insts[0].active_calls&&!g_insts[0].consumer_refs);
+ assert(!g_insts[0].writeback_pending);
  assert(!virtio_blk_stop(&g_insts[0])&&hw.resets==1);
+
+ device_t active={0};
+ g_insts[0]=(virtio_blk_inst_t){.blk={.valid=1},.device=&active,
+  .ever_published=1,.transport_live=1};
+ io_calls=0;
+ virtio_blk_fail_queue_locked(&g_insts[0],NULL);
+ assert(!g_insts[0].writeback_lost&&g_insts[0].write_epoch==1);
+ assert(!virtio_blk_flush(0)&&!io_calls);
+ g_insts[0].writeback_pending=true;
+ virtio_blk_fail_queue_locked(&g_insts[0],NULL);
+ assert(g_insts[0].writeback_lost&&g_insts[0].write_epoch==2);
+ assert(virtio_blk_flush(0)==-EIO&&io_calls==1&&g_insts[0].writeback_pending);
 }
 '''
 
@@ -143,6 +180,8 @@ class VirtioStopAck(unittest.TestCase):
         code += function(block[block.index('static int virtio_blk_stop(void *context)\n{'):], 'virtio_blk_stop')
         code += function(block, 'virtio_blk_driver_remove')
         code += WRAPPER_MODEL
+        code += function(block[block.index('static void virtio_blk_fail_queue_locked(virtio_blk_inst_t *inst,\n                                         proc_wake_q_t *wake_q) {'):],
+                         'virtio_blk_fail_queue_locked')
         code += function(block, 'virtio_blk_get_instance')
         code += function(block, 'virtio_blk_put_instance')
         code += '\n'.join(function(block, name) for name in (

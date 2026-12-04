@@ -81,7 +81,7 @@ int main(void)
     assert(a20_rust_handle_table_capacity(state) == INITIAL_CAPACITY);
     assert(a20_rust_handle_table_abort_many(state, slots, 1) == 1);
     assert(a20_rust_handle_table_install_at(
-               state, slots[0], (void *)object_a, 7, 5, 0, 2, 2, 0) == slots[0]);
+               state, slots[0], (void *)object_a, 7, 5, 0, 2, 2, 0, 0) == slots[0]);
     assert(a20_rust_handle_table_used(state) == 2);
 
     /* First half of growth succeeds, second fails. State and old buffers stay
@@ -129,9 +129,9 @@ int main(void)
     /* C ht_alloc_slot starts at the containing bitmap word, so fixed slot 7
      * leaves slot 0 as the next ordinary allocation in word zero. */
     assert(a20_rust_handle_table_install_at(
-               state, 7, (void *)object_a, 7, 1, 0, 0, 0, 0) == 7);
+               state, 7, (void *)object_a, 7, 1, 0, 0, 0, 0, 0) == 7);
     assert(a20_rust_handle_table_install_at(
-               state, 7, (void *)object_b, 7, 1, 0, 0, 0, 0) == -10);
+               state, 7, (void *)object_b, 7, 1, 0, 0, 0, 0, 0) == -10);
     assert(a20_rust_handle_table_reserve_many(state, 1, slots) == 0);
     assert(slots[0] == 0);
     const uint32_t abort_pair2[] = { 7, slots[0] };
@@ -145,10 +145,10 @@ int main(void)
      * one Rust transition. In particular install_at reserves first, then must
      * commit CLOSING -> ACTIVE. */
     assert(a20_rust_handle_table_install_at(
-               state, 3, (void *)object_a, 7, 5, 0, 2, 2, 0) == 3);
+               state, 3, (void *)object_a, 7, 5, 0, 2, 2, 0, 0) == 3);
     assert(a20_rust_handle_table_used(state) == 1);
     assert(a20_rust_handle_table_install_at(
-               state, 3, (void *)object_b, 7, 5, 0, 0, 0, 0) == -10);
+               state, 3, (void *)object_b, 7, 5, 0, 0, 0, 0, 0) == -10);
     memset(&snapshot, 0, sizeof(snapshot));
     assert(a20_rust_handle_table_lookup(
                state, 3, 7, 1, 0, &snapshot) == 0);
@@ -162,7 +162,7 @@ int main(void)
 
     /* Non-autoclose expiry leaves an allocated unusable handle until remove. */
     assert(a20_rust_handle_table_install_at(
-               state, 4, (void *)object_b, 8, 3, 5, 0, 1, 0) == 4);
+               state, 4, (void *)object_b, 8, 3, 5, 0, 1, 0, 0) == 4);
     detached = NULL;
     detached_type = 0;
     assert(a20_rust_handle_table_expire(
@@ -175,7 +175,7 @@ int main(void)
 
     /* AUTOCLOSE expiry detaches and releases the slot exactly once. */
     assert(a20_rust_handle_table_install_at(
-               state, 5, (void *)object_c, 9, 1, 9, 0, 5, 0) == 5);
+               state, 5, (void *)object_c, 9, 1, 9, 0, 5, 0, 0) == 5);
     detached = NULL;
     detached_type = 0;
     assert(a20_rust_handle_table_expire(
@@ -187,18 +187,26 @@ int main(void)
     uint32_t commit_slot[1];
     assert(a20_rust_handle_table_reserve_many(state, 1, commit_slot) == 0);
     assert(a20_rust_handle_table_commit(
-               state, commit_slot[0], (void *)object_b, 8, 1, 0, 0, 0, 0) == 0);
+               state, commit_slot[0], (void *)object_b, 8, 1, 0, 0, 0, 0, 0) == 0);
     assert(a20_rust_handle_table_commit(
-               state, commit_slot[0], (void *)object_c, 8, 1, 0, 0, 0, 0) == -12);
+               state, commit_slot[0], (void *)object_c, 8, 1, 0, 0, 0, 0, 0) == -12);
     uint32_t abort_slot[1];
     assert(a20_rust_handle_table_reserve_many(state, 1, abort_slot) == 0);
     const uint32_t abort_slots[] = { abort_slot[0], abort_slot[0] };
     assert(a20_rust_handle_table_abort_many(state, abort_slots, 2) == 1);
     assert(a20_rust_handle_table_used(state) == 2);
 
+    /* Quota is independent of live slots: lowering it below the used count
+     * keeps existing handles valid and rejects only new installations. */
+    assert(a20_rust_handle_table_get_quota(state) == MAX_CAPACITY);
+    assert(a20_rust_handle_table_set_quota(state, 1) == 0);
+    assert(a20_rust_handle_table_get_quota(state) == 1);
+    assert(a20_rust_handle_table_set_quota(state, MAX_CAPACITY + 1) < 0);
+    assert(a20_rust_handle_table_set_quota(state, MAX_CAPACITY) == 0);
+
     /* Teardown must drain a mix of live entries and a reservation. */
     assert(a20_rust_handle_table_install_at(
-               state, 1, (void *)object_c, 9, 1, 0, 0, 0, 0) == 1);
+               state, 1, (void *)object_c, 9, 1, 0, 0, 0, 0, 0) == 1);
     uint32_t reserved_slot[1];
     assert(a20_rust_handle_table_reserve_many(state, 1, reserved_slot) == 0);
     uint32_t cursor = 0;

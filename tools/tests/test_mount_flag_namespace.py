@@ -24,10 +24,15 @@ PRELUDE = r'''
 #include <assert.h>
 #define MNTNS_MAX_MOUNTS 4
 #define VFS_MOUNT_NS_SHARED 0x40000000
-typedef struct {int flags;unsigned detached,publish_ready,teardown_running;const char *path;} mount_t;
+typedef struct mount {
+ int flags;
+ unsigned detached,publish_ready,teardown_running,wrong_detached;
+ char path[32];
+} mount_t;
 typedef struct {mount_t *mounts[4];int nmounts;} mnt_namespace_t;
-typedef struct {const char *path;uint32_t ready,teardown,detached;} vfs_mount_match_t;
-extern int a20_vfs_find_mount(const char *,int,int,const vfs_mount_match_t *,size_t);
+typedef struct {size_t path,ready,teardown,detached;} vfs_mount_match_layout_t;
+extern int a20_vfs_find_mount_in_table(const char *,int,int,mount_t *const *,
+                                      size_t,const vfs_mount_match_layout_t *);
 static mnt_namespace_t ns;
 static int locked;
 static mnt_namespace_t *mntns_current(void){return &ns;}
@@ -45,6 +50,7 @@ int main(void){
  ns=(mnt_namespace_t){.mounts={&root,&run},.nmounts=2};
  for(int attributes=0;attributes<16;attributes++){
   assert(mount_update_existing("/extra/run",attributes)==1);
+  run.wrong_detached=!!(attributes&2);
   if(vfs_find_mount_common("/extra/run/dbus/system_bus_socket",0,0)!=&run)return 7;
   assert(!run.detached&&run.flags==attributes);
  }
@@ -81,8 +87,8 @@ class MountFlagNamespace(unittest.TestCase):
                             "-C", "panic=abort", "-O", str(rs), "-o", str(lib)], check=True)
             for broken in (False, True):
                 code = root / ("old.c" if broken else "new.c")
-                body = selected.replace("cands[n].detached = m->detached;",
-                                        "cands[n].detached = !!(m->flags & 2);") if broken else selected
+                body = selected.replace("offsetof(mount_t, detached)",
+                                        "offsetof(mount_t, wrong_detached)") if broken else selected
                 code.write_text(PRELUDE + body + MAIN)
                 binary = code.with_suffix("")
                 subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Werror",

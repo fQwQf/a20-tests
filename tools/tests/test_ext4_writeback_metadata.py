@@ -35,6 +35,7 @@ static unsigned char block_image[4096];
 static void *kmalloc(size_t n){return fail_alloc?NULL:malloc(n);}
 static void kfree(void *p){free(p);}
 static int ext4_record_status(ext4_sb_info_t *s,int status){(void)s;return status;}
+static int ext4_journal_before_update(ext4_sb_info_t *s){(void)s;return 0;}
 static inline void rw_mutex_write_lock(pthread_mutex_t *p){assert(!pthread_mutex_lock(p));}
 static inline void rw_mutex_write_unlock(pthread_mutex_t *p){assert(!pthread_mutex_unlock(p));}
 static int ext4_is_inconsistent(ext4_sb_info_t *p){(void)p;return 0;}
@@ -99,13 +100,15 @@ int main(void){
 
 class Ext4WritebackMetadata(unittest.TestCase):
     def test_stale_open_and_concurrent_unlink(self):
-        source = (ROOT / "kernel/fs/diskfs/ext4_file.c").read_text()
+        source = (ROOT / "kernel/fs/diskfs/ext4/ext4_file.c").read_text()
         names = ("ext4_fctx_inode", "ext4_fctx_inode_dirty", "ext4_publish_size",
                  "ext4_fctx_set_size", "ext4_discard_data_block",
                  "ext4_prepare_data_block", "ext4_fwrite_unlocked", "ext4_fwrite")
         code = "\n".join(function(source, name) for name in names)
+        journal = (ROOT / "kernel/fs/diskfs/ext4/ext4_journal.c").read_text()
+        code = function(journal, "ext4_lock_update") + "\n" + code
         stale = code.replace("    ext4_fctx_inode_dirty(fc);\n    int ret", "    int ret")
-        unlocked = code.replace("    rw_mutex_write_lock(&fc->sb->metadata_lock);", "").replace(
+        unlocked = code.replace("    int lock_status = ext4_lock_update(fc->sb);", "    int lock_status = 0;").replace(
             "    rw_mutex_write_unlock(&fc->sb->metadata_lock);", "")
         with tempfile.TemporaryDirectory() as directory:
             def run(body, name):

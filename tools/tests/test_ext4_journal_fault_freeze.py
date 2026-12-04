@@ -56,7 +56,7 @@ int main(void){
 
 class JournalFaultFreeze(unittest.TestCase):
     def test_c_collector_freezes_before_cache_mutation(self):
-        source = (ROOT / 'kernel/fs/diskfs/ext4_journal.c').read_text()
+        source = (ROOT / 'kernel/fs/diskfs/ext4/ext4_journal.c').read_text()
         code = function(source, 'ext4_journal_meta_write')
         guard = '''    if (ej->txn_faulted || ej->txn_phase != JBD2_TXN_COLLECTING) {
         mutex_unlock(&ej->lock);

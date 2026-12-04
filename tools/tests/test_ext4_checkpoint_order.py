@@ -13,11 +13,12 @@ PRE=r'''
 #include <assert.h>
 #include <string.h>
 #include <stdint.h>
-#define JBD2_TXN_COMMITTED_NEEDS_CHECKPOINT 2U
-#define JBD2_TXN_CHECKPOINTED_NEEDS_LOG_CLEAR 3U
+#define JBD2_CHECKPOINT_HOME 2U
+#define JBD2_CHECKPOINT_CLEAR 3U
 typedef struct {int held,writes,fail,crashes,checkpoint;} cache_t;
 typedef struct {cache_t *bc;} fs_t;
-typedef struct {uint32_t txn_phase;} ext4_journal_t;
+typedef struct {fs_t *fs;} jbd2_t;
+typedef struct {uint32_t checkpoint;} ext4_journal_t;
 static int bcache_sync_held(cache_t *bc){
 #ifdef CONFIG_UFSD_RUST_JBD2_POLICY
  if(!bc->checkpoint)return 0;
@@ -36,35 +37,37 @@ __attribute__((unused)) static void bcache_release_holds(cache_t *bc){
  bc->held=0;
 }
 static void jbd2_crash_point(ext4_journal_t *ej,const char *point){(void)ej;assert(!strcmp(point,"post-checkpoint"));}
-static int checkpoint(ext4_journal_t *ej,fs_t *fs){
- int ret=0;uint32_t txn_phase=ej->txn_phase;
+static int checkpoint(ext4_journal_t *ej,jbd2_t *j){
+ int ret=0;
 '''
 MAIN=r'''
-out:return ret;
+return ret;
 }
 int main(void){
- cache_t bc={.held=1,.fail=1};fs_t fs={&bc};ext4_journal_t ej={2};
- assert(checkpoint(&ej,&fs)==-5);
+ cache_t bc={.held=1,.fail=1};fs_t fs={&bc};jbd2_t j={&fs};ext4_journal_t ej={2};
+ assert(checkpoint(&ej,&j)==-5);
 #ifdef CONFIG_UFSD_RUST_JBD2_POLICY
  assert(!bc.held&&bc.checkpoint);
 #else
  assert(bc.held==1);
 #endif
- assert(bc.writes==1&&ej.txn_phase==2);
+ assert(bc.writes==1&&ej.checkpoint==2);
  bc.fail=0;
- assert(checkpoint(&ej,&fs)==0);
- assert(bc.held==0&&bc.writes==2&&ej.txn_phase==3);
+ assert(checkpoint(&ej,&j)==0);
+ assert(bc.held==0&&bc.writes==2&&ej.checkpoint==3);
  return 0;
 }
 '''
 class CheckpointOrder(unittest.TestCase):
  def test_failed_checkpoint_retains_selection_and_retry_phase(self):
-  s=(ROOT/'kernel/fs/diskfs/ext4_journal.c').read_text()
-  a=s.index('    if (txn_phase == JBD2_TXN_COMMITTED_NEEDS_CHECKPOINT) {')
-  b=s.index('    checkpoint_done = timer_get_ticks();',a)
+  s=(ROOT/'kernel/fs/diskfs/ext4/ext4_journal.c').read_text()
+  a=s.index('    if (ej->checkpoint == JBD2_CHECKPOINT_HOME) {')
+  b=s.index('    ret = jbd2_write_journal_superblock(',a)
   code=s[a:b]
-  early_release=code.replace('        ret = bcache_sync_held(fs->bc);','        bcache_release_holds(fs->bc);\n        ret = bcache_sync_held(fs->bc);')
-  missing_capture=code.replace('#ifdef CONFIG_UFSD_RUST_JBD2_POLICY\n        /* The user Rust cache snapshots its held set into a retained\n         * checkpoint list on release; sync_held consumes that list. */\n        bcache_release_holds(fs->bc);\n#endif','')
+  early_release=code.replace('        ret = bcache_sync_held(j->fs->bc);','        bcache_release_holds(j->fs->bc);\n        ret = bcache_sync_held(j->fs->bc);')
+  capture_end=code.index('#endif')
+  missing_capture=code[:code.index('#ifdef')] + code[capture_end + len('#endif'):]
+  self.assertNotEqual(early_release,code)
   self.assertNotEqual(missing_capture,code)
   with tempfile.TemporaryDirectory(prefix='a20-jbd2-checkpoint-') as d:
    p=Path(d)

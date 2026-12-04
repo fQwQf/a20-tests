@@ -36,7 +36,7 @@ int main(void){
 '''
 class MountContract(unittest.TestCase):
  def test_mode_parameters_and_external_sources_fail_closed(self):
-  s=(ROOT/'kernel/fs/diskfs/ext4.c').read_text()
+  s=(ROOT/'kernel/fs/diskfs/ext4/ext4.c').read_text()
   options=extract_function(s,'int ext4_validate_mount_options(const char *opts)')
   source=extract_function(s,'static int ext4_validate_journal_source(const ext4_superblock_t *sb)')
   old=options.replace("(option_len == len ||\n                 (len > option_len && p[option_len] == '='))",'option_len == len')
@@ -51,7 +51,7 @@ class MountContract(unittest.TestCase):
     else:self.assertNotEqual(r.returncode,0)
 
  def test_error_retry_flushes_cached_state_to_durable_media(self):
-  source=(ROOT/'kernel/fs/diskfs/ext4.c').read_text()
+  source=(ROOT/'kernel/fs/diskfs/ext4/ext4.c').read_text()
   transition=extract_function(source,'static uint16_t ext4_state_transition(uint16_t state, int transition)')
   persist=extract_function(source,'static int ext4_persist_state_transition(bcache_t *bc, int transition)\n{')
   record=extract_function(source,'int ext4_record_status(ext4_sb_info_t *sb, int status)\n{')

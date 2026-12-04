@@ -203,7 +203,7 @@ def main():
             "kernel/include/drivers/core/driver_hwapi.h", "kernel/drivers/bus/pci_bus.c",
             "tools/mk/driver-modules.mk", "kernel/drvmod/framework.c", "user/Makefile",
             "kernel/fs/mount_setup.c", "kernel/include/fs/mount_setup.h", "tools/packaging/mkrootfs.py",
-            "kernel/fs/diskfs/ext4.c", "kernel/fs/diskfs/ext4_csum.c",
+            "kernel/fs/diskfs/ext4/ext4.c", "kernel/fs/diskfs/ext4/ext4_csum.c",
             "kernel/fs/procfs/procfs_render.c")}
         build = subprocess.check_output(["make", "-s", *flags, "print-build-dir"],
                                         cwd=ROOT, text=True).strip()

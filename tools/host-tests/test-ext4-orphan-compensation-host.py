@@ -61,7 +61,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     report = {'passed': False, 'scope': 'shared Native backend with real file/block I/O; not Native ABI or guest crash certification'}
     try:
-        modules = [('extent', 'kernel/fs/diskfs/ext4_extent_txn.rs'),
+        modules = [('extent', 'kernel/fs/diskfs/ext4/ext4_extent_txn.rs'),
                    ('orphan', 'user/svc/ext4_orphan.rs'),
                    ('cache', 'user/svc/fscompat/bcache_user.rs')]
         wrapper = out / 'host.rs'
@@ -71,7 +71,7 @@ def main():
                      '-C', 'opt-level=1', wrapper, '-o', library], out / 'build-rust.log')
         if built.returncode:
             raise RuntimeError('Rust backend build failed')
-        sources = ['kernel/fs/diskfs/' + n + '.c' for n in
+        sources = ['kernel/fs/diskfs/ext4/' + n + '.c' for n in
                    ['ext4', 'ext4_namei', 'ext4_file', 'ext4_journal', 'ext4_csum', 'ext4_sync', 'ext4_xattr']]
         fixture = ('tests/tools/tests/ext4_create_rollback/fixture.c' if args.create_rollback else
                    'tests/tools/tests/ext4_directory_grow/fixture.c' if args.directory_grow else
@@ -93,7 +93,7 @@ def main():
         if built.returncode:
             raise RuntimeError('C backend build failed')
         inputs = sources + [p for _, p in modules] + [
-            'kernel/fs/diskfs/tests/ext4_partial_trunc_host.c', 'kernel/include/fs/ext4.h']
+            'kernel/fs/diskfs/ext4/tests/ext4_partial_trunc_host.c', 'kernel/include/fs/ext4.h']
         if args.hardlink_unlink:
             inputs.append('tests/tools/tests/ext4_unlink_rollback/fixture.c')
         report['source_sha256'] = {p: sha(ROOT / p) for p in inputs}

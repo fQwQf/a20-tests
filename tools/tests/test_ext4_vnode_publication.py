@@ -10,6 +10,7 @@ from tests.tools.tests.test_usb_hid_readiness import function
 ROOT=Path(__file__).resolve().parents[3]
 PRE=r'''
 #include <assert.h>
+#include <errno.h>
 #include <pthread.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -23,9 +24,10 @@ PRE=r'''
 #define VFS_FT_SYMLINK 3
 #define a20_perf_count(x) ((void)0)
 typedef struct {int unused;} ext4_sb_info_t;
-typedef struct {unsigned i_mode,i_uid,i_gid;} ext4_inode_t;
+typedef struct {unsigned i_mode,i_uid,i_gid,size;} ext4_inode_t;
 typedef struct {ext4_sb_info_t *sb;uint32_t inode_num;uint64_t file_size;int type,unlinked;struct ext4_vnode_priv *orphan_owner_next;unsigned open_count;} ext4_vnode_priv_t;
 typedef struct vnode {uint64_t ino,size;int type;unsigned mode,uid,gid;int refs;struct vnode *parent;void *ops,*fs_data,*mnt;} vnode_t;
+static unsigned ext4_inode_size(const ext4_inode_t *i){return i->size;}
 static int live,orphan_reaps,g_ext4_vnode_ops;
 static void *kmalloc(size_t n){void*p=malloc(n);if(p)__atomic_add_fetch(&live,1,__ATOMIC_RELAXED);return p;}
 static void kfree(void*p){if(p){__atomic_sub_fetch(&live,1,__ATOMIC_RELAXED);free(p);}}
@@ -38,7 +40,7 @@ static void vnode_put(vnode_t*v){if(!__atomic_sub_fetch(&v->refs,1,__ATOMIC_ACQ_
 static pthread_barrier_t cold;
 static int force_cold=1;
 static int ext4_read_inode(ext4_sb_info_t*s,uint32_t i,ext4_inode_t*o){(void)s;(void)i;
- if(force_cold)pthread_barrier_wait(&cold);*o=(ext4_inode_t){S_IFREG|0644,1000,1000};return 0;}
+ if(force_cold)pthread_barrier_wait(&cold);*o=(ext4_inode_t){S_IFREG|0644,1000,1000,0};return 0;}
 typedef struct {ext4_sb_info_t*sb;uint32_t ino;vnode_t*vn;int hash_next,hash_prev,free_next;} ext4_vcache_ent_t;
 static ext4_vcache_ent_t g_ext4_vcache[EXT4_VCACHE_MAX];
 static int g_ext4_vcache_hash[EXT4_VCACHE_HASH_SIZE],g_ext4_vcache_free_list,g_ext4_vcache_initialized;
@@ -50,7 +52,7 @@ MAIN=r'''
 static ext4_sb_info_t sb;
 static vnode_t parent={.refs=1};
 static vnode_t *results[64];
-static void *lookup(void *i){results[(uintptr_t)i]=ext4_make_vnode(&sb,1,0,VFS_FT_REGULAR,&parent);return NULL;}
+static void *lookup(void *i){assert(ext4_make_vnode(&sb,1,NULL,VFS_FT_REGULAR,&parent,&results[(uintptr_t)i])==0);return NULL;}
 int main(void){pthread_t threads[64];pthread_barrier_init(&cold,NULL,64);
  for(uintptr_t i=0;i<64;i++)assert(!pthread_create(&threads[i],NULL,lookup,(void*)i));
  for(unsigned i=0;i<64;i++)pthread_join(threads[i],NULL);
@@ -61,16 +63,16 @@ int main(void){pthread_t threads[64];pthread_barrier_init(&cold,NULL,64);
  assert(orphan_reaps==1&&parent.refs==1&&live==0);
  force_cold=0;
  for(unsigned i=0;i<EXT4_VCACHE_MAX;i++){
-  vnode_t*v=ext4_make_vnode(&sb,i+2,0,VFS_FT_REGULAR,&parent);assert(v);vnode_put(v);
+  vnode_t*v=NULL;assert(ext4_make_vnode(&sb,i+2,NULL,VFS_FT_REGULAR,&parent,&v)==0);assert(v);vnode_put(v);
  }
- assert(!ext4_make_vnode(&sb,1000,0,VFS_FT_REGULAR,&parent));
+ vnode_t*overflow=NULL;assert(ext4_make_vnode(&sb,1000,NULL,VFS_FT_REGULAR,&parent,&overflow)==-ENOMEM);assert(!overflow);
  for(unsigned i=0;i<EXT4_VCACHE_MAX;i++)vnode_put(ext4_vnode_cache_remove(&sb,i+2));
  assert(parent.refs==1&&live==0);return 0;
 }
 '''
 class Ext4VnodePublication(unittest.TestCase):
  def test_concurrent_miss_publication_and_full_cache(self):
-  source=(ROOT/'kernel/fs/diskfs/ext4.c').read_text()
+  source=(ROOT/'kernel/fs/diskfs/ext4/ext4.c').read_text()
   funcs=('ext4_vcache_hash_key','ext4_vcache_init_locked','ext4_vcache_link_hash_locked','ext4_vcache_unlink_hash_locked','ext4_vcache_free_slot_locked','ext4_vnode_cache_lookup','ext4_vnode_cache_insert','ext4_vnode_cache_remove','ext4_make_vnode')
   code=''.join(function(source,n) for n in funcs)
   with tempfile.TemporaryDirectory() as d:

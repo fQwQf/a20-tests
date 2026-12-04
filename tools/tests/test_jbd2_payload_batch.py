@@ -89,7 +89,7 @@ int main(void){
 
 class JournalPayloadBatch(unittest.TestCase):
     def test_production_payload(self):
-        source = (ROOT / "kernel/fs/diskfs/ext4_journal.c").read_text()
+        source = (ROOT / "kernel/fs/diskfs/ext4/ext4_journal.c").read_text()
         function = extract_function(source, "static int jbd2_write_transaction_data(")
         with tempfile.TemporaryDirectory() as directory:
             code = Path(directory) / "test.c"

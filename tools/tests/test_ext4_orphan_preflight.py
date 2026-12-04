@@ -25,6 +25,7 @@ static int ext4_orphan_reap(ext4_sb_info_t *s,uint32_t ino){(void)s;assert(ino==
 static int ext4_journal_poison(ext4_sb_info_t *s){(void)s;poisons++;return 0;}
 static void rw_mutex_write_lock(int*x){(void)x;assert(!lock_depth);lock_depth++;}
 static void rw_mutex_write_unlock(int*x){(void)x;assert(lock_depth==1);lock_depth--;}
+static int ext4_journal_before_update(ext4_sb_info_t *s){(void)s;assert(lock_depth==1);return 0;}
 static void vfs_drop_time_meta_identity(void*m,uint32_t ino){(void)m;assert(ino==12);identity_drops++;}
 static void kfree(void*p){assert(p);freed++;}
 static void vnode_put(vnode_t*v){(void)v;}
@@ -50,8 +51,10 @@ int main(void){
 '''
 class OrphanPreflight(unittest.TestCase):
  def test_release_and_explicit_retry(self):
-  source=(ROOT/'kernel/fs/diskfs/ext4_namei.c').read_text()
+  source=(ROOT/'kernel/fs/diskfs/ext4/ext4_namei.c').read_text()
   code='\n'.join(function(source,name) for name in ('ext4_orphan_vnode_registered','ext4_orphan_unregister_vnode','ext4_orphan_read_vnode_owner','ext4_release_vn','ext4_vnode_finalize_unlinked'))
+  journal=(ROOT/'kernel/fs/diskfs/ext4/ext4_journal.c').read_text()
+  code=function(journal,'ext4_lock_update')+'\n'+code
   old=code.replace('read_ok && sb->journal','sb->journal')
   with tempfile.TemporaryDirectory() as d:
    def run(body,name):

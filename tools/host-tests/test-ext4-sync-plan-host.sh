@@ -15,15 +15,15 @@ if [ "$cleanup" -eq 1 ]; then
 fi
 
 cd "$repo_root"
-sha256sum kernel/fs/diskfs/ext4_sync_plan.rs kernel/fs/diskfs/ext4_sync.c \
+sha256sum kernel/fs/diskfs/ext4/ext4_sync_plan.rs kernel/fs/diskfs/ext4/ext4_sync.c \
     tests/tools/tests/ext4_sync_callback_host.c tests/tools/tests/ext4_sync_c_scope_host.c \
     tests/tools/host-tests/test-ext4-sync-plan-host.sh > "$tmp_dir/source.sha256"
 printf '%s\n' \
-    'rustc --test --edition=2021 kernel/fs/diskfs/ext4_sync_plan.rs' \
+    'rustc --test --edition=2021 kernel/fs/diskfs/ext4/ext4_sync_plan.rs' \
     'cc -std=gnu11 -ffunction-sections -fdata-sections -Wno-builtin-declaration-mismatch -I kernel/arch/riscv64/include -I kernel/include -I kernel -I user tests/tools/tests/ext4_sync_callback_host.c -Wl,--gc-sections' \
     'cc -std=gnu11 -ffunction-sections -fdata-sections -Wno-builtin-declaration-mismatch -I kernel/arch/riscv64/include -I kernel/include -I kernel -I user tests/tools/tests/ext4_sync_c_scope_host.c -Wl,--gc-sections' \
     > "$tmp_dir/run.argv"
-rustc --test --edition=2021 kernel/fs/diskfs/ext4_sync_plan.rs \
+rustc --test --edition=2021 kernel/fs/diskfs/ext4/ext4_sync_plan.rs \
     -o "$tmp_dir/ext4-sync-plan-tests" > "$tmp_dir/rust-tests.log" 2>&1
 "$tmp_dir/ext4-sync-plan-tests" >> "$tmp_dir/rust-tests.log" 2>&1
 

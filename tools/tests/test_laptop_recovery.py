@@ -22,7 +22,7 @@ class LaptopRecoveryTest(unittest.TestCase):
             self.assertEqual(result.returncode,0,result.stderr)
 
     def test_clean_empty_only_upgrade(self):
-        source=(ROOT/"kernel/fs/diskfs/ext4_journal.c").read_text()
+        source=(ROOT/"kernel/fs/diskfs/ext4/ext4_journal.c").read_text()
         prelude=r'''
 #include <stdint.h>
 #include <stddef.h>

@@ -21,6 +21,51 @@ sys.path.insert(0, str((_a20_suite_tools.parent.parent / "tools") / "packaging")
 import mkrootfs  # noqa: E402
 
 
+class TestBuildSpace(unittest.TestCase):
+    def test_sparse_large_disk_on_shared_filesystem(self):
+        mb = mkrootfs.MIB
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)
+            with mock.patch.object(mkrootfs, "check_staging_space") as check:
+                mkrootfs.check_build_space(path, path, path, 2300*mb, 80*mb, 16384*mb, True)
+            self.assertEqual(check.call_count, 1)
+            need = check.call_args.args[1]
+            self.assertGreater(need, 2*2300 + 80)
+            self.assertLess(need, 6144)
+
+    def test_separate_devices_and_directory_rename(self):
+        mb = mkrootfs.MIB
+        staging, output, cache = (mock.Mock() for _ in range(3))
+        for device, path in enumerate((staging, output, cache)):
+            path.stat.return_value.st_dev = device
+        with mock.patch.object(mkrootfs, "check_staging_space") as check:
+            mkrootfs.check_build_space(staging, output, cache, 100*mb, 10*mb, 16384*mb, False)
+            check.assert_has_calls([mock.call(staging, 238), mock.call(output, 238),
+                                    mock.call(cache, 138)], any_order=True)
+            self.assertEqual(check.call_count, 3)
+            check.reset_mock()
+            mkrootfs.check_build_space(staging, staging, cache, 100*mb, 0, 16384*mb, False)
+            check.assert_called_once_with(staging, 238)
+
+    def test_missing_archives_only(self):
+        result = mock.Mock(returncode=0, stdout='[{"name":"a","version":"1.2-r0",'
+                           '"file-size":17,"installed-size":100},'
+                           '{"name":"b","version":"1-r2","file-size":12}]')
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(
+                mkrootfs.subprocess, "run", return_value=result):
+            (Path(d)/"a-1.2-r0.01234567.apk").touch()
+            self.assertEqual(mkrootfs.package_space(["apk"], ["apk", "add"], [], ["a", "b"], Path(d)),
+                             (100, 12))
+
+
+    def test_legacy_query_uses_simulated_world_size(self):
+        results = [mock.Mock(returncode=1), mock.Mock(returncode=0,
+                   stdout="OK: 1.5 MiB in 2 packages\n")]
+        with mock.patch.object(mkrootfs.subprocess, "run", side_effect=results):
+            self.assertEqual(mkrootfs.package_space(["apk"], ["apk", "add"], [], ["a"], Path(".")),
+                             (1572864, 1572864))
+
+
 class TestMkfsExt4Resolution(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()

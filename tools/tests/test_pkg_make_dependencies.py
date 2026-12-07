@@ -27,7 +27,9 @@ class PackageMakeDependencyTests(unittest.TestCase):
         # database is still emitted and contains the resolved dependency graph.
         self.assertIn(result.returncode, (0, 1), result.stderr)
         self.assertRegex(result.stdout, r"(?m)^pkg-repo: pkgs$")
-        self.assertRegex(result.stdout, r"(?m)^image-world: pkg-repo(?:\s|$)")
+        self.assertRegex(result.stdout, r"(?m)^image-world: .*kernel\.elf")
+        self.assertRegex(result.stdout, r"(?m)^image-world: .*WORLD_REPO_FLAG := --publish-repo")
+        self.assertRegex(result.stdout, r"(?m)^world-for-boot: .*kernel\.elf")
         self.assertRegex(result.stdout, r"(?m)^pkgs: .*kernel\.elf.*pkg-key(?:\s|$)")
 
 

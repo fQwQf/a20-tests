@@ -17,6 +17,12 @@ class DrmBinding(unittest.TestCase):
         cls.temp=tempfile.TemporaryDirectory(prefix='a20-drm-binding-');cls.addClassCleanup(cls.temp.cleanup)
         work=Path(cls.temp.name)
         stubs=dict(STUBS)
+        stubs["core/klog.h"] += """
+enum { KLOG_DEBUG, KLOG_INFO, KLOG_WARN, KLOG_ERR };
+int klog_event_write(int level, const char *facility, const char *fmt, ...);
+#define klog_event klog_event_write
+"""
+
         for p in ['core/defs.h','mm/mm.h']:stubs.pop(p)
         stubs.update({
           'core/arch.h':'#pragma once\n#include "'+str(ROOT/'kernel/include/core/arch.h')+'"\n#undef PAGE_OFFSET\nextern uintptr_t host_page_offset;\n#define PAGE_OFFSET host_page_offset\n',
@@ -69,7 +75,7 @@ int copy_to_user(void *,const void *,size_t);
     def test_fd_install_failure_returns_the_export_pin(self):self.run_case('fd-failure')
     def test_errors_return_every_active_call(self):self.run_case('errors')
     def test_open_allocation_failures_leave_no_file_or_publication_owner(self):
-        for at in range(5):
+        for at in range(6):
             with self.subTest(allocation=at):self.run_case('open-oom-'+str(at))
 
     def test_missing_remove_cannot_authorize_persistent_drm_backing(self):self.run_case('missing-remove')
@@ -90,6 +96,7 @@ int copy_to_user(void *,const void *,size_t);
     def test_file_import_copyout(self):self.run_case("file-import-copyout")
     def test_file_flink(self):self.run_case("file-flink")
     def test_file_flink_rollback(self):self.run_case("file-flink-rollback")
+    def test_file_refresh(self):self.run_case("file-refresh")
     def test_file_framebuffer(self):self.run_case("file-framebuffer")
     def test_file_getfb_rollback(self):self.run_case("file-getfb-rollback")
     def test_file_stop_entries(self):self.run_case("file-stop-entries")

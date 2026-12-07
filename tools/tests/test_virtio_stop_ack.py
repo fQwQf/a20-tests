@@ -31,13 +31,13 @@ struct virtio_transport {
 };
 typedef struct {void *drv_priv;} device_t;
 typedef struct {virtio_transport_t vt;device_t *device;int valid,transport_live,published,closing,irq_registered,irq;uint32_t active_calls;void *ring_mem;} virtio_net_inst_t;
-typedef struct {int in_use,done,result,in_flight_counted,waiters;} virtio_blk_req_t;
+typedef struct {int in_use,done,result,in_flight_counted,waiters,write;} virtio_blk_req_t;
 typedef struct {int unused;} proc_wake_q_t;
 typedef struct {
- struct {int valid;} blk;
+ struct {int valid;uint64_t capacity;} blk;
  virtio_transport_t vt;
  int slot,in_flight,irq_registered,transport_live,ever_published,closing,lock;
- uint32_t active_calls,consumer_refs;
+ uint32_t active_calls,consumer_refs,transfer_sectors;
  uint64_t write_epoch;
  bool writeback_pending,writeback_lost;
  uint16_t request_slots;
@@ -85,7 +85,7 @@ int main(void){
   assert(virtio_net_driver_remove(&dev)==-ETIMEDOUT);
   assert(dev.drv_priv==&net&&!net.valid&&net.irq_registered&&net.ring_mem==&net);
   assert(!hw.frees&&!hw.teardowns&&!hw.ring_frees&&hw.resets==1);
-  assert(!virtio_net_irq_handler(7,&net)&&hw.acks==1&&!hw.stack_calls);
+  assert(!virtio_net_irq_handler(7,&net)&&hw.acks==(msix?0U:1U)&&!hw.stack_calls);
   hw.stuck=0;
   assert(!virtio_net_driver_remove(&dev)&&!dev.drv_priv&&!net.irq_registered&&!net.ring_mem);
   assert(hw.resets==2&&hw.reads==4&&hw.ring_frees==1&&hw.frees==(msix?2U:1U));
@@ -117,10 +117,12 @@ WRAPPER_MODEL = r'''
 #define VIRTIO_BLK_SECTOR_SIZE 512
 #define VIRTIO_BLK_BOUNCE_BYTES (64U * 1024U)
 #define PROC_WAKE_EXIT 1
+typedef struct {uint64_t lba; const void *buf; size_t count;} block_write_t;
+static int virtio_blk_batch_window(virtio_blk_inst_t *inst,const block_write_t *ranges,size_t nr,int write){
+ (void)inst;(void)ranges;(void)nr;(void)write;return -EIO;
+}
 static virtio_blk_inst_t g_insts[1];
 static unsigned io_calls,admitted;
-static uintptr_t va_to_pa(const void *ptr){return (uintptr_t)ptr;}
-static bool virtio_blk_direct_range(uintptr_t pa,size_t bytes){(void)pa;(void)bytes;return true;}
 static int virtio_blk_device_init_locked(virtio_blk_inst_t *inst){inst->in_flight=0;return 0;}
 static int wait_queue_collect_all(int *queue,int key,int reason,proc_wake_q_t *wake_q,void *complete){
  (void)queue;(void)key;(void)reason;(void)wake_q;(void)complete;return 0;
@@ -141,6 +143,7 @@ static void check_call_wrappers(void){
   hw=(__typeof__(hw)){0};io_calls=admitted=0;
   g_insts[0]=(virtio_blk_inst_t){.vt={.read32=read32,.write32=write32},
    .blk={.valid=1},.ever_published=1,.transport_live=1};
+  g_insts[0].transfer_sectors=2;
   int rc=writing?virtio_blk_write(0,0,data,3):virtio_blk_read(0,0,data,3);
   assert(rc==-ESHUTDOWN&&io_calls==2&&admitted==1&&!g_insts[0].active_calls&&!g_insts[0].consumer_refs);
   assert(!virtio_blk_stop(&g_insts[0])&&!g_insts[0].blk.valid&&hw.resets==1);
@@ -148,6 +151,8 @@ static void check_call_wrappers(void){
  hw=(__typeof__(hw)){0};io_calls=admitted=0;
  g_insts[0]=(virtio_blk_inst_t){.vt={.read32=read32,.write32=write32},
   .blk={.valid=1},.ever_published=1,.transport_live=1,.write_epoch=1,.writeback_pending=true};
+ /* An in-flight read does not prevent the barrier from cleaning the disk. */
+ g_insts[0].in_flight=1;g_insts[0].request_slots=1;g_insts[0].req[0].in_flight_counted=1;
  assert(!virtio_blk_flush(0)&&io_calls==1&&admitted==1&&!g_insts[0].active_calls&&!g_insts[0].consumer_refs);
  assert(!g_insts[0].writeback_pending);
  assert(!virtio_blk_stop(&g_insts[0])&&hw.resets==1);

@@ -10,6 +10,7 @@ import io
 import json
 from pathlib import Path
 import struct
+import shutil
 import subprocess
 import tarfile
 import tempfile
@@ -100,6 +101,42 @@ class BusyBoxBuild(unittest.TestCase):
 
 
 class DriverImageStaging(unittest.TestCase):
+    @unittest.skipUnless(Path('/usr/sbin/mkfs.fat').exists() and shutil.which('mtype'),
+                         'requires FAT utilities')
+    def test_read_only_consumers_share_only_unchanged_fat_payloads(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            user = root / 'user'
+            user.mkdir()
+            shell = user / 'sh'
+            shell.write_bytes(b'shell')
+            guest = root / 'guest.elf'
+            image = root / 'fat32.img'
+            cmd = [_a20_sys.executable, str(ROOT/'tools/img.py'), 'fat32', '--reuse-fat', '--fat32-img', str(image),
+                   '--fat32-mb', '48', '--user-build-dir', str(user), '--mkfs-fat',
+                   '/usr/sbin/mkfs.fat', '--guest-kernel', str(guest)]
+            def build():
+                return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+            build()
+            before = image.stat()
+            shell.touch()
+            self.assertIn('reused FAT32 image', build())
+            self.assertEqual(image.stat().st_ino, before.st_ino)
+            self.assertEqual(image.stat().st_mtime_ns, before.st_mtime_ns)
+            guest.write_bytes(b'guest1')
+            self.assertNotIn('reused FAT32 image', build())
+            self.assertEqual(subprocess.check_output(['mtype', '-i', image, '::/boot/guest-kernel.elf']),
+                             b'guest1')
+            guest.write_bytes(b'guest2')
+            self.assertNotIn('reused FAT32 image', build())
+            guest.unlink()
+            shell.write_bytes(b'updated')
+            build()
+            self.assertEqual(subprocess.check_output(['mtype', '-i', image, '::/sh']), b'updated')
+            image.write_bytes(b'changed externally')
+            self.assertNotIn('reused FAT32 image', build())
+            self.assertEqual(subprocess.check_output(['mtype', '-i', image, '::/sh']), b'updated')
+
     def test_explicit_disk_image_reads_modules_from_separate_driver_output(self):
         spec = importlib.util.spec_from_file_location("busybox_img", ROOT / "tools/img.py")
         img = importlib.util.module_from_spec(spec)

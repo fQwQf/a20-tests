@@ -1,78 +1,115 @@
-"""Execute the production checkpoint branch with a held-page-only sync adapter."""
-
-import sys as _a20_sys
-from pathlib import Path as _A20Path
-_a20_suite_tools = _A20Path(__file__).resolve().parents[1]
-_a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
+"""Exercise checkpoint retries and recycled file data against the production journal."""
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-ROOT=Path(__file__).resolve().parents[3]
-PRE=r'''
+
+from tests.tools.tests.test_usb_hid_readiness import function
+
+ROOT = Path(__file__).resolve().parents[3]
+SOURCE = ROOT / "kernel/fs/diskfs/ext4/ext4_journal.c"
+
+HARNESS = r'''
 #include <assert.h>
-#include <string.h>
+#include <errno.h>
+#include <stdbool.h>
 #include <stdint.h>
-#define JBD2_TXN_COMMITTED_NEEDS_CHECKPOINT 2U
-#define JBD2_TXN_CHECKPOINTED_NEEDS_LOG_CLEAR 3U
-typedef struct {int held,writes,fail,crashes,checkpoint;} cache_t;
-typedef struct {cache_t *bc;} fs_t;
-typedef struct {uint32_t txn_phase;} ext4_journal_t;
-static int bcache_sync_held(cache_t *bc){
+#include <string.h>
+#define PCACHE_PAGE_SIZE 4096
+enum { JBD2_CHECKPOINT_IDLE, JBD2_CHECKPOINT_HOME, JBD2_CHECKPOINT_CLEAR };
+enum { JBD2_TXN_COLLECTING, WRITING };
+typedef struct { bool held, snapshot; int homes, clears, flushes; } cache_t;
+typedef struct ext4_journal ext4_journal_t;
+typedef struct { cache_t *bc; ext4_journal_t *journal; } ext4_sb_info_t;
+typedef struct { ext4_sb_info_t *fs; uint32_t sequence; } jbd2_t;
+struct ext4_journal {
+    jbd2_t j;
+    unsigned checkpoint, live_blocks, head, phase;
+    bool has_movable_metadata, has_data_metadata, enabled;
+    int lock;
+};
+static int failure, records, writes;
+static void mutex_lock(int *lock) { assert(!*lock); *lock = 1; }
+static void mutex_unlock(int *lock) { assert(*lock); *lock = 0; }
+static unsigned jbd2_txn_phase(ext4_journal_t *ej) { return ej->phase; }
+static bool bcache_page_is_held(cache_t *bc, uint64_t page) { return bc->held && page == 2; }
+static int jbd2_record_block(ext4_journal_t *ej, uint64_t page) {
+    assert(ej->lock && page == 2); records++; return failure == 4 ? -ENOSPC : 0;
+}
+static int bcache_write_bytes(cache_t *bc, uint64_t offset, const void *buf, size_t len) {
+    (void)bc; (void)offset; (void)buf; (void)len; writes++; return 0;
+}
+static void bcache_release_holds(cache_t *bc) {
 #ifdef CONFIG_UFSD_RUST_JBD2_POLICY
- if(!bc->checkpoint)return 0;
- assert(!bc->held);
+    bc->snapshot |= bc->held;
+#endif
+    bc->held = false;
+}
+static int bcache_sync_held(cache_t *bc) {
+#ifdef CONFIG_UFSD_RUST_JBD2_POLICY
+    assert(!bc->held && bc->snapshot);
 #else
- if(!bc->held)return 0;
+    assert(bc->held);
 #endif
- bc->writes++;
- if(bc->fail)return -5;
- bc->checkpoint=0;return 0;
+    bc->homes++;
+    if (failure == 1) return -EIO;
+    bc->snapshot = false;
+    return 0;
 }
-__attribute__((unused)) static void bcache_release_holds(cache_t *bc){
-#ifdef CONFIG_UFSD_RUST_JBD2_POLICY
- bc->checkpoint|=bc->held;
-#endif
- bc->held=0;
+static void jbd2_crash_point(ext4_journal_t *ej, const char *point) {
+    assert(ej->checkpoint == JBD2_CHECKPOINT_CLEAR && !strcmp(point, "post-checkpoint"));
 }
-static void jbd2_crash_point(ext4_journal_t *ej,const char *point){(void)ej;assert(!strcmp(point,"post-checkpoint"));}
-static int checkpoint(ext4_journal_t *ej,fs_t *fs){
- int ret=0;uint32_t txn_phase=ej->txn_phase;
-'''
-MAIN=r'''
-out:return ret;
+static int jbd2_write_journal_superblock(ext4_journal_t *ej, unsigned start,
+                                          unsigned seq, unsigned head) {
+    assert(!start && seq == ej->j.sequence && head == ej->head);
+    ej->j.fs->bc->clears++; return failure == 2 ? -EIO : 0;
 }
-int main(void){
- cache_t bc={.held=1,.fail=1};fs_t fs={&bc};ext4_journal_t ej={2};
- assert(checkpoint(&ej,&fs)==-5);
-#ifdef CONFIG_UFSD_RUST_JBD2_POLICY
- assert(!bc.held&&bc.checkpoint);
-#else
- assert(bc.held==1);
-#endif
- assert(bc.writes==1&&ej.txn_phase==2);
- bc.fail=0;
- assert(checkpoint(&ej,&fs)==0);
- assert(bc.held==0&&bc.writes==2&&ej.txn_phase==3);
- return 0;
+static int jbd2_direct_flush(jbd2_t *j) {
+    j->fs->bc->flushes++; return failure == 3 ? -EIO : 0;
 }
 '''
+
+MAIN = r'''
+int main(void) {
+    cache_t bc = {.held=true};
+    ext4_sb_info_t fs = {.bc=&bc};
+    ext4_journal_t ej = {.j={.fs=&fs}, .enabled=true, .has_movable_metadata=true,
+                          .live_blocks=7, .head=9};
+    fs.journal = &ej;
+    char data[2] = {1,2};
+    /* One unheld page and a partial write to the adjacent recycled page. */
+    assert(!ext4_journal_write_data(&fs, 8191, data, 2));
+    assert(records == 1 && writes == 1 && ej.has_data_metadata && !ej.lock);
+    failure = 4;
+    assert(ext4_journal_write_data(&fs, 8192, data, 2) == -ENOSPC && writes == 1);
+    ej.phase = WRITING;
+    assert(ext4_journal_write_data(&fs, 8192, data, 2) == -EIO && writes == 1);
+    ej.phase = JBD2_TXN_COLLECTING;
+    for (failure=1; failure<=3; failure++) {
+        assert(jbd2_checkpoint_locked(&ej) == -EIO);
+        assert(ej.live_blocks == 7 && ej.has_movable_metadata);
+        assert(ext4_journal_write_data(&fs, 8192, data, 2) == -EIO && writes == 1);
+    }
+    failure = 0;
+    assert(!jbd2_checkpoint_locked(&ej));
+    assert(bc.homes == 2 && bc.clears == 3 && bc.flushes == 2);
+    assert(!ej.live_blocks && !ej.has_movable_metadata && !bc.held && !bc.snapshot);
+    assert(!ext4_journal_write_data(&fs, 8192, data, 2) && records == 2 && writes == 2);
+}
+'''
+
+
 class CheckpointOrder(unittest.TestCase):
- def test_failed_checkpoint_retains_selection_and_retry_phase(self):
-  s=(ROOT/'kernel/fs/diskfs/ext4_journal.c').read_text()
-  a=s.index('    if (txn_phase == JBD2_TXN_COMMITTED_NEEDS_CHECKPOINT) {')
-  b=s.index('    checkpoint_done = timer_get_ticks();',a)
-  code=s[a:b]
-  early_release=code.replace('        ret = bcache_sync_held(fs->bc);','        bcache_release_holds(fs->bc);\n        ret = bcache_sync_held(fs->bc);')
-  missing_capture=code.replace('#ifdef CONFIG_UFSD_RUST_JBD2_POLICY\n        /* The user Rust cache snapshots its held set into a retained\n         * checkpoint list on release; sync_held consumes that list. */\n        bcache_release_holds(fs->bc);\n#endif','')
-  self.assertNotEqual(missing_capture,code)
-  with tempfile.TemporaryDirectory(prefix='a20-jbd2-checkpoint-') as d:
-   p=Path(d)
-   for name,body,flags in [('kernel-fixed',code,[]),('kernel-released-before-sync',early_release,[]),
-      ('user-fixed',code,['-DCONFIG_UFSD_RUST_JBD2_POLICY']),('user-missing-capture',missing_capture,['-DCONFIG_UFSD_RUST_JBD2_POLICY'])]:
-    c=p/(name+'.c');c.write_text(PRE+body+MAIN);exe=p/name
-    subprocess.run(['cc','-std=c11','-Wall','-Wextra','-Werror','-fsanitize=undefined',*flags,str(c),'-o',str(exe)],check=True)
-    r=subprocess.run([str(exe)],capture_output=True)
-    if name.endswith('-fixed'):self.assertEqual(r.returncode,0,r.stderr)
-    else:self.assertNotEqual(r.returncode,0)
-if __name__=='__main__':unittest.main()
+    def test_recycled_block_and_failed_checkpoint(self):
+        source = SOURCE.read_text()
+        body = "\n".join(function(source, name) for name in
+                         ("jbd2_checkpoint_locked", "ext4_journal_write_data"))
+        with tempfile.TemporaryDirectory() as directory:
+            test = Path(directory) / "test.c"
+            exe = test.with_suffix("")
+            test.write_text(HARNESS + body + MAIN)
+            for flags in ([], ["-DCONFIG_UFSD_RUST_JBD2_POLICY"]):
+                subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Werror",
+                                "-fsanitize=undefined", *flags, str(test), "-o", str(exe)],
+                               check=True)
+                subprocess.run([str(exe)], check=True)

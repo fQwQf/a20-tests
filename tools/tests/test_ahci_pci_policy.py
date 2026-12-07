@@ -168,10 +168,10 @@ class AhciPciPolicy(unittest.TestCase):
         self.assertLess(body.index("ahci_take_ownership(port->host_regs, version)"),
                         body.index("ghc | AHCI_GHC_AE | AHCI_GHC_HR"))
         self.assertLess(body.index("ahci_pci_enable_ports(dev, pi)"),
-                        body.index("ahci_wait_link(port)"))
+                        body.index("ahci_wait_link(port,"))
         for device in ("0x0f22U", "0x0f23U"):
             self.assertIn(".device = " + device, self.source)
-        module = (ROOT / "kernel/drvmod/examples/ahci.c").read_text()
+        module = (ROOT / "kernel/drvmod/modules/ahci.c").read_text()
         for device in ("0x0f22", "0x0f23"):
             self.assertIn("A20_DRIVER_MATCH(A20_DRIVER_BUS_PCI, 0x8086, " + device, module)
 

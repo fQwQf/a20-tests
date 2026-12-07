@@ -55,7 +55,7 @@ struct rec {
     uintptr_t start, end;
     uint64_t vm_flags;
     uintptr_t pte_flags;
-    uint32_t vmar_cap;
+    uint32_t max_prot;
 };
 
 struct leaf {
@@ -70,7 +70,7 @@ struct a20_mprotect_rec {
     uintptr_t start, end;
     uint64_t vm_flags;
     uintptr_t pte_flags;
-    uint32_t vmar_cap;
+    uint32_t max_prot;
     uint32_t reserved;
 };
 struct a20_mprotect_leaf {
@@ -134,7 +134,7 @@ static void add_rec(uintptr_t start, uintptr_t end, uint64_t flags)
     g_recs[g_nrec].end = end;
     g_recs[g_nrec].vm_flags = flags;
     g_recs[g_nrec].pte_flags = 0;
-    g_recs[g_nrec].vmar_cap = 0;
+    g_recs[g_nrec].max_prot = PROT_READ | PROT_WRITE | PROT_EXEC;
     g_nrec++;
 }
 
@@ -185,7 +185,7 @@ int a20_mprotect_record_from(const void *mm, uintptr_t va, struct a20_mprotect_r
         out->end = g_recs[i].end;
         out->vm_flags = g_recs[i].vm_flags;
         out->pte_flags = g_recs[i].pte_flags;
-        out->vmar_cap = g_recs[i].vmar_cap;
+        out->max_prot = g_recs[i].max_prot;
         return 1;
     }
     return 0;
@@ -304,7 +304,6 @@ uint32_t a20_mprotect_frame_refs(uint32_t pfn) { (void)pfn; return g_frame_refs;
 void a20_mprotect_flush_icache(uint32_t pfn) { (void)pfn; flush_calls++; }
 
 /* existing symbols the transaction calls directly */
-void mm_seg_index_invalidate(void *mm) { (void)mm; }
 uintptr_t mm_pte_flags_apply_prot(uintptr_t pte, uintptr_t apply)
 {
     return (pte & ~(PTE_R | PTE_W | PTE_X)) | (apply & (PTE_R | PTE_W | PTE_X));
@@ -378,7 +377,7 @@ static void refusals(void)
 
     reset();
     add_rec(0x1000, 0x5000, VM_READ | VM_NATIVE_CAP);
-    g_recs[0].vmar_cap = 3; /* read|write, no exec */
+    g_recs[0].max_prot = 3; /* read|write, no exec */
     check(a20_mprotect_locked_rust(&mm, 0x1000, 0x4000, PROT_READ | PROT_EXEC) == -13,
           "a protection above the Native ceiling is EACCES");
     check(split_calls == 0, "the ceiling refusal happens before the split");

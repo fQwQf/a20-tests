@@ -53,7 +53,7 @@ CRASH_POINTS = [
 # on the command line: QEMU's LoongArch virt board creates /chosen without a
 # bootargs property and drops -append, so a gate that selected its injection
 # point that way would pass on four architectures and prove nothing on the
-# fifth.  Nothing else about the gate depends on bootargs either way.
+# fifth. Recovery boots enable debug output to observe the JBD2 markers.
 def write_script(point=None):
     lines = ["mkdir /extra/j",
              "cat /proc/version > /extra/j/f.txt"]
@@ -63,6 +63,7 @@ def write_script(point=None):
     return "\n".join(lines) + "\n"
 
 READ_SCRIPT = "cat /extra/j/f.txt\npoweroff\n"
+RECOVERY_ARGS = ["-append", "console=ttyS0 a20.log.console=1 a20.log.level=debug"]
 
 # How the repository boots each architecture under QEMU.  Kept here rather than
 # borrowed from the smoke cases because this gate needs two drives (the FAT32
@@ -169,7 +170,7 @@ def run_point(arch, build_dir, workdir, log_dir, delay, e2fsck,
 
     # Boot 2: same image, no injection.  Recovery has to run on its own.
     log2 = os.path.join(log_dir, f"ext4-journal-{arch}-{point}-recover.log")
-    feed(QEMU[arch](kernel, fat_copy, ext_copy, []), READ_SCRIPT, delay,
+    feed(QEMU[arch](kernel, fat_copy, ext_copy, RECOVERY_ARGS), READ_SCRIPT, delay,
          log2, timeout)
     text2 = read_log(log2)
     if "Refusing mount" in text2 or "[EXT4] Mounted" not in text2:
@@ -214,7 +215,7 @@ def run_clean(arch, build_dir, workdir, log_dir, delay, e2fsck, timeout):
     Path(log1 + ".fsck").write_text(fsck_clean(ext_copy, e2fsck))
 
     log2 = os.path.join(log_dir, f"ext4-journal-{arch}-clean-read.log")
-    feed(QEMU[arch](kernel, fat_copy, ext_copy, []), READ_SCRIPT, delay,
+    feed(QEMU[arch](kernel, fat_copy, ext_copy, RECOVERY_ARGS), READ_SCRIPT, delay,
          log2, timeout)
     text2 = read_log(log2)
     if "A20OS version" not in text2:

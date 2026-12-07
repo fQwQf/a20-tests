@@ -43,6 +43,8 @@ PRELUDE = r'''#include <assert.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #define MM_SEG_INDEX_CAPACITY 1024
+#define MM_SEG_INDEX_VALID 1
+#define PAGE_SIZE 4096
 #define A20_PERF_VMA_LOOKUPS 1
 #define A20_PERF_VMA_LOOKUP_STEPS 2
 typedef uintptr_t vaddr_t;
@@ -55,6 +57,7 @@ typedef struct {
     size_t seg_index_capacity, seg_index_count;
     uint8_t seg_index_state;
     size_t seg_index_hint;
+    size_t seg_index_region_hints[16];
 } mm_struct_t;
 static uint64_t steps_value, lookups_value;
 static int fail_next_index_alloc;
@@ -71,7 +74,7 @@ static void *kcalloc_atomic(size_t n, size_t size) {
     return calloc(n, size);
 }
 static void kfree(void *p) { free(p); }
-static void kerr(const char *fmt, ...) { (void)fmt; }
+#define klog_event(level, tag, ...) ((void)0)
 static void panic(const char *message) {
     fprintf(stderr, "%s\n", message); abort();
 }

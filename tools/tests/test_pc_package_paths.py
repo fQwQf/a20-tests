@@ -24,8 +24,8 @@ ROOT = Path(__file__).resolve().parents[3]
 class PcPackagePaths(unittest.TestCase):
     def test_physical_images_use_their_declared_output(self):
         cases = (
-            ('huawei-ct5100', 'pc-uefi-world-disk', 'PC_UEFI_OUTPUT'),
-            ('huawei-ct5100-recovery', 'x86_64-uefi-disk', 'PC_UEFI_OUTPUT'),
+            ('huawei-ct5100', 'package-uefi', 'PC_UEFI_OUTPUT'),
+            ('huawei-ct5100-recovery', 'package-uefi', 'PC_UEFI_OUTPUT'),
             ('huawei-ct5100-bios', 'pc-rescue-iso', 'PC_RESCUE_ISO'),
             ('j1900-pc', 'pc-rescue-iso', 'PC_RESCUE_ISO'),
         )
@@ -34,9 +34,11 @@ class PcPackagePaths(unittest.TestCase):
                 inst = parse_instance(ROOT / 'instances' / (name + '.toml'))
                 with patch('a20_board.exec_make') as make:
                     run_package(inst, ['KERNEL_WERROR=1'], True)
-                make.assert_called_once_with(
-                    inst, target,
-                    ['KERNEL_WERROR=1', f'{variable}={inst.target.boot_media[0]}'], True)
+                expected = ['KERNEL_WERROR=1', f'{variable}={inst.target.boot_media[0]}']
+                if target == 'package-uefi':
+                    expected.extend([f'DEV_MEDIA_DIR=build/dev-media/{name}',
+                                     'PACKAGE_UEFI_OUTPUT=$(PC_UEFI_OUTPUT)'])
+                make.assert_called_once_with(inst, target, expected, True)
 
     def test_world_requires_explicit_distro_mount_policy(self):
         inst = parse_instance(ROOT / 'instances/huawei-ct5100.toml')

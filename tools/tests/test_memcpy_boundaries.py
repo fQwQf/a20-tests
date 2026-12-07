@@ -6,6 +6,7 @@ _a20_suite_tools = _A20Path(__file__).resolve().parents[1]
 _a20_sys.path[:0] = [str(_a20_suite_tools), str(_a20_suite_tools / "fs"), str(_a20_suite_tools.parent.parent / "tools"), str(_a20_suite_tools.parent.parent / "tools/cli")]
 from pathlib import Path
 import subprocess
+import platform
 import tempfile
 import unittest
 
@@ -39,10 +40,14 @@ int main(void) {
             source = work / "test.c"
             source.write_text("#include <stdint.h>\n#include <stddef.h>\n" + body + harness)
             executable = work / "test"
-            subprocess.run(["cc", "-std=gnu99", "-O2", "-fno-builtin",
-                            "-fsanitize=undefined", "-fno-sanitize-recover=all",
-                            str(source), "-o", str(executable)], check=True)
-            subprocess.run([str(executable)], check=True)
+            variants = [[]]
+            if platform.machine() in ("x86_64", "AMD64"):
+                variants.append(["-DCONFIG_X86_64"])
+            for flags in variants:
+                subprocess.run(["cc", *flags, "-std=gnu99", "-O2", "-fno-builtin",
+                                "-fsanitize=undefined", "-fno-sanitize-recover=all",
+                                str(source), "-o", str(executable)], check=True)
+                subprocess.run([str(executable)], check=True)
 
 
 if __name__ == "__main__":

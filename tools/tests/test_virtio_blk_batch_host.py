@@ -1,4 +1,4 @@
-"""Host tests for the real VirtIO block driver's synchronous batch writer.
+"""Host tests for the real VirtIO block driver's multi-segment reads and batch writes.
 
 The production function body is brace-extracted from virtio_blk.c and linked
 against a tiny deterministic model of request allocation/submission/waiting.
@@ -110,14 +110,17 @@ typedef struct virtio_blk_inst {
     int slot;
     int ever_published,closing;
     uint32_t active_calls;
-    size_t request_slots;
-    struct { int valid; } blk;
+    size_t request_slots, transfer_sectors;
+    struct { int valid; uint64_t capacity; } blk;
     test_lock_t lock;
     virtio_blk_req_t req[VIRTIO_BLK_REQ_SLOTS];
 } virtio_blk_inst_t;
 
 static virtio_blk_inst_t g_insts[VIRTIO_MAX_DEVS];
 static unsigned alloc_calls, submit_calls, wait_calls, fallback_calls;
+static unsigned read_submissions;
+static uint8_t *read_buffer;
+static uint64_t read_base;
 static unsigned in_use_now, max_outstanding, outstanding_at_first_wait;
 static unsigned kick_calls, kicks_at_first_wait, submit_notify_nonzero;
 static unsigned kick_submits[32];
@@ -133,7 +136,10 @@ static void reset(void) {
     memset(g_insts, 0, sizeof(g_insts));
     g_insts[0].slot = 0;
     g_insts[0].request_slots = VIRTIO_BLK_MAX_REQ_SLOTS;
+    g_insts[0].transfer_sectors = 256;
     g_insts[0].blk.valid = 1;
+    g_insts[0].blk.capacity = UINT64_MAX;
+    read_submissions = 0;
     g_insts[0].ever_published = 1;
     alloc_calls = submit_calls = wait_calls = fallback_calls = 0;
     in_use_now = max_outstanding = outstanding_at_first_wait = 0;
@@ -194,10 +200,16 @@ static int virtio_blk_submit_req(virtio_blk_inst_t *inst, virtio_blk_req_t *req,
     (void)inst; (void)sectors; (void)write; (void)flush;
     submit_calls++;
     if (!inst->active_calls) fail("submission without call ownership");
+    if (!sectors || sectors > inst->transfer_sectors) fail("request exceeds DMA segment");
     if (close_on_submit == submit_calls) inst->closing = 1;
     if (notify) submit_notify_nonzero++;
     if (lock_depth != 1) fail("submission outside device lock");
     if (fail_submit_call == submit_calls) return -EIO;
+    if (!write) {
+        if (buf != read_buffer + (lba - read_base) * 512)
+            fail("read offset mismatch");
+        memset(buf, (int)(++read_submissions), sectors * 512);
+    }
     req->pending = 1;
     req->borrowed_buf = buf;
     req->lba = lba;
@@ -222,10 +234,20 @@ static int virtio_blk_wait_req_timed(virtio_blk_inst_t *inst,
     in_use_now--;
     return fail_wait_call == wait_calls ? -EIO : 0;
 }
-static int blk_write_sector(block_dev_t *dev, uint64_t lba,
-                            const void *buf, size_t count) {
-    (void)dev; (void)lba; (void)buf; (void)count;
+static virtio_blk_inst_t *virtio_blk_get_instance(int idx) {
+    return idx == 0 ? &g_insts[0] : NULL;
+}
+static void virtio_blk_put_instance(virtio_blk_inst_t *inst) {
+    if (inst->active_calls) fail("call ownership leaked");
+}
+static int virtio_blk_rw(int idx, uint64_t lba, void *buf, size_t count, int write, int flush) {
+    (void)idx; (void)write; (void)flush; (void)lba; (void)buf; (void)count;
     if (lock_depth) fail("fallback called with lock held");
+    if (!write) {
+        if (in_use_now || count > g_insts[0].transfer_sectors ||
+            buf != read_buffer + (lba - read_base) * 512) fail("invalid read replay");
+        if (!fallback_result) memset(buf, 0x5a, count * 512);
+    }
     fallback_calls++;
     return fallback_result;
 }
@@ -251,7 +273,7 @@ static void writes_init(block_write_t *writes, const void **buffers, size_t n) {
     }
 }
 static int common_clean(void) {
-    return lock_depth == 0 && in_use_now == 0 && pending_count() == 0 &&
+    return !test_error && lock_depth == 0 && in_use_now == 0 && pending_count() == 0 &&
            lock_calls == unlock_calls && wake_init_calls == wake_flush_calls;
 }
 
@@ -259,6 +281,37 @@ int main(void) {
     int failed = 0;
     block_dev_t dev = { .capacity = UINT64_MAX, .priv = &g_insts[0] };
 
+    /* One read spans three DMA slots. Check offsets, direction, the tail,
+     * the single kick and completion ownership before reusing the buffer. */
+    static uint8_t data[9 * 512 + 1];
+    reset();
+    read_buffer = data; read_base = 25;
+    g_insts[0].transfer_sectors = 4;
+    failed |= check(virtio_blk_transfer(0, read_base, data, 9, 0) == 0 &&
+                    read_submissions == 3 && kicks_at_first_wait == 1 &&
+                    outstanding_at_first_wait == 3 && wait_calls == 3 &&
+                    common_clean(), "pipelined multi-segment read");
+    for (size_t i = 0; i < 9 * 512; i++)
+        if (data[i] != 1 + i / (4 * 512)) { failed |= check(0, "read contents"); break; }
+    failed |= check(data[9 * 512] == 0, "read overrun");
+
+    reset();
+    g_insts[0].transfer_sectors = 4;
+    fail_wait_call = 2;
+    failed |= check(virtio_blk_transfer(0, read_base, data, 9, 0) == 0 &&
+                    wait_calls == 3 && fallback_calls == 3 && common_clean(),
+                    "read error drains full window before serial replay");
+    for (size_t i = 0; i < 9 * 512; i++)
+        if (data[i] != 0x5a) { failed |= check(0, "incomplete read replay"); break; }
+    failed |= check(data[9 * 512] == 0, "replay overrun");
+
+    reset();
+    g_insts[0].transfer_sectors = 4;
+    fail_wait_call = 1;
+    fallback_result = -EIO;
+    failed |= check(virtio_blk_transfer(0, read_base, data, 9, 0) == -EIO &&
+                    wait_calls == 3 && fallback_calls == 1 && common_clean(),
+                    "read error propagated when serial retry also fails");
     /* Empty calls are a no-op, including NULL arguments. */
     reset();
     failed |= check(blk_write_batch(NULL, NULL, 0) == 0 && submit_calls == 0 &&
@@ -305,6 +358,19 @@ int main(void) {
     failed |= check(blk_write_batch(&dev, one, 1) == 0 && fallback_calls == 1 &&
                     submit_calls == 0 && wait_calls == 0, "zero-slot fallback");
     failed |= check(common_clean(), "fallback ownership clean");
+
+    reset();
+    one[0].count = 5;
+    g_insts[0].transfer_sectors = 2;
+    failed |= check(blk_write_batch(&dev, one, 1) == 0 &&
+                    submit_calls == 3 && wait_calls == 3 && common_clean(),
+                    "large vector split to device limit");
+    reset();
+    g_insts[0].transfer_sectors = 2;
+    max_live = 0;
+    failed |= check(blk_write_batch(&dev, one, 1) == 0 &&
+                    fallback_calls == 3 && common_clean(),
+                    "zero-slot fallback also splits large vectors");
 
     /* A submission error after a prefix must still wait for every request in
        that prefix before returning the error. */
@@ -366,6 +432,7 @@ class VirtioBlkBatchHostTests(unittest.TestCase):
         source = SOURCE.read_text()
         function = "\n".join(extract_c_function(source, signature) for signature in (
             "static int virtio_blk_call_begin(", "static void virtio_blk_call_end(",
+            "static int virtio_blk_batch_window(", "static int virtio_blk_transfer(",
             "static int blk_write_batch_impl(", "static int blk_write_batch("))
         with tempfile.TemporaryDirectory(prefix="a20-virtio-blk-batch-") as tmp:
             c_file = pathlib.Path(tmp) / "host.c"

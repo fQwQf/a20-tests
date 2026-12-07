@@ -26,7 +26,7 @@ class AhciLifecycleTests(unittest.TestCase):
                  'ahci_issue_slot0', 'ahci_submit', 'ahci_submit_nodata',
                  'ahci_rw', 'ahci_block_read', 'ahci_block_write',
                  'ahci_block_flush', 'ahci_block_release', 'ahci_get_dev',
-                 'ahci_identify', 'ahci_probe_common', 'ahci_stop', 'ahci_remove')
+                 'ahci_wait_link', 'ahci_identify', 'ahci_probe_common', 'ahci_stop', 'ahci_remove')
         generated = model.replace('/* PRODUCTION_DEFINITIONS */', defines + '\n' + types)
         generated = generated.replace('/* PRODUCTION_FUNCTIONS */', '\n'.join(function(implementations, n) for n in names))
         with tempfile.TemporaryDirectory(prefix='a20-ahci-lifecycle-') as temp:

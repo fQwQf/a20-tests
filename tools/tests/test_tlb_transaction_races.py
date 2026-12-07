@@ -22,6 +22,66 @@ def run(harness):
 
 
 class TlbTransactionRaces(unittest.TestCase):
+    def test_xapic_interrupt_cannot_retarget_shootdown(self):
+        text = (ROOT / 'kernel/arch/x86_64/platform/smp.c').read_text()
+        start = text.index('static int lapic_send(')
+        body = text[start:text.index('\n}', start) + 2]
+        run(r'''
+#include <assert.h>
+#include <stdint.h>
+enum { LAPIC_ICR_HIGH, LAPIC_ICR_LOW };
+static int enabled, pending, fail_wait, x2;
+static int lapic_uses_x2apic(void) { return x2; }
+#define X2APIC_MSR(reg) (0x800U + ((reg) >> 4))
+static uint64_t icr;
+static void wrmsr(unsigned reg, uint64_t value) {
+    assert(reg == X2APIC_MSR(LAPIC_ICR_LOW));
+    icr = value;
+}
+static unsigned high, dest[256];
+static int lapic_send(unsigned apic_id, uint32_t command);
+static void deliver_interrupt(void) {
+    if (enabled && pending) {
+        pending = 0;
+        assert(lapic_send(3, 0xf0) == 0);
+    }
+}
+static uint64_t arch_local_irq_save(void) {
+    int previous = enabled;
+    enabled = 0;
+    return previous;
+}
+static void arch_local_irq_enable(void) {
+    enabled = 1;
+    deliver_interrupt();
+}
+static int lapic_wait_icr(void) { return fail_wait ? -1 : 0; }
+static void lapic_write(int reg, uint32_t value) {
+    assert(!x2);
+    if (reg == LAPIC_ICR_HIGH) {
+        high = value >> 24;
+        deliver_interrupt();
+    } else {
+        dest[value] = high;
+    }
+}
+''' + body + r'''
+int main(void) {
+    enabled = pending = 1;
+    assert(lapic_send(2, 0xf1) == 0);
+    assert(dest[0xf1] == 2 && dest[0xf0] == 3 && enabled);
+    enabled = 0;
+    assert(lapic_send(1, 0xf1) == 0 && !enabled);
+    enabled = fail_wait = 1;
+    assert(lapic_send(2, 0xf1) < 0 && enabled && dest[0xf1] == 1);
+    x2 = 1;
+    assert(lapic_send(0x123, 0xf1) == 0 && enabled);
+    assert(icr == (UINT64_C(0x123) << 32 | 0xf1));
+    enabled = 0;
+    assert(lapic_send(3, 0xf0) == 0 && !enabled);
+}
+''')
+
     def test_local_flush_generation_cannot_migrate(self):
         text = (ROOT / 'kernel/mm/vm.c').read_text()
         start = text.index('void mm_tlb_invalidate_finish(')
@@ -139,6 +199,7 @@ typedef unsigned long vaddr_t;
 #define PTE_X 16
 #define PTE_A 32
 #define PTE_COW 64
+#define PTE_D 128
 /* Distinct high bits so the shared-write gate in the fault path never matches
  * this test's anonymous VMA. */
 #define VM_SHARED (1u << 4)

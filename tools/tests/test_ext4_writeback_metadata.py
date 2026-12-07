@@ -47,7 +47,7 @@ static uint64_t ext4_block_map_cached(ext4_fctx_t *f,ext4_inode_t *i,uint32_t l)
 static size_t ext4_alloc_blocks_uninitialized(ext4_sb_info_t*s,size_t n,uint64_t*p){(void)s;assert(new_block&&n==1);*p=21;return 1;}
 static int ext4_block_grow(ext4_sb_info_t*s,unsigned n,ext4_inode_t*i,uint32_t l,uint64_t p){(void)s;(void)n;(void)i;(void)l;assert(new_block&&p==21&&data_written);grown++;return 0;}
 static int ext4_free_block(ext4_sb_info_t*s,uint64_t p){(void)s;assert(new_block&&p==21);freed++;return 0;}
-static int bcache_write_bytes(void *p,uint64_t off,const void *data,size_t n){
+static int ext4_journal_write_data(ext4_sb_info_t *p,uint64_t off,const void *data,size_t n){
  (void)p;
  if(new_block){assert(off==21*4096&&n==4096);memcpy(block_image,data,n);if(fail_data)return -EIO;data_written=1;}
  if(pause_io){pthread_mutex_lock(&rendezvous);entered=1;pthread_cond_broadcast(&condition);
@@ -108,7 +108,7 @@ class Ext4WritebackMetadata(unittest.TestCase):
         journal = (ROOT / "kernel/fs/diskfs/ext4/ext4_journal.c").read_text()
         code = function(journal, "ext4_lock_update") + "\n" + code
         stale = code.replace("    ext4_fctx_inode_dirty(fc);\n    int ret", "    int ret")
-        unlocked = code.replace("    int lock_status = ext4_lock_update(fc->sb);", "    int lock_status = 0;").replace(
+        unlocked = code.replace("int lock_status = ext4_lock_update(fc->sb);", "int lock_status = 0;").replace(
             "    rw_mutex_write_unlock(&fc->sb->metadata_lock);", "")
         with tempfile.TemporaryDirectory() as directory:
             def run(body, name):

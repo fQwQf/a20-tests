@@ -11,6 +11,6 @@ rustc --edition=2021 --crate-type lib --emit=obj --target x86_64-unknown-linux-g
     -C panic=abort -C opt-level=1 \
     "$repo/kernel/mm/mprotect_txn.rs" -o "$tmp/mprotect_txn.o"
 cc -std=c11 -Wall -Wextra -Werror \
-    "$repo/tools/tests/test_mprotect_txn.c" \
+    "$repo/tests/tools/tests/test_mprotect_txn.c" \
     "$tmp/mprotect_txn.o" -o "$tmp/test-mprotect-txn"
 "$tmp/test-mprotect-txn"

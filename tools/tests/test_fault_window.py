@@ -24,6 +24,73 @@ def function(source, signature):
 
 
 class FaultWindowTest(unittest.TestCase):
+    def test_fault_uses_worker_window_across_opens_and_eof(self):
+        source = (ROOT / "kernel/fs/page_cache.c").read_text()
+        functions = [function(source, signature) for signature in (
+            "static bool page_cache_hint_window(",
+            "void page_cache_join_readahead(",
+        )]
+        harness = r"""
+#include <assert.h>
+#include <stdbool.h>
+#include <stdint.h>
+#define PAGE_SIZE 4096
+#define PAGE_CACHE_SEQUENTIAL_PAGES 128
+#define READAHEAD_MAX_JOBS 2
+#define MIN(a,b) ((a)<(b)?(a):(b))
+typedef struct { uint64_t size; } vnode_t;
+typedef struct { vnode_t *vnode; } vfile_t;
+typedef struct { uint64_t index; bool ready; } page_cache_page_t;
+struct readahead_job { vfile_t *file; uint64_t first,next,last; };
+static struct readahead_job g_readahead_jobs[READAHEAD_MAX_JOBS];
+static unsigned g_active_readahead_jobs;
+static int g_readahead_jobs_lock;
+static void mutex_lock(int *lock) { assert(!*lock); *lock=1; }
+static void mutex_unlock(int *lock) { assert(*lock); *lock=0; }
+static bool page_cache_is_uptodate(page_cache_page_t *page) { return page->ready; }
+static uint64_t first_read,last_read;
+static unsigned calls;
+static void page_cache_prefetch(vfile_t *file, uint64_t first, uint64_t last) {
+    assert(file && !g_readahead_jobs_lock);
+    calls++; first_read=first; last_read=last;
+}
+"""
+        checks = r"""
+int main(void) {
+    vnode_t file={512*PAGE_SIZE}, other={512*PAGE_SIZE};
+    vfile_t issuer={&file}, fault={&file}, unrelated={&other};
+    page_cache_page_t page={144,false};
+    page_cache_join_readahead(&fault,&page);
+    assert(!calls);
+    g_readahead_jobs[1]=(struct readahead_job){&issuer,5,133,292};
+    g_active_readahead_jobs=1;
+    page_cache_join_readahead(&unrelated,&page);
+    assert(!calls);
+    page_cache_join_readahead(&fault,&page);
+    assert(calls==1 && first_read==133 && last_read==260);
+    page.index=283;
+    page_cache_join_readahead(&fault,&page);
+    assert(calls==2 && first_read==261 && last_read==292);
+    file.size=283*PAGE_SIZE+1;
+    page_cache_join_readahead(&fault,&page);
+    assert(calls==3 && first_read==261 && last_read==283);
+    page.index=284;
+    page_cache_join_readahead(&fault,&page);
+    page.index=4;
+    page_cache_join_readahead(&fault,&page);
+    page.index=144; page.ready=true;
+    page_cache_join_readahead(&fault,&page);
+    assert(calls==3);
+}
+"""
+        with tempfile.TemporaryDirectory() as temp:
+            src = Path(temp) / "test.c"
+            exe = Path(temp) / "test"
+            src.write_text("\n".join([harness, *functions, checks]))
+            subprocess.run(["cc", "-Wall", "-Wextra", "-Werror", str(src),
+                            "-o", str(exe)], check=True)
+            subprocess.run([str(exe)], check=True)
+
     def test_racing_middle_page_keeps_offsets_and_ownership(self):
         body = function((ROOT / "kernel/mm/fault.c").read_text(),
                         "static int fault_map_window")

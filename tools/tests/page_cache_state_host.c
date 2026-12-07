@@ -43,6 +43,7 @@ typedef struct PPage {
 
 typedef struct VNode {
     uint64_t ino;
+    uint64_t generation;
     int vtype;
     uint32_t mode, uid, gid;
     size_t size;

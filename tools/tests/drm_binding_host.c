@@ -75,11 +75,13 @@ void fbcon_resume(void){}
 int sync_file_wait_completed(int fd){(void)fd;return 0;}
 int sync_file_create_completed(const char *n){(void)n;return -EOPNOTSUPP;}
 struct driver_workqueue {int alive;};
-struct driver_work {void (*fn)(void *);void *context;int pending;};
+struct driver_work {void (*fn)(void *);void *context;int pending;uint64_t due;};
 struct driver_workqueue *driver_workqueue_create(void){struct driver_workqueue *q=kmalloc(sizeof(*q));if(q)q->alive=1;return q;}
-struct driver_work *driver_work_create(struct driver_workqueue *q,void (*fn)(void *),void *context){assert(q&&q->alive);struct driver_work *w=kmalloc(sizeof(*w));if(w)*w=(struct driver_work){fn,context,0};return w;}
+struct driver_work *driver_work_create(struct driver_workqueue *q,void (*fn)(void *),void *context){assert(q&&q->alive);struct driver_work *w=kmalloc(sizeof(*w));if(w)*w=(struct driver_work){.fn=fn,.context=context};return w;}
 int driver_workqueue_destroy(struct driver_workqueue **q,uint64_t d){(void)d;kfree(*q);*q=NULL;return 0;}
-int driver_work_schedule(struct driver_work *w,uint64_t d){(void)d;assert(w);int was=w->pending;w->pending=1;return !was;}
+int driver_work_schedule(struct driver_work *w,uint64_t d){assert(w);int was=w->pending;w->pending=1;w->due=d;return !was;}
+int driver_work_cancel_sync(struct driver_work *w,uint64_t deadline){(void)deadline;w->pending=0;return 0;}
+void driver_work_put(struct driver_work *w){assert(!w->pending);kfree(w);}
 int driver_work_reschedule(struct driver_work *w,uint64_t d){return driver_work_schedule(w,d);}
 pfa_t pfa;
 #define HOST_PAGES 4096
@@ -336,6 +338,29 @@ static void file_case(struct sample *s,vfile_t **first,const char *name){
    assert(!b->ops->ioctl(b,DRM_IOCTL_GEM_OPEN,&o)&&o.handle==h&&o.size==PAGE_SIZE);
    assert(!b->ops->ioctl(b,DRM_IOCTL_GEM_OPEN,&o)&&file_handles(b)==1);
    vfs_put_file(a);*first=NULL;assert(!map_handle(b,h)&&vmo_live==1);vfs_put_file(b);b=NULL;assert(!vmo_live&&!d->gem_name_count);
+  }else if(!strcmp(name,"file-refresh")){
+   struct drm_mode_crtc_page_flip flip={.fb_id=add_fb(a,h),.crtc_id=3,.flags=1,.user_data=101};
+   struct drm_event_vblank event;
+   a->flags |= O_NONBLOCK;
+   assert(!a->ops->ioctl(a,DRM_IOCTL_MODE_PAGE_FLIP,&flip));
+   assert(a->ops->read(a,(char *)&event,sizeof(event))==sizeof(event));
+   assert(event.user_data==101 && event.sequence==1);
+   flip.user_data++;
+   assert(!a->ops->ioctl(a,DRM_IOCTL_MODE_PAGE_FLIP,&flip));
+   struct driver_work *work=d->vblank.work;
+   assert(work->pending && work->due>ticks);
+   assert(!(a->ops->poll(a,POLLIN)&POLLIN));
+   assert(a->ops->read(a,(char *)&event,sizeof(event))==-EAGAIN);
+   assert(a->ops->ioctl(a,DRM_IOCTL_MODE_PAGE_FLIP,&flip)==-EBUSY);
+   ticks=work->due;work->pending=0;work->fn(work->context);
+   assert((a->ops->poll(a,POLLIN)&POLLIN) && !(b->ops->poll(b,POLLIN)&POLLIN));
+   assert(a->ops->read(a,(char *)&event,sizeof(event))==sizeof(event));
+   assert(event.user_data==102 && event.sequence==2);
+   assert(!a->ops->ioctl(a,DRM_IOCTL_MODE_PAGE_FLIP,&flip));
+   assert(work->pending);
+   vfs_put_file(a);*first=NULL;
+   ticks=work->due;work->pending=0;work->fn(work->context);
+   assert(!d->vblank.flip_pending && !(b->ops->poll(b,POLLIN)&POLLIN));
   }else if(!strcmp(name,"file-framebuffer")||!strcmp(name,"file-getfb-rollback")){
    uint32_t fb=add_fb(a,h);close_gem(a,h);assert(!file_handles(a)&&vmo_live==1);
    struct drm_mode_fb_cmd info={.fb_id=fb,.handle=99};struct drm_mode_fb_cmd2 info2={.fb_id=fb,.handles={99}};

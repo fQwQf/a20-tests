@@ -20,6 +20,7 @@ PRELUDE = r'''
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
+#define JBD2_MAGIC_NUMBER 0xc03b3998U
 #define PCACHE_PAGE_SIZE 4096
 #define BCACHE_BLOCK_SIZE 512
 typedef struct block_dev block_dev_t;
@@ -33,11 +34,12 @@ static unsigned writes,consumed,invalidated,allocations,frees,max_bytes;
 static int alloc_fail, map_fail, metadata_fail, write_fail, target_fail;
 static void *kmalloc(size_t n) {assert(n<=128*1024);if(alloc_fail)return NULL;allocations++;return malloc(n);}
 static void kfree(void *p) {if(p){frees++;free(p);}}
-static uint32_t jbd2_txn_count(ext4_journal_t *ej){return ej->count;}
+static uint32_t get_be32(const uint8_t *p){return (uint32_t)p[0]<<24 | (uint32_t)p[1]<<16 | (uint32_t)p[2]<<8 | p[3];}
+static void put_be32(uint8_t *p,uint32_t n){p[0]=n>>24;p[1]=n>>16;p[2]=n>>8;p[3]=n;}
 static uint32_t jbd2_advance(jbd2_t *j,uint32_t n){return n+1==j->maxlen?1:n+1;}
 static int jbd2_txn_block(ext4_journal_t *ej,uint32_t n,uint64_t *out){(void)ej;if((int)n==target_fail)return -EIO;*out=n;return 0;}
 static int jbd2_physical_block(jbd2_t *j,uint32_t n,uint64_t *out){assert(n>0&&n<j->maxlen);if((int)n==map_fail)return -EIO;*out=map[n];return 0;}
-static int jbd2_metadata_image(ext4_journal_t *ej,uint64_t n,uint8_t *out){if((int)n==metadata_fail)return -EIO;memset(out,(unsigned)n+1,ej->j.block_size);return 0;}
+static int jbd2_metadata_image(ext4_journal_t *ej,uint64_t n,uint8_t *out){if((int)n==metadata_fail)return -EIO;memset(out,(unsigned)n+1,ej->j.block_size);if(n==4)put_be32(out,JBD2_MAGIC_NUMBER);return 0;}
 static void bcache_invalidate_page(cache_t *bc,uint64_t n){(void)bc;(void)n;invalidated++;}
 static unsigned block_size;
 static int write_sector(block_dev_t *dev,uint64_t lba,const void *buf,size_t sectors){
@@ -48,7 +50,7 @@ static int write_sector(block_dev_t *dev,uint64_t lba,const void *buf,size_t sec
  if(sectors*512>max_bytes)max_bytes=sectors*512;
  for(unsigned n=0;n<count;n++){
   assert(lba*512+(uint64_t)n*block_size==expected[consumed]*block_size);
-  for(unsigned k=0;k<block_size;k++)assert(((const uint8_t *)buf)[n*block_size+k]==(uint8_t)(consumed+1));
+  for(unsigned k=0;k<block_size;k++)assert(((const uint8_t *)buf)[n*block_size+k]==(consumed==4&&k<4?0:(uint8_t)(consumed+1)));
   consumed++;
  }
  return 0;
@@ -66,22 +68,22 @@ MAIN = r'''
 int main(void){
  block_dev_t dev={write_sector};cache_t bc={&dev};fs_t fs={&bc};ext4_journal_t ej={.j={.fs=&fs}};
  for(unsigned bytes=1024;bytes<=4096;bytes*=2){
-  reset(&ej,187,20,bytes);assert(!jbd2_write_transaction_data(&ej,20));
+  reset(&ej,187,20,bytes);assert(!jbd2_write_transaction_data(&ej,20,0,ej.count));
   assert(consumed==187&&invalidated==187&&allocations==frees);
   assert(writes==(187+128*1024/bytes-1)/(128*1024/bytes));
  }
  printf("187 contiguous 4KiB blocks: %u device writes (previously 187)\n",writes);
- reset(&ej,70,240,4096);assert(!jbd2_write_transaction_data(&ej,240));assert(writes==3&&consumed==70);
+ reset(&ej,70,240,4096);assert(!jbd2_write_transaction_data(&ej,240,0,ej.count));assert(writes==3&&consumed==70);
  reset(&ej,70,20,4096);for(unsigned i=0;i<70;i++){map[20+i]=2000+2*i;expected[i]=map[20+i];}
- assert(!jbd2_write_transaction_data(&ej,20));assert(writes==70&&consumed==70);
- reset(&ej,70,20,4096);alloc_fail=1;assert(!jbd2_write_transaction_data(&ej,20));assert(writes==70&&consumed==70&&!allocations&&!frees);
- reset(&ej,0,20,4096);assert(!jbd2_write_transaction_data(&ej,20));assert(!writes&&!allocations);
- reset(&ej,1,20,4096);assert(!jbd2_write_transaction_data(&ej,20));assert(writes==1&&!allocations);
- reset(&ej,70,20,4096);write_fail=2;assert(jbd2_write_transaction_data(&ej,20)==-EIO);assert(writes==2&&consumed==32&&allocations==frees);
- reset(&ej,70,20,4096);metadata_fail=40;assert(jbd2_write_transaction_data(&ej,20)==-EIO);assert(writes==1&&consumed==32&&allocations==frees);
- reset(&ej,70,20,4096);map_fail=21;assert(jbd2_write_transaction_data(&ej,20)==-EIO);assert(!writes&&allocations==frees);
- reset(&ej,70,20,4096);target_fail=2;assert(jbd2_write_transaction_data(&ej,20)==-EIO);assert(!writes&&allocations==frees);
- reset(&ej,70,20,4096);bc.dev=NULL;assert(jbd2_write_transaction_data(&ej,20)==-EIO);assert(!writes&&!allocations);
+ assert(!jbd2_write_transaction_data(&ej,20,0,ej.count));assert(writes==70&&consumed==70);
+ reset(&ej,70,20,4096);alloc_fail=1;assert(!jbd2_write_transaction_data(&ej,20,0,ej.count));assert(writes==70&&consumed==70&&!allocations&&!frees);
+ reset(&ej,0,20,4096);assert(!jbd2_write_transaction_data(&ej,20,0,ej.count));assert(!writes&&!allocations);
+ reset(&ej,1,20,4096);assert(!jbd2_write_transaction_data(&ej,20,0,ej.count));assert(writes==1&&!allocations);
+ reset(&ej,70,20,4096);write_fail=2;assert(jbd2_write_transaction_data(&ej,20,0,ej.count)==-EIO);assert(writes==2&&consumed==32&&allocations==frees);
+ reset(&ej,70,20,4096);metadata_fail=40;assert(jbd2_write_transaction_data(&ej,20,0,ej.count)==-EIO);assert(writes==1&&consumed==32&&allocations==frees);
+ reset(&ej,70,20,4096);map_fail=21;assert(jbd2_write_transaction_data(&ej,20,0,ej.count)==-EIO);assert(!writes&&allocations==frees);
+ reset(&ej,70,20,4096);target_fail=2;assert(jbd2_write_transaction_data(&ej,20,0,ej.count)==-EIO);assert(!writes&&allocations==frees);
+ reset(&ej,70,20,4096);bc.dev=NULL;assert(jbd2_write_transaction_data(&ej,20,0,ej.count)==-EIO);assert(!writes&&!allocations);
  puts("journal payload: contents, bounds, ring wrap, fragmentation, low memory, I/O errors PASS");
 }
 '''

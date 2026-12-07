@@ -72,7 +72,13 @@ static void writel(uint32_t v, volatile void *p) {
     }
     *(volatile uint32_t *)p = v;
 }
-static void mdelay(unsigned ms) { (void)ms; }
+static unsigned elapsed, detect_at, link_at;
+static void mdelay(unsigned ms) {
+    elapsed += ms;
+    if (detect_at && elapsed == detect_at) hardware[0].regs[0x128 / 4] = 1;
+    if (detect_at && elapsed == detect_at + 1) hardware[0].regs[0x128 / 4] = 0;
+    if (link_at && elapsed == link_at) hardware[0].regs[0x128 / 4] = 3;
+}
 static int device_probe_use_remove(device_t *d) { d->managed = 1; return 0; }
 static int device_add_execution_action(device_t *d, int (*stop)(void *), void (*release)(void *), void *ctx) {
     assert(d->managed && d->drv_priv == ctx && !release);
@@ -121,7 +127,6 @@ static int ahci_take_ownership(uintptr_t regs, uint32_t version) {
     (void)version; return owner((void *)regs)->ownership_error;
 }
 static void ahci_pci_enable_ports(device_t *d, uint32_t pi) { (void)d; (void)pi; }
-static int ahci_wait_link(ahci_port_t *p) { return owner((void *)p->host_regs)->regs[0x128 / 4] == 3; }
 static int ahci_claim_irq(device_t *d, ahci_port_t *p, int irq) {
     assert(irq == 11); d->hw->irq = 1; p->irq = irq; p->irq_registered = 1; p->msi = 1; return 0;
 }
@@ -155,6 +160,15 @@ static int cleanup(device_t *d) {
     return r;
 }
 int main(void) {
+    ahci_port_t phy = { .regs = (uintptr_t)hardware[0].regs + 0x100 };
+    assert(!ahci_wait_link(&phy, 0) && elapsed == AHCI_EMPTY_DEBOUNCE_MS);
+    elapsed = 0; detect_at = 290; link_at = 3200;
+    assert(ahci_wait_link(&phy, 0) && elapsed == link_at);
+    hardware[0].regs[0x128 / 4] = 0;
+    elapsed = detect_at = 0; link_at = 4900;
+    assert(ahci_wait_link(&phy, 1) && elapsed == link_at);
+    elapsed = link_at = 0;
+
     device_t d = fresh(0), other = fresh(1);
     d.hw->fail_identify = 1;
     assert(ahci_probe_common(&d, 11, 0, 0) == -EIO);

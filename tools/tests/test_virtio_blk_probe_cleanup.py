@@ -26,6 +26,7 @@ typedef struct block_dev {
  int (*write_batch)(struct block_dev *,const block_write_t *,size_t);
  void (*release)(struct block_dev *);
 } block_dev_t;
+#define klog_event(...) ((void)0)
 #define SPINLOCK_INIT 0
 #define klog_event(...) ((void)0)
 #define VIRTIO_BLK_MAX_TRANSFER_SECTORS 2
@@ -69,6 +70,9 @@ static int virtio_blk_device_init_locked(virtio_blk_inst_t *inst){
 static unsigned raw_io;
 static int virtio_blk_rw(int idx,uint64_t lba,void *buf,size_t count,int write,int flush){
  (void)idx;(void)lba;(void)buf;(void)count;(void)write;(void)flush;raw_io++;return 0;
+}
+static int virtio_blk_batch_window(virtio_blk_inst_t *inst,const block_write_t *ranges,size_t nr,int write){
+ (void)inst;(void)ranges;(void)nr;(void)write;return -ENODEV;
 }
 static int blk_write_batch(block_dev_t *dev,const block_write_t *writes,size_t count){(void)dev;(void)writes;(void)count;return -ENODEV;}
 static int virtio_blk_irq_handler(int irq,void *priv){(void)irq;(void)priv;return 0;}

@@ -16,7 +16,7 @@ else:
     from test_mmtlb_hold_release import extract_block
 root=Path(__file__).resolve().parents[3]
 s=(root/'kernel/mm/vm.c').read_text();header=(root/'kernel/include/mm/vm.h').read_text()
-defs=extract_block(s,'enum {\n    MM_TLB_HOLD_FRAME','};')+'\n'+extract_block(header,'typedef struct mm_tlb_hold {','} mm_tlb_hold_t;')+'\n'+extract_block(s,'typedef struct mm_tlb_page_run {','} mm_tlb_page_run_t;')
+defs=extract_block(s,'enum {\n    MM_TLB_HOLD_FRAME','};')+'\n'+extract_block(header,'typedef struct mm_tlb_hold {','} mm_tlb_hold_t;')+'\n'+extract_block(s,'typedef struct mm_tlb_page_run {','} mm_tlb_frame_run_t;')
 code=r'''
 #include <assert.h>
 #include <stdint.h>

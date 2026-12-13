@@ -10,6 +10,7 @@ From an A20OS checkout:
 git submodule update --init tests
 make test
 make check-driver-host
+make check-surface-host     # Requires ASan and UBSan
 make tests-help
 make check-smoke-cases
 make smoke-quickstart

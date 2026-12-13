@@ -2,7 +2,8 @@
 DRIVER_HOST_SRC := tests/tools/driver-host
 DRIVER_HOST_OUT := $(TMPDIR)/driver-host
 DRIVER_HOST_BINS := $(addprefix $(DRIVER_HOST_OUT)/,driver_descriptor_test \
-                    driver_store_legacy_test pci_mmio_segment_test sdk_v2_dma_test)
+                    driver_store_legacy_test pci_mmio_segment_test sdk_v2_dma_test \
+                    iommu_segment_test drvmod_unload_policy_test udisk_dma_policy_test)
 
 .PHONY: check-driver-host
 full-host-tests: check-driver-host
@@ -24,3 +25,9 @@ $(DRIVER_HOST_BINS): $(DRIVER_HOST_OUT)/%: $(DRIVER_HOST_OUT)/%.o
 	$(HOST_CC) $(HOST_CFLAGS) $^ -Wl,--gc-sections -o $@
 
 -include $(DRIVER_HOST_BINS:=.d) $(DRIVER_HOST_OUT)/sdk_v2.d
+
+# Requires a host compiler with ASan and UBSan.
+.PHONY: check-surface-host
+check-surface-host:
+	$(PYTHON) tests/surface/test_surface_clocks.py --cc "$(HOST_CC)" --out "$(TMPDIR)/surface/clocks"
+	$(PYTHON) tests/surface/test_wcn7850_service.py --cc "$(HOST_CC)" --out "$(TMPDIR)/surface/service"

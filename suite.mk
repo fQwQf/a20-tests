@@ -1,6 +1,10 @@
 # Loaded by the OS only for explicitly requested integration goals.
 export PYTHONPATH := $(CURDIR)/tests/tools:$(CURDIR)/tools:$(CURDIR)/tools/cli:$(CURDIR)$(if $(PYTHONPATH),:$(PYTHONPATH))
 include tests/tools/mk/config.mk
+ifndef SELFTEST_BINS
+include tests/tools/mk/unit.mk
+endif
+include tests/tools/mk/driver-host.mk
 include tests/tools/mk/targets-gates.mk
 include tests/tools/mk/targets-smoke.mk
 include tests/tools/mk/targets-steps.mk
@@ -11,6 +15,8 @@ include tests/tools/mk/targets-extracted.mk
 .PHONY: tests-help tests-nightly tests-release
 tests-help:
 	@printf '%s\n' 'Optional a20-tests (pinned submodule)' \
+	  'make test                    five kernel mechanism host tests' \
+	  'make check-driver-host       driver ABI, PCI MMIO, DMA and SDK isolation' \
 	  'make check-smoke-cases       audit make/case wiring without QEMU' \
 	  'make check-a20-tests         suite/tool unit tests (additional tools needed)' \
 	  'make full-host-tests         full host and cross-ABI harnesses' \

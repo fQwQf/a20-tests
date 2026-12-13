@@ -1,6 +1,6 @@
 # a20-tests
 
-Optional integration tests for [A20OS](https://github.com/fQwQf/A20OS).
+Optional unit and integration tests for [A20OS](https://github.com/fQwQf/A20OS).
 The test project retains the migrated test-file history. The OS pins a specific
 commit at `tests/`; updating the suite is an explicit dependency change.
 
@@ -8,6 +8,8 @@ From an A20OS checkout:
 
 ```sh
 git submodule update --init tests
+make test
+make check-driver-host
 make tests-help
 make check-smoke-cases
 make smoke-quickstart
@@ -15,9 +17,10 @@ make smoke-quickstart
 make -C tests smoke-quickstart
 ```
 
-`make test`, `make host-tests` and `make check` in the OS remain small even when
-this submodule is initialized. Integration makefiles load only for explicit
-integration goals. Test execution still requires the tools selected by the case:
+The OS loads `tools/mk/unit.mk` for `make test` and its alias `make host-tests`.
+These run five C tests from `unit/` without QEMU. The OS target `make check`
+adds manifest and security checks. Normal OS builds do not load this suite.
+Test execution still requires the tools selected by the case:
 Python, QEMU and the corresponding compiler/runtime/image builders. Initializing
 the submodule does not install those dependencies.
 
